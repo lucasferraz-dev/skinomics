@@ -94,6 +94,33 @@ foreach ($horizonte in 7, 15) {
 uv run --project ml python -m ml.publish <artefato_7d> <artefato_15d> --apply --reason "..."
 ```
 
+O CS2 de **7 dias** treina com árvores maiores no HGB; o de 15 dias e o TF2 seguem o padrão:
+
+```powershell
+uv run --project ml python -m ml.train --database --no-register --appid 730 --horizon 7 `
+    --hgb-leaves 31 --hgb-min-leaf 100 --hgb-max-iter 2000
+```
+
+#### Experimentos do CS2 já feitos (novembro de 2026)
+
+Registro para não repetir testes. Todos usaram o mesmo recorte do banco (208 itens, até
+28/11/2026), escolha pela validação de 4 períodos e conferência no teste dos últimos 180 dias.
+"Ganho" é quanto o modelo erra menos que repetir o preço de hoje (o ingênuo).
+
+| Teste | Resultado | Decisão |
+|---|---|---|
+| ~190 itens de treino a mais (20 → 208) | 7 dias: ganho de 1,7% para 7,2% nos itens do site; 15 dias: de −0,4% para 2,8%; erra menos em 18 de 20 itens | adotado em 27/11 |
+| Árvores maiores no HGB (7 → 31 folhas) | 7 dias: ganho de 8,7% para 10,6% (208 itens); 15 dias: nenhuma configuração saiu do ruído (4,0% a 4,2%) | adotado só no 7 dias |
+| Peso da EMA (0% a 50%) | piora no 7 dias; 10% empata com 0% no 15 dias | fica 0% (modelo puro) |
+| ARIMA/SARIMA (10 itens mais líquidos, 7 dias) | ganho de 1,4% e direção 52%, contra 12,3% e 65% do HGB | descartado |
+| Idade do item | piora nos dois horizontes | descartado |
+| Tipo de item (categoria, StatTrak, desgaste, mediana da categoria) | empate dentro do ruído | descartado |
+| Calendário (mês, dia do ano, dia da semana) | piora muito na validação (6,2% → 2,8%) e melhora no teste (10,6% → 12,3%): padrão de um período só, não confiável | descartado; sugere que **eventos** (Major, operação, caixa saindo do drop) mexem no preço |
+
+A distância para o TF2 (ganho de 17% a 21%) é principalmente do mercado: no CS2 o preço quase
+não se mexe em 7 dias (o ingênuo erra 5,5%, contra 12% no TF2), então sobra menos para ganhar.
+O próximo passo com mais chance é um calendário de eventos do CS2 como feature.
+
 Também é possível cadastrar um artefato local existente:
 
 ```powershell

@@ -103,14 +103,17 @@ def get_models(
     device="cpu",
     gpu_platform_id=-1,
     gpu_device_id=-1,
+    hgb_leaves=7,
+    hgb_min_leaf=200,
+    hgb_max_iter=600,
 ):
     """Baselines e boosting, com parâmetros conservadores do notebook."""
     hgb = HistGradientBoostingRegressor(
         loss="absolute_error",
         learning_rate=0.03,
-        max_leaf_nodes=7,
-        min_samples_leaf=200,
-        max_iter=600,
+        max_leaf_nodes=hgb_leaves,
+        min_samples_leaf=hgb_min_leaf,
+        max_iter=hgb_max_iter,
         early_stopping=True,
         validation_fraction=0.1,
         n_iter_no_change=30,

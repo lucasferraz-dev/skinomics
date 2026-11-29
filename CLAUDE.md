@@ -171,6 +171,11 @@ dia do ano, dia da semana, idade e nome do item (o modelo decorava sazonalidade 
 MAPE 8,11%, direção 72,8%, ganho de 21,1% sobre o ingênuo → atende a meta (MAPE ≤ 15% e melhor que o
 ingênuo). Pontos fracos: Secret Saxton e Mann Co. Store Package; perde do ingênuo na Key e em poucos itens.
 
+**CS2 (appid 730), depois de 05/11:** o CS2 voltou, com modelo próprio (7 e 15 dias) treinado com ~200
+itens. Os experimentos de melhoria já feitos em 29/11/2026 (o que foi adotado e o que foi descartado) estão
+na tabela "Experimentos do CS2 já feitos" em [docs/ml-integracao.md](docs/ml-integracao.md). Leia antes
+de propor melhorias no modelo do CS2, para não repetir testes.
+
 **Validação:** split temporal (teste = últimos 180 dias, intervalo entre treino e teste) + walk-forward
 de 4 semestres. A escolha do modelo usa o CV; o teste não escolhe vencedor.
 

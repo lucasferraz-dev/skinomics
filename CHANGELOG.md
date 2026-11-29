@@ -4,6 +4,11 @@
 
 ### Adicionado
 
+- Tamanho das árvores do HGB configurável no treino (`--hgb-leaves`, `--hgb-min-leaf`,
+  `--hgb-max-iter`; padrão 7/200/600, igual ao anterior). O CS2 de 7 dias passa a treinar com
+  31/100/2000, que subiu o ganho sobre o ingênuo de ~8,7% para ~10,6% no teste. Os experimentos do
+  CS2 já feitos (peso da EMA, SARIMA, idade, tipo de item, calendário) ficaram registrados em
+  `docs/ml-integracao.md`, para não serem repetidos.
 - Itens de treino do CS2: `historico_steam --treino` cria os itens novos inativos (só para treinar o
   modelo, sem aparecer no site nem ganhar previsão) e não busca a imagem deles. Lista
   `app/coleta/itens_cs2_treino.txt`, com 187 itens montados pelo catálogo público CSGO-API (todas as
