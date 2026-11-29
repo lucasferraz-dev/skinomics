@@ -113,6 +113,7 @@ Registro para não repetir testes. Todos usaram o mesmo recorte do banco (208 it
 | Árvores maiores no HGB (7 → 31 folhas) | 7 dias: ganho de 8,7% para 10,6% (208 itens); 15 dias: nenhuma configuração saiu do ruído (4,0% a 4,2%) | adotado só no 7 dias |
 | Peso da EMA (0% a 50%) | piora no 7 dias; 10% empata com 0% no 15 dias | fica 0% (modelo puro) |
 | ARIMA/SARIMA (10 itens mais líquidos, 7 dias) | ganho de 1,4% e direção 52%, contra 12,3% e 65% do HGB | descartado |
+| Peso maior para dados recentes (meia-vida de 1 ou 2 anos, ou só desde 2020/2023) | piora em tudo, nos dois horizontes; quanto mais recente, pior (7 dias: 10,6% → 8,2% no teste só desde 2023) | descartado; o histórico antigo continua valendo |
 | Idade do item | piora nos dois horizontes | descartado |
 | Tipo de item (categoria, StatTrak, desgaste, mediana da categoria) | empate dentro do ruído | descartado |
 | Calendário (mês, dia do ano, dia da semana) | piora muito na validação (6,2% → 2,8%) e melhora no teste (10,6% → 12,3%): padrão de um período só, não confiável | descartado; sugere que **eventos** (Major, operação, caixa saindo do drop) mexem no preço |
@@ -120,6 +121,27 @@ Registro para não repetir testes. Todos usaram o mesmo recorte do banco (208 it
 A distância para o TF2 (ganho de 17% a 21%) é principalmente do mercado: no CS2 o preço quase
 não se mexe em 7 dias (o ingênuo erra 5,5%, contra 12% no TF2), então sobra menos para ganhar.
 O próximo passo com mais chance é um calendário de eventos do CS2 como feature.
+
+#### Próximo passo combinado: calendário de eventos do CS2
+
+Plano acertado com o Lucas para uma sessão nova, gastando o mínimo de tokens:
+
+1. **Lista de datas sem pesquisar na internet.** Montar `ml/eventos_cs2.csv` (colunas `inicio`,
+   `fim`, `tipo`, `nome`, `confianca`) com o que o assistente já sabe de cor, de 2016 em diante:
+   Majors (tipo `major`), operações (`operacao`), lançamentos de caixas e sua saída do drop ativo
+   (`caixa_nova`, `caixa_saiu_drop`), promoções de verão e inverno da Steam (`promocao_steam`) e
+   grandes mudanças de mercado, como o lançamento do CS2 em 27/09/2023 (`mudanca_mercado`). Marcar
+   `confianca=duvida` onde não tiver certeza; o Lucas confere essas por fora. Nada de busca web.
+2. **Features que só usam o que já se sabe no dia-base** (as datas de Major e de promoção são
+   anunciadas antes): dias até o próximo evento de cada tipo, dias desde o último, e se há evento
+   em andamento. Só para o CS2 (`appid == 730`), em `build_features`.
+3. **Experimento antes de produção**, igual aos da tabela acima: mesmo recorte do banco, escolha
+   pela validação de 4 períodos (HGB 31 folhas no 7 dias e LightGBM 7 folhas no 15 dias),
+   conferência no teste e nos itens do site. Só adota se melhorar **na validação e no teste**; o
+   calendário por mês melhorou só no teste e foi descartado por isso.
+4. **Se ganhar:** levar as features para `ml/train.py` (o `ml/predict.py` usa a mesma função),
+   escrever teste, treinar os dois horizontes, publicar com `ml.publish` e abrir PR. Se não ganhar,
+   registrar na tabela acima e parar.
 
 Também é possível cadastrar um artefato local existente:
 
