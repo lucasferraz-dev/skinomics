@@ -1,6 +1,7 @@
 # Itens de CS2 só para treinar o modelo (entram inativos: não aparecem no site nem ganham previsão).
 # Montada pelo catálogo público CSGO-API: todas as caixas de armas e as skins Covert e Classified
-# das armas mais usadas, em Field-Tested (o desgaste mais negociado). Quem quase não vende é
+# das armas mais usadas, em Field-Tested (o desgaste mais negociado), mais a versão Minimal Wear e
+# a StatTrak dessas skins e as cápsulas de adesivo. Quem quase não vende é
 # descartado pela própria coleta. Fica fora da coleta diária; para atualizar, dentro de backend/:
 #     uv run python -m app.coleta.historico_steam --appid 730 --treino --moeda USD --pendentes --arquivo app/coleta/itens_cs2_treino.txt --intervalo 40 --variacao 20
 
@@ -174,3 +175,368 @@ USP-S | Spiral Glitch (Field-Tested)
 USP-S | Target Acquired (Field-Tested)
 USP-S | The Traitor (Field-Tested)
 USP-S | Whiteout (Field-Tested)
+
+# Irmãos das skins acima (Minimal Wear e StatTrak Field-Tested), para o modelo ver o mesmo
+# desenho em desgastes e versões diferentes
+AK-47 | AUTOEXEC (Minimal Wear)
+AK-47 | Aphrodite (Minimal Wear)
+AK-47 | Aquamarine Revenge (Minimal Wear)
+StatTrak™ AK-47 | Aquamarine Revenge (Field-Tested)
+AK-47 | Asiimov (Minimal Wear)
+StatTrak™ AK-47 | Asiimov (Field-Tested)
+AK-47 | B the Monster (Minimal Wear)
+AK-47 | Bloodsport (Minimal Wear)
+StatTrak™ AK-47 | Bloodsport (Field-Tested)
+AK-47 | Cartel (Minimal Wear)
+StatTrak™ AK-47 | Cartel (Field-Tested)
+AK-47 | Case Hardened (Minimal Wear)
+StatTrak™ AK-47 | Case Hardened (Field-Tested)
+AK-47 | Consequence of the Jinn (Minimal Wear)
+AK-47 | Crane Flight (Minimal Wear)
+StatTrak™ AK-47 | Crane Flight (Field-Tested)
+AK-47 | Fire Serpent (Minimal Wear)
+StatTrak™ AK-47 | Fire Serpent (Field-Tested)
+AK-47 | Frontside Misty (Minimal Wear)
+StatTrak™ AK-47 | Frontside Misty (Field-Tested)
+AK-47 | Fuel Injector (Minimal Wear)
+StatTrak™ AK-47 | Fuel Injector (Field-Tested)
+AK-47 | Gold Arabesque (Minimal Wear)
+AK-47 | Head Shot (Minimal Wear)
+StatTrak™ AK-47 | Head Shot (Field-Tested)
+AK-47 | Hydroponic (Minimal Wear)
+AK-47 | Ice Coaled (Minimal Wear)
+StatTrak™ AK-47 | Ice Coaled (Field-Tested)
+AK-47 | Inheritance (Minimal Wear)
+StatTrak™ AK-47 | Inheritance (Field-Tested)
+AK-47 | Jaguar (Minimal Wear)
+StatTrak™ AK-47 | Jaguar (Field-Tested)
+AK-47 | Jet Set (Minimal Wear)
+AK-47 | Leet Museo (Minimal Wear)
+StatTrak™ AK-47 | Leet Museo (Field-Tested)
+AK-47 | Legion of Anubis (Minimal Wear)
+StatTrak™ AK-47 | Legion of Anubis (Field-Tested)
+AK-47 | Neon Revolution (Minimal Wear)
+StatTrak™ AK-47 | Neon Revolution (Field-Tested)
+AK-47 | Neon Rider (Minimal Wear)
+StatTrak™ AK-47 | Neon Rider (Field-Tested)
+AK-47 | Nightwish (Minimal Wear)
+StatTrak™ AK-47 | Nightwish (Field-Tested)
+AK-47 | Nouveau Rouge (Minimal Wear)
+AK-47 | Panthera onca (Minimal Wear)
+AK-47 | Phantom Disruptor (Minimal Wear)
+StatTrak™ AK-47 | Phantom Disruptor (Field-Tested)
+AK-47 | Point Disarray (Minimal Wear)
+StatTrak™ AK-47 | Point Disarray (Field-Tested)
+AK-47 | Red Laminate (Minimal Wear)
+StatTrak™ AK-47 | Red Laminate (Field-Tested)
+AK-47 | Redline (Minimal Wear)
+StatTrak™ AK-47 | Redline (Field-Tested)
+AK-47 | Searing Rage (Minimal Wear)
+StatTrak™ AK-47 | Searing Rage (Field-Tested)
+AK-47 | The Empress (Minimal Wear)
+StatTrak™ AK-47 | The Empress (Field-Tested)
+AK-47 | The Oligarch (Minimal Wear)
+StatTrak™ AK-47 | The Oligarch (Field-Tested)
+AK-47 | The Outsiders (Minimal Wear)
+StatTrak™ AK-47 | The Outsiders (Field-Tested)
+AK-47 | Vulcan (Minimal Wear)
+StatTrak™ AK-47 | Vulcan (Field-Tested)
+AK-47 | Wasteland Rebel (Minimal Wear)
+StatTrak™ AK-47 | Wasteland Rebel (Field-Tested)
+AK-47 | Wild Lotus (Minimal Wear)
+AK-47 | X-Ray (Minimal Wear)
+StatTrak™ AWP | Asiimov (Field-Tested)
+AWP | BOOM (Minimal Wear)
+StatTrak™ AWP | BOOM (Field-Tested)
+AWP | CMYK (Minimal Wear)
+AWP | Chromatic Aberration (Minimal Wear)
+StatTrak™ AWP | Chromatic Aberration (Field-Tested)
+AWP | Chrome Cannon (Minimal Wear)
+StatTrak™ AWP | Chrome Cannon (Field-Tested)
+AWP | Containment Breach (Minimal Wear)
+StatTrak™ AWP | Containment Breach (Field-Tested)
+AWP | Corticera (Minimal Wear)
+StatTrak™ AWP | Corticera (Field-Tested)
+AWP | Crakow! (Minimal Wear)
+AWP | Desert Hydra (Minimal Wear)
+AWP | Dragon Lore (Minimal Wear)
+AWP | Duality (Minimal Wear)
+StatTrak™ AWP | Duality (Field-Tested)
+AWP | Electric Hive (Minimal Wear)
+StatTrak™ AWP | Electric Hive (Field-Tested)
+AWP | Elite Build (Minimal Wear)
+StatTrak™ AWP | Elite Build (Field-Tested)
+AWP | Fever Dream (Minimal Wear)
+StatTrak™ AWP | Fever Dream (Field-Tested)
+AWP | Green Energy (Minimal Wear)
+AWP | Gungnir (Minimal Wear)
+AWP | Hyper Beast (Minimal Wear)
+StatTrak™ AWP | Hyper Beast (Field-Tested)
+AWP | Ice Coaled (Minimal Wear)
+StatTrak™ AWP | Ice Coaled (Field-Tested)
+AWP | LongDog (Minimal Wear)
+AWP | Man-o'-war (Minimal Wear)
+StatTrak™ AWP | Man-o'-war (Field-Tested)
+AWP | Medusa (Minimal Wear)
+AWP | Mortis (Minimal Wear)
+StatTrak™ AWP | Mortis (Field-Tested)
+AWP | Neo-Noir (Minimal Wear)
+StatTrak™ AWP | Neo-Noir (Field-Tested)
+AWP | Oni Taiji (Minimal Wear)
+StatTrak™ AWP | Oni Taiji (Field-Tested)
+AWP | Printstream (Minimal Wear)
+StatTrak™ AWP | Printstream (Field-Tested)
+AWP | Queen's Gambit (Minimal Wear)
+StatTrak™ AWP | Queen's Gambit (Field-Tested)
+AWP | Redline (Minimal Wear)
+StatTrak™ AWP | Redline (Field-Tested)
+AWP | Silk Tiger (Minimal Wear)
+AWP | Sovereign Flame (Minimal Wear)
+AWP | The End (Minimal Wear)
+AWP | The Prince (Minimal Wear)
+AWP | Wildfire (Minimal Wear)
+StatTrak™ AWP | Wildfire (Field-Tested)
+Desert Eagle | Cobalt Disruption (Minimal Wear)
+StatTrak™ Desert Eagle | Cobalt Disruption (Field-Tested)
+Desert Eagle | Code Red (Minimal Wear)
+StatTrak™ Desert Eagle | Code Red (Field-Tested)
+Desert Eagle | Conspiracy (Minimal Wear)
+StatTrak™ Desert Eagle | Conspiracy (Field-Tested)
+Desert Eagle | Eastern Enigma (Minimal Wear)
+Desert Eagle | Fennec Fox (Minimal Wear)
+Desert Eagle | Heat Treated (Minimal Wear)
+Desert Eagle | Kumicho Dragon (Minimal Wear)
+StatTrak™ Desert Eagle | Kumicho Dragon (Field-Tested)
+Desert Eagle | Mecha Industries (Minimal Wear)
+StatTrak™ Desert Eagle | Mecha Industries (Field-Tested)
+Desert Eagle | Ocean Drive (Minimal Wear)
+StatTrak™ Desert Eagle | Ocean Drive (Field-Tested)
+Desert Eagle | Printstream (Minimal Wear)
+StatTrak™ Desert Eagle | Printstream (Field-Tested)
+Desert Eagle | Starcade (Minimal Wear)
+Glock-18 | AXIA (Minimal Wear)
+Glock-18 | Bullet Queen (Minimal Wear)
+StatTrak™ Glock-18 | Bullet Queen (Field-Tested)
+Glock-18 | Fully Tuned (Minimal Wear)
+StatTrak™ Glock-18 | Fully Tuned (Field-Tested)
+Glock-18 | Gamma Doppler (Minimal Wear)
+Glock-18 | Ghost Protocol (Minimal Wear)
+Glock-18 | Gold Toof (Minimal Wear)
+StatTrak™ Glock-18 | Gold Toof (Field-Tested)
+Glock-18 | Mirror Mosaic (Minimal Wear)
+StatTrak™ Glock-18 | Mirror Mosaic (Field-Tested)
+Glock-18 | Neo-Noir (Minimal Wear)
+StatTrak™ Glock-18 | Neo-Noir (Field-Tested)
+Glock-18 | Shinobu (Minimal Wear)
+StatTrak™ Glock-18 | Shinobu (Field-Tested)
+Glock-18 | Snack Attack (Minimal Wear)
+StatTrak™ Glock-18 | Snack Attack (Field-Tested)
+Glock-18 | Twilight Galaxy (Minimal Wear)
+Glock-18 | Vogue (Minimal Wear)
+StatTrak™ Glock-18 | Vogue (Field-Tested)
+Glock-18 | Wasteland Rebel (Minimal Wear)
+StatTrak™ Glock-18 | Wasteland Rebel (Field-Tested)
+Glock-18 | Water Elemental (Minimal Wear)
+StatTrak™ Glock-18 | Water Elemental (Field-Tested)
+M4A1-S | Atomic Alloy (Minimal Wear)
+StatTrak™ M4A1-S | Atomic Alloy (Field-Tested)
+M4A1-S | Black Lotus (Minimal Wear)
+StatTrak™ M4A1-S | Black Lotus (Field-Tested)
+M4A1-S | Chantico's Fire (Minimal Wear)
+StatTrak™ M4A1-S | Chantico's Fire (Field-Tested)
+M4A1-S | Control Panel (Minimal Wear)
+M4A1-S | Cyrex (Minimal Wear)
+StatTrak™ M4A1-S | Cyrex (Field-Tested)
+M4A1-S | Decimator (Minimal Wear)
+StatTrak™ M4A1-S | Decimator (Field-Tested)
+M4A1-S | Fatal Glitch (Minimal Wear)
+M4A1-S | Golden Coil (Minimal Wear)
+StatTrak™ M4A1-S | Golden Coil (Field-Tested)
+M4A1-S | Guardian (Minimal Wear)
+StatTrak™ M4A1-S | Guardian (Field-Tested)
+M4A1-S | Hyper Beast (Minimal Wear)
+StatTrak™ M4A1-S | Hyper Beast (Field-Tested)
+M4A1-S | Imminent Danger (Minimal Wear)
+M4A1-S | Leaded Glass (Minimal Wear)
+StatTrak™ M4A1-S | Leaded Glass (Field-Tested)
+M4A1-S | Master Piece (Minimal Wear)
+M4A1-S | Mecha Industries (Minimal Wear)
+StatTrak™ M4A1-S | Mecha Industries (Field-Tested)
+M4A1-S | Nightmare (Minimal Wear)
+StatTrak™ M4A1-S | Nightmare (Field-Tested)
+M4A1-S | Party Animal (Minimal Wear)
+M4A1-S | Player Two (Minimal Wear)
+StatTrak™ M4A1-S | Player Two (Field-Tested)
+M4A1-S | Printstream (Minimal Wear)
+StatTrak™ M4A1-S | Printstream (Field-Tested)
+M4A1-S | Solitude (Minimal Wear)
+M4A1-S | Stratosphere (Minimal Wear)
+M4A1-S | Vaporwave (Minimal Wear)
+StatTrak™ M4A1-S | Vaporwave (Field-Tested)
+M4A1-S | Welcome to the Jungle (Minimal Wear)
+StatTrak™ M4A4 | Asiimov (Field-Tested)
+M4A4 | Bullet Rain (Minimal Wear)
+StatTrak™ M4A4 | Bullet Rain (Field-Tested)
+M4A4 | Buzz Kill (Minimal Wear)
+StatTrak™ M4A4 | Buzz Kill (Field-Tested)
+M4A4 | Cyber Security (Minimal Wear)
+StatTrak™ M4A4 | Cyber Security (Field-Tested)
+M4A4 | Desert-Strike (Minimal Wear)
+StatTrak™ M4A4 | Desert-Strike (Field-Tested)
+M4A4 | Desolate Space (Minimal Wear)
+StatTrak™ M4A4 | Desolate Space (Field-Tested)
+M4A4 | Eye of Horus (Minimal Wear)
+M4A4 | Falak (Minimal Wear)
+M4A4 | Full Throttle (Minimal Wear)
+StatTrak™ M4A4 | Full Throttle (Field-Tested)
+M4A4 | Hellfire (Minimal Wear)
+StatTrak™ M4A4 | Hellfire (Field-Tested)
+M4A4 | Hellish (Minimal Wear)
+M4A4 | In Living Color (Minimal Wear)
+StatTrak™ M4A4 | In Living Color (Field-Tested)
+M4A4 | Neo-Noir (Minimal Wear)
+StatTrak™ M4A4 | Neo-Noir (Field-Tested)
+M4A4 | Poseidon (Minimal Wear)
+M4A4 | Royal Paladin (Minimal Wear)
+StatTrak™ M4A4 | Royal Paladin (Field-Tested)
+M4A4 | Temukau (Minimal Wear)
+StatTrak™ M4A4 | Temukau (Field-Tested)
+M4A4 | The Battlestar (Minimal Wear)
+StatTrak™ M4A4 | The Battlestar (Field-Tested)
+M4A4 | The Coalition (Minimal Wear)
+M4A4 | The Emperor (Minimal Wear)
+StatTrak™ M4A4 | The Emperor (Field-Tested)
+M4A4 | Tooth Fairy (Minimal Wear)
+StatTrak™ M4A4 | Tooth Fairy (Field-Tested)
+M4A4 | X-Ray (Minimal Wear)
+StatTrak™ M4A4 | X-Ray (Field-Tested)
+M4A4 | 龍王 (Dragon King) (Minimal Wear)
+StatTrak™ M4A4 | 龍王 (Dragon King) (Field-Tested)
+USP-S | Caiman (Minimal Wear)
+StatTrak™ USP-S | Caiman (Field-Tested)
+USP-S | Cortex (Minimal Wear)
+StatTrak™ USP-S | Cortex (Field-Tested)
+USP-S | Jawbreaker (Minimal Wear)
+StatTrak™ USP-S | Jawbreaker (Field-Tested)
+USP-S | Kill Confirmed (Minimal Wear)
+StatTrak™ USP-S | Kill Confirmed (Field-Tested)
+USP-S | Monster Mashup (Minimal Wear)
+StatTrak™ USP-S | Monster Mashup (Field-Tested)
+USP-S | Neo-Noir (Minimal Wear)
+StatTrak™ USP-S | Neo-Noir (Field-Tested)
+USP-S | Orion (Minimal Wear)
+StatTrak™ USP-S | Orion (Field-Tested)
+USP-S | Printstream (Minimal Wear)
+StatTrak™ USP-S | Printstream (Field-Tested)
+USP-S | Serum (Minimal Wear)
+StatTrak™ USP-S | Serum (Field-Tested)
+USP-S | Spiral Glitch (Minimal Wear)
+USP-S | Target Acquired (Minimal Wear)
+USP-S | The Traitor (Minimal Wear)
+StatTrak™ USP-S | The Traitor (Field-Tested)
+USP-S | Whiteout (Minimal Wear)
+
+# Cápsulas de adesivo
+10 Year Birthday Sticker Capsule
+2020 RMR Challengers
+2020 RMR Contenders
+2020 RMR Legends
+2021 Community Sticker Capsule
+Ambush Sticker Capsule
+Antwerp 2022 Challengers Sticker Capsule
+Antwerp 2022 Contenders Sticker Capsule
+Antwerp 2022 Legends Sticker Capsule
+Atlanta 2017 Challengers (Holo/Foil)
+Atlanta 2017 Legends (Holo/Foil)
+Austin 2025 Challengers Sticker Capsule
+Austin 2025 Contenders Sticker Capsule
+Austin 2025 Legends Sticker Capsule
+Battlefield 2042 Sticker Capsule
+Berlin 2019 Legends (Holo/Foil)
+Berlin 2019 Minor Challengers (Holo/Foil)
+Berlin 2019 Returning Challengers (Holo/Foil)
+Bestiary Capsule
+Boston 2018 Attending Legends (Holo/Foil)
+Boston 2018 Legends (Holo/Foil)
+Boston 2018 Minor Challengers (Holo/Foil)
+Boston 2018 Minor Challengers with Flash Gaming (Holo/Foil)
+Boston 2018 Returning Challengers (Holo/Foil)
+Broken Fang Sticker Collection
+Budapest 2025 Challengers Sticker Capsule
+Budapest 2025 Contenders Sticker Capsule
+Budapest 2025 Legends Sticker Capsule
+CS20 Sticker Capsule
+Chicken Capsule
+Cologne 2016 Challengers (Holo/Foil)
+Cologne 2016 Legends (Holo/Foil)
+Cologne 2026 Sticker Capsule
+Cologne 2026 Sticker Capsule
+Cologne 2026 Sticker Capsule
+Cologne 2026 Team Sticker Capsule
+Community Capsule 2018
+Community Sticker Capsule 1
+Copenhagen 2024 Challengers Sticker Capsule
+Copenhagen 2024 Contenders Sticker Capsule
+Copenhagen 2024 Legends Sticker Capsule
+DreamHack 2014 Legends (Holo/Foil)
+DreamHack Cluj-Napoca 2015 Challengers (Foil)
+DreamHack Cluj-Napoca 2015 Legends (Foil)
+EMS Katowice 2014 Challengers
+EMS Katowice 2014 Legends
+ESL One Cologne 2014 Challengers
+ESL One Cologne 2014 Legends
+ESL One Cologne 2015 Challengers (Foil)
+ESL One Cologne 2015 Legends (Foil)
+ESL One Katowice 2015 Challengers (Holo/Foil)
+ESL One Katowice 2015 Legends (Holo/Foil)
+Enfu Sticker Capsule
+Espionage Sticker Capsule
+Feral Predators Capsule
+Half-Life: Alyx Sticker Capsule
+Halo Capsule
+Jackass Sticker Capsule
+Katowice 2019 Legends (Holo/Foil)
+Katowice 2019 Minor Challengers (Holo/Foil)
+Katowice 2019 Returning Challengers (Holo/Foil)
+Krakow 2017 Challengers (Holo/Foil)
+Krakow 2017 Legends (Holo/Foil)
+London 2018 Legends (Holo/Foil)
+London 2018 Minor Challengers (Holo/Foil)
+London 2018 Returning Challengers (Holo/Foil)
+MLG Columbus 2016 Challengers (Holo/Foil)
+MLG Columbus 2016 Legends (Holo/Foil)
+Operation Riptide Sticker Collection
+Paris 2023 Challengers Sticker Capsule
+Paris 2023 Contenders Sticker Capsule
+Paris 2023 Legends Sticker Capsule
+Perfect World Sticker Capsule 1
+Perfect World Sticker Capsule 2
+Pinups Capsule
+Poorly Drawn Capsule
+Recoil Sticker Collection
+Rio 2022 Challengers Sticker Capsule
+Rio 2022 Contenders Sticker Capsule
+Rio 2022 Legends Sticker Capsule
+Riptide Surf Shop Sticker Collection
+Shanghai 2024 Challengers Sticker Capsule
+Shanghai 2024 Contenders Sticker Capsule
+Shanghai 2024 Legends Sticker Capsule
+Shattered Web Sticker Collection
+Singapore 2026 Sticker Capsule
+Singapore 2026 Sticker Capsule
+Singapore 2026 Team Sticker Capsule
+Skill Groups Capsule
+Slid3 Capsule
+Sticker Capsule
+Sticker Capsule 2
+Stockholm 2021 Challengers Sticker Capsule
+Stockholm 2021 Contenders Sticker Capsule
+Stockholm 2021 Legends Sticker Capsule
+Sugarface Capsule
+Team Roles Capsule
+The Boardroom Sticker Capsule
+Warhammer 40,000 Adeptus Astartes Sticker Capsule
+Warhammer 40,000 Imperium Sticker Capsule
+Warhammer 40,000 Sticker Capsule
+Warhammer 40,000 Traitor Astartes Sticker Capsule
+Warhammer 40,000 Xenos Sticker Capsule

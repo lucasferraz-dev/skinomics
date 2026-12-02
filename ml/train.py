@@ -55,6 +55,11 @@ class TrainingConfig:
     target_half_window: int = 2
     target_clip: float = 0.7
     ema_weight: float = 0.5
+    # Tamanho das árvores do HGB. O padrão vale para o TF2; o CS2 de 7 dias usa 31/100/2000,
+    # que ganhou na validação depois dos ~200 itens de treino (docs/ml-integracao.md).
+    hgb_leaves: int = 7
+    hgb_min_leaf: int = 200
+    hgb_max_iter: int = 600
     test_days: int = 180
     calibration_days: int = 90
     cv_folds: int = 4
@@ -71,7 +76,16 @@ class TrainingConfig:
 
     def __post_init__(self):
         lightgbm_device_params(self.device, self.gpu_platform_id, self.gpu_device_id)
-        for name in ("horizon", "test_days", "calibration_days", "cv_folds", "fold_days"):
+        for name in (
+            "horizon",
+            "test_days",
+            "calibration_days",
+            "cv_folds",
+            "fold_days",
+            "hgb_leaves",
+            "hgb_min_leaf",
+            "hgb_max_iter",
+        ):
             if getattr(self, name) <= 0:
                 raise ValueError(f"{name} deve ser positivo.")
         if not 0 <= self.target_half_window < self.horizon:
@@ -432,6 +446,9 @@ def train_and_save(csv_path: Path, output_dir: Path, config: TrainingConfig):
         device=config.device,
         gpu_platform_id=config.gpu_platform_id,
         gpu_device_id=config.gpu_device_id,
+        hgb_leaves=config.hgb_leaves,
+        hgb_min_leaf=config.hgb_min_leaf,
+        hgb_max_iter=config.hgb_max_iter,
     )
     check_lightgbm_device(models["lightgbm"].estimator)
     cv_details, cv_summary = eval_models(train, features, config, models)
@@ -566,6 +583,9 @@ def main():
         "min_history",
         "random_state",
         "n_jobs",
+        "hgb_leaves",
+        "hgb_min_leaf",
+        "hgb_max_iter",
     ):
         parser.add_argument(
             f"--{option.replace('_', '-')}", type=int, default=getattr(defaults, option)

@@ -171,6 +171,32 @@ dia do ano, dia da semana, idade e nome do item (o modelo decorava sazonalidade 
 MAPE 8,11%, direção 72,8%, ganho de 21,1% sobre o ingênuo → atende a meta (MAPE ≤ 15% e melhor que o
 ingênuo). Pontos fracos: Secret Saxton e Mann Co. Store Package; perde do ingênuo na Key e em poucos itens.
 
+**CS2 (appid 730), depois de 05/11:** o CS2 voltou, com modelo próprio (7 e 15 dias) treinado com ~200
+itens. Os experimentos de melhoria já feitos em 29/11/2026 (o que foi adotado e o que foi descartado) estão
+na tabela "Experimentos do CS2 já feitos" em [docs/ml-integracao.md](docs/ml-integracao.md). Leia antes
+de propor melhorias no modelo do CS2, para não repetir testes.
+
+**Meta do Lucas para o CS2:** chegar a pelo menos **20% de ganho sobre o ingênuo**, como o TF2. Em
+29/11/2026 o 7 dias está em ~9% a 10% e o 15 dias em ~4%. Mais que 20% a 25% é improvável num mercado
+de preços (o CS2 se mexe pouco em 7 dias, então sobra pouco erro para tirar).
+
+Já feito (detalhes na tabela do doc): mais itens de treino, 20 → 208 (**adotado**, o que mais ajudou);
+árvores maiores no 7 dias (**adotado**); peso da EMA, ARIMA/SARIMA, peso para dados recentes, idade
+do item, tipo de item, calendário por mês, calendário de eventos (`ml/eventos_cs2.csv`) e itens irmãos
+(mesma skin em outro desgaste/StatTrak) foram **descartados**.
+
+Ideias ainda não feitas, da mais promissora para a menos:
+1. **Ampliação para 547 itens de treino** (`itens_cs2_treino.txt`, com Minimal Wear, StatTrak e cápsulas
+   de adesivo). **Em andamento:** a coleta começou em 29/11 e continua com `--pendentes` (comando em
+   [docs/coleta-diaria.md](docs/coleta-diaria.md)). Depois, comparar 208 contra 547 itens e, se ganhar,
+   testar de novo os itens irmãos, que agora vão existir para quase toda skin.
+2. **Preço em mercados de fora** (Buff163, CSFloat): o preço da Steam costuma seguir esses mercados com
+   atraso, então é a ideia com mais chance de dar um salto grande. Exige uma fonte de dados nova.
+3. **Ofertas abertas no mercado da Steam** (quantidade de ordens de compra e venda): antecipa movimento,
+   mas hoje não é coletado e gasta mais um pedido por item, pesando no limite de 429.
+4. **Média do HGB com o LightGBM:** barato de testar; costuma tirar só uns décimos de erro.
+5. **Jogadores ativos do CS2 por dia** como termômetro do mercado: precisa de uma fonte de histórico.
+
 **Validação:** split temporal (teste = últimos 180 dias, intervalo entre treino e teste) + walk-forward
 de 4 semestres. A escolha do modelo usa o CV; o teste não escolhe vencedor.
 
