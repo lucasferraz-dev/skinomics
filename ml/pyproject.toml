@@ -32,6 +32,7 @@ integration = [
     "fastapi>=0.115",
     "httpx2>=2.16.0",
     "pydantic-settings>=2.6",
+    "pynacl>=1.5",
 ]
 
 [tool.uv]
