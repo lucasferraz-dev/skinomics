@@ -117,14 +117,18 @@ Registro para não repetir testes. Todos usaram o mesmo recorte do banco (208 it
 | Idade do item | piora nos dois horizontes | descartado |
 | Tipo de item (categoria, StatTrak, desgaste, mediana da categoria) | empate dentro do ruído | descartado |
 | Calendário (mês, dia do ano, dia da semana) | piora muito na validação (6,2% → 2,8%) e melhora no teste (10,6% → 12,3%): padrão de um período só, não confiável | descartado; sugere que **eventos** (Major, operação, caixa saindo do drop) mexem no preço |
+| Calendário de eventos (`ml/eventos_cs2.csv`: Majors, operações, caixas novas, promoções da Steam e mudanças de mercado; dias até o próximo só para Major e promoção, que são anunciados antes) | 7 dias: validação de 6,2% para −2,0%, teste de 9,3% para 9,1%, itens do site de 8,2% para 6,8%; 15 dias: validação de 4,2% para −4,7%, teste de 3,8% para 4,8% | descartado em 29/11; de novo só o teste melhora, o modelo decora os eventos de cada período |
+| Itens irmãos (mesma skin em outro desgaste ou StatTrak: retorno médio dos irmãos em 1 e 7 dias e diferença do item para eles) | empate: 7 dias 6,2% → 6,2% na validação e 9,3% → 9,2% no teste; 15 dias idêntico. Só 10% das linhas têm irmão na base | descartado em 29/11; pode valer reavaliar se a base ganhar muitos desgastes da mesma skin |
 
 A distância para o TF2 (ganho de 17% a 21%) é principalmente do mercado: no CS2 o preço quase
 não se mexe em 7 dias (o ingênuo erra 5,5%, contra 12% no TF2), então sobra menos para ganhar.
-O próximo passo com mais chance é um calendário de eventos do CS2 como feature.
+O calendário de eventos foi testado em 29/11 e também perdeu na validação (linha acima); o CSV
+fica no repositório para quem quiser tentar outra forma de usar os eventos.
 
 #### Próximo passo combinado: calendário de eventos do CS2
 
-Plano acertado com o Lucas para uma sessão nova, gastando o mínimo de tokens:
+**Feito em 29/11/2026: o calendário perdeu na validação e foi descartado** (ver a tabela acima).
+Plano que foi seguido:
 
 1. **Lista de datas sem pesquisar na internet.** Montar `ml/eventos_cs2.csv` (colunas `inicio`,
    `fim`, `tipo`, `nome`, `confianca`) com o que o assistente já sabe de cor, de 2016 em diante:

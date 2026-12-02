@@ -4,6 +4,10 @@
 
 ### Adicionado
 
+- Lista de treino do CS2 ampliada de 187 para 547 itens: Minimal Wear e StatTrak Field-Tested das
+  skins que já estavam nela e 103 cápsulas de adesivo, tiradas do catálogo CSGO-API. Também
+  `ml/eventos_cs2.csv`, calendário de eventos do CS2; ele e as features de itens irmãos foram
+  testados no modelo, empataram ou pioraram e ficaram registrados em `docs/ml-integracao.md`.
 - Tamanho das árvores do HGB configurável no treino (`--hgb-leaves`, `--hgb-min-leaf`,
   `--hgb-max-iter`; padrão 7/200/600, igual ao anterior). O CS2 de 7 dias passa a treinar com
   31/100/2000, que subiu o ganho sobre o ingênuo de ~8,7% para ~10,6% no teste. Os experimentos do

@@ -1,0 +1,78 @@
+inicio,fim,tipo,nome,confianca
+2016-03-29,2016-04-03,major,MLG Columbus 2016,certa
+2016-07-05,2016-07-10,major,ESL One Cologne 2016,certa
+2017-01-22,2017-01-29,major,ELEAGUE Atlanta 2017,certa
+2017-07-16,2017-07-23,major,PGL Krakow 2017,certa
+2018-01-12,2018-01-28,major,ELEAGUE Boston 2018,certa
+2018-09-05,2018-09-23,major,FACEIT London 2018,certa
+2019-02-13,2019-03-03,major,IEM Katowice 2019,certa
+2019-08-23,2019-09-08,major,StarLadder Berlin 2019,certa
+2021-10-26,2021-11-07,major,PGL Stockholm 2021,certa
+2022-05-09,2022-05-22,major,PGL Antwerp 2022,certa
+2022-10-31,2022-11-13,major,IEM Rio 2022,certa
+2023-05-08,2023-05-21,major,BLAST Paris 2023,certa
+2024-03-17,2024-03-31,major,PGL Copenhagen 2024,certa
+2024-11-30,2024-12-15,major,Perfect World Shanghai 2024,certa
+2025-06-03,2025-06-22,major,BLAST Austin 2025,certa
+2025-11-24,2025-12-14,major,StarLadder Budapest 2025,certa
+2026-06-02,2026-06-21,major,IEM Cologne 2026,certa
+2026-11-24,2026-12-13,major,PGL Major Singapore 2026,certa
+2016-02-17,2016-07-15,operacao,Operation Wildfire,certa
+2017-05-23,2017-11-13,operacao,Operation Hydra,certa
+2019-11-18,2020-03-31,operacao,Operation Shattered Web,certa
+2020-12-03,2021-05-03,operacao,Operation Broken Fang,certa
+2021-09-21,2022-02-21,operacao,Operation Riptide,certa
+2016-02-17,2016-02-17,caixa_nova,Operation Wildfire Case,certa
+2016-04-27,2016-04-27,caixa_nova,Chroma 3 Case,certa
+2016-06-15,2016-06-15,caixa_nova,Gamma Case,certa
+2016-08-18,2016-08-18,caixa_nova,Gamma 2 Case,certa
+2016-11-28,2016-11-28,caixa_nova,Glove Case,certa
+2017-03-15,2017-03-15,caixa_nova,Spectrum Case,certa
+2017-05-23,2017-05-23,caixa_nova,Operation Hydra Case,certa
+2017-09-14,2017-09-14,caixa_nova,Spectrum 2 Case,certa
+2018-02-15,2018-02-15,caixa_nova,Clutch Case,certa
+2018-08-02,2018-08-02,caixa_nova,Horizon Case,certa
+2018-12-06,2018-12-06,caixa_nova,Danger Zone Case,certa
+2019-03-13,2019-03-13,caixa_nova,Prisma Case,certa
+2019-10-18,2019-10-18,caixa_nova,CS20 Case,certa
+2019-11-18,2019-11-18,caixa_nova,Shattered Web Case,certa
+2020-03-31,2020-03-31,caixa_nova,Prisma 2 Case,certa
+2020-08-06,2020-08-06,caixa_nova,Fracture Case,certa
+2020-12-03,2020-12-03,caixa_nova,Operation Broken Fang Case,certa
+2021-05-03,2021-05-03,caixa_nova,Snakebite Case,certa
+2021-09-21,2021-09-21,caixa_nova,Operation Riptide Case,certa
+2022-01-20,2022-01-20,caixa_nova,Dreams & Nightmares Case,certa
+2022-07-01,2022-07-01,caixa_nova,Recoil Case,certa
+2023-02-09,2023-02-09,caixa_nova,Revolution Case,certa
+2024-02-06,2024-02-06,caixa_nova,Kilowatt Case,certa
+2024-10-02,2024-10-02,caixa_nova,Gallery Case,certa
+2025-03-31,2025-03-31,caixa_nova,Fever Case,certa
+2016-06-23,2016-07-04,promocao_steam,Promoção de verão 2016,certa
+2016-12-22,2017-01-02,promocao_steam,Promoção de inverno 2016,certa
+2017-06-22,2017-07-05,promocao_steam,Promoção de verão 2017,certa
+2017-12-21,2018-01-04,promocao_steam,Promoção de inverno 2017,certa
+2018-06-21,2018-07-05,promocao_steam,Promoção de verão 2018,certa
+2018-12-20,2019-01-03,promocao_steam,Promoção de inverno 2018,certa
+2019-06-25,2019-07-09,promocao_steam,Promoção de verão 2019,certa
+2019-12-19,2020-01-02,promocao_steam,Promoção de inverno 2019,certa
+2020-06-25,2020-07-09,promocao_steam,Promoção de verão 2020,certa
+2020-12-22,2021-01-05,promocao_steam,Promoção de inverno 2020,certa
+2021-06-24,2021-07-08,promocao_steam,Promoção de verão 2021,certa
+2021-12-22,2022-01-05,promocao_steam,Promoção de inverno 2021,certa
+2022-06-23,2022-07-07,promocao_steam,Promoção de verão 2022,certa
+2022-12-22,2023-01-05,promocao_steam,Promoção de inverno 2022,certa
+2023-06-29,2023-07-13,promocao_steam,Promoção de verão 2023,certa
+2023-12-21,2024-01-04,promocao_steam,Promoção de inverno 2023,certa
+2024-06-27,2024-07-11,promocao_steam,Promoção de verão 2024,certa
+2024-12-19,2025-01-02,promocao_steam,Promoção de inverno 2024,certa
+2025-06-26,2025-07-10,promocao_steam,Promoção de verão 2025,certa
+2025-12-18,2026-01-05,promocao_steam,Promoção de inverno 2025,certa
+2026-06-25,2026-07-09,promocao_steam,Promoção de verão 2026,certa
+2026-12-17,2027-01-04,promocao_steam,Promoção de inverno 2026,certa
+2018-12-06,2018-12-06,mudanca_mercado,CS:GO gratuito e Danger Zone,certa
+2019-10-28,2019-10-28,mudanca_mercado,Chaves de caixa deixam de ser negociáveis,certa
+2023-03-22,2023-03-22,mudanca_mercado,Anúncio do CS2 e teste limitado,certa
+2023-09-27,2023-09-27,mudanca_mercado,Lançamento do CS2,certa
+2024-10-02,2024-10-02,mudanca_mercado,Lançamento do Armory,certa
+2025-07-16,2025-07-16,mudanca_mercado,Proteção de troca (reversão em 7 dias),certa
+2025-10-23,2025-10-23,mudanca_mercado,Contrato de troca de Covert por faca ou luva,certa
