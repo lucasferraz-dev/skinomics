@@ -4,6 +4,11 @@
 
 ### Adicionado
 
+- Bot do Discord (`docs/discord.md`): `/preco` (com autocompletar), `/oportunidades` e `/ajuda`, em
+  português ou inglês conforme o Discord de quem usa. Roda dentro da API por interações HTTP
+  (`/discord/interactions`, assinatura Ed25519 conferida com PyNaCl), sem serviço novo no Render; o
+  `/preco` e o `/oportunidades` respondem "pensando…" e completam depois, por causa do prazo de 3 s.
+  A conta do "compro ou espero" ganhou versão em Python (`app/servicos/decisao.py`), igual à do site.
 - SEO: depois do `vite build`, `frontend/scripts/prerender.mjs` gera uma página HTML pronta para cada
   item (`/itens/<id>`) com título, descrição, preço em dólar e real (câmbio do dia) e a faixa da
   previsão, além da lista `/itens`, `sitemap.xml` e `robots.txt`. O Google lê o conteúdo sem rodar o
