@@ -4,6 +4,12 @@
 
 ### Adicionado
 
+- SEO: depois do `vite build`, `frontend/scripts/prerender.mjs` gera uma página HTML pronta para cada
+  item (`/itens/<id>`) com título, descrição, preço em dólar e real (câmbio do dia) e a faixa da
+  previsão, além da lista `/itens`, `sitemap.xml` e `robots.txt`. O Google lê o conteúdo sem rodar o
+  JavaScript; o React assume a página ao carregar. Se a API falhar no build, o deploy segue sem isso.
+  A coleta diária chama o Deploy Hook da Vercel (`SKINOMICS_VERCEL_DEPLOY_HOOK` no `backend/.env`) no
+  fim, para essas páginas saírem com o preço do dia.
 - Lista de treino do CS2 ampliada de 187 para 547 itens: Minimal Wear e StatTrak Field-Tested das
   skins que já estavam nela e 103 cápsulas de adesivo, tiradas do catálogo CSGO-API. Também
   `ml/eventos_cs2.csv`, calendário de eventos do CS2; ele e as features de itens irmãos foram
