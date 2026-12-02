@@ -100,7 +100,7 @@ Um Raspberry Pi em casa poderia rodar a mesma coleta sem depender do PC ligado: 
 
 ## Itens de treino do CS2
 
-Além dos itens que aparecem no site, o modelo do CS2 treina com uns 190 itens a mais
+Além dos itens que aparecem no site, o modelo do CS2 treina com uns 550 itens a mais
 (`backend/app/coleta/itens_cs2_treino.txt`). Eles ficam **fora da coleta diária**: entram no banco
 inativos, sem imagem e sem previsão, e só precisam ser atualizados antes de retreinar o modelo, uma
 vez por mês. Rode fora do horário da coleta diária (mesmo IP), dentro de `backend/`:
@@ -110,5 +110,5 @@ uv run python -m app.coleta.historico_steam --appid 730 --treino --moeda USD --p
     --arquivo app/coleta/itens_cs2_treino.txt --intervalo 35 --variacao 15
 ```
 
-São uns 2 horas. Com `--pendentes`, se a Steam pedir uma pausa, a próxima execução continua de onde
+A primeira coleta dos itens novos leva umas 4 a 5 horas; dá para dividir em várias noites. Com `--pendentes`, se a Steam pedir uma pausa, a próxima execução continua de onde
 parou.
