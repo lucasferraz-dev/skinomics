@@ -205,6 +205,20 @@ try {
             Escrever-Log "resultado: os alertas não foram conferidos. Motivo: $motivo"
             Mostrar-Aviso "Skinomics: os alertas falharam" "Os preços entraram, mas os alertas não foram conferidos: $motivo"
         }
+
+        # Republica o site na Vercel para as páginas de item (feitas no build, para o Google) saírem
+        # com o preço e a previsão do dia. O link do Deploy Hook fica no backend/.env, fora do git.
+        $linhaHook = Get-Content (Join-Path $raiz "backend\.env") -ErrorAction SilentlyContinue |
+            Where-Object { $_ -match '^\s*SKINOMICS_VERCEL_DEPLOY_HOOK\s*=' } | Select-Object -First 1
+        if ($linhaHook) {
+            $hook = ($linhaHook -split '=', 2)[1].Trim().Trim('"')
+            try {
+                Invoke-RestMethod -Method Post -Uri $hook -TimeoutSec 30 | Out-Null
+                Escrever-Log "site republicado na Vercel"
+            } catch {
+                Escrever-Log "não deu para republicar o site na Vercel: $_"
+            }
+        }
     }
 } catch {
     Escrever-Log "erro: $_"
