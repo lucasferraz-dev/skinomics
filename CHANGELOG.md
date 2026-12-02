@@ -4,6 +4,10 @@
 
 ### Adicionado
 
+- SEO: depois do `vite build`, `frontend/scripts/prerender.mjs` gera uma página HTML pronta para cada
+  item (`/itens/<id>`) com título, descrição, preço em dólar e real (câmbio do dia) e a faixa da
+  previsão, além da lista `/itens`, `sitemap.xml` e `robots.txt`. O Google lê o conteúdo sem rodar o
+  JavaScript; o React assume a página ao carregar. Se a API falhar no build, o deploy segue sem isso.
 - Itens de treino do CS2: `historico_steam --treino` cria os itens novos inativos (só para treinar o
   modelo, sem aparecer no site nem ganhar previsão) e não busca a imagem deles. Lista
   `app/coleta/itens_cs2_treino.txt`, com 187 itens montados pelo catálogo público CSGO-API (todas as
