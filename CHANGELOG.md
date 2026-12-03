@@ -4,6 +4,12 @@
 
 ### Adicionado
 
+- Bloco "Compro agora ou espero?" no detalhe do item (`CompraOuEspera.tsx`, lógica em `lib/decisao.ts`):
+  o preço de hoje contra os últimos 90 dias (percentual de dias mais caros e distância da mediana), a
+  chance de subir em 7 dias e a chance de revender com lucro depois da taxa da Steam, com um veredito
+  (comprar, esperar, sem pressa ou sem resposta segura). As chances saem da faixa da previsão de 7 dias,
+  corrigida pela cobertura medida no teste. Passo novo no "Como usar" e falas dos mascotes.
+- Preço em real (≈ R$, cotação do dia) abaixo do preço do item quando o site está em português.
 - SEO: depois do `vite build`, `frontend/scripts/prerender.mjs` gera uma página HTML pronta para cada
   item (`/itens/<id>`) com título, descrição, preço em dólar e real (câmbio do dia) e a faixa da
   previsão, além da lista `/itens`, `sitemap.xml` e `robots.txt`. O Google lê o conteúdo sem rodar o
