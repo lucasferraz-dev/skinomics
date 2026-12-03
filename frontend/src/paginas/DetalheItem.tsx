@@ -7,6 +7,7 @@ import { Carregando, MensagemErro, Painel, Rotulo, Variacao } from "../component
 import { BotaoCriarAlerta } from "../componentes/alertas/CriarAlerta";
 import { BotaoAcompanhar } from "../componentes/BotaoAcompanhar";
 import { CardItem } from "../componentes/CardItem";
+import { CompraOuEspera } from "../componentes/CompraOuEspera";
 import { ChaveirosDoItem } from "../componentes/chaveiro/Chaveiro";
 import { IconeTema } from "../componentes/chaveiro/IconeTema";
 import { categoriaDoItem, nomeDoTema, temasDoItem } from "../componentes/chaveiro/temas";
@@ -17,6 +18,7 @@ import { PrevisaoPreco } from "../componentes/PrevisaoPreco";
 import { MedidorSinal } from "../componentes/SinalModelo";
 import { t, useIdioma } from "../lib/idioma";
 import { diasAntes, formatarData, formatarInteiro, formatarPreco, formatarVariacao } from "../lib/formato";
+import { emReais, useCambio } from "../lib/cambio";
 import { jogoDoItem } from "../lib/jogos";
 import { sinalDoModelo } from "../lib/sinal";
 import { ADESIVOS, CardIndicador, type Indicador } from "./inicio/CardIndicador";
@@ -110,6 +112,8 @@ function Conteudo({ item }: { item: ItemResumo }) {
       <Hero item={item} medalha={medalhas.get(item.id)} />
 
       <Indicadores item={item} />
+
+      <CompraOuEspera item={item} />
 
       <div data-tv={t("Gráfico e previsão", "Chart and forecast")} className="grid gap-4 lg:grid-cols-[1fr_300px]">
         {/* flex-col: o gráfico cresce até a altura da coluna do lado, sem vão embaixo. */}
@@ -208,6 +212,7 @@ function Hero({ item, medalha }: { item: ItemResumo; medalha?: Parameters<typeof
   const urlSteam = `https://steamcommunity.com/market/listings/${item.appid}/${encodeURIComponent(item.market_hash_name)}`;
   // A faixa de 80% da previsão de 7 dias vira um atalho no formulário do alerta.
   const previsao = usePrevisao(item.id, 7).data;
+  const reais = emReais(item.preco_atual, useCambio().data);
   const faixa =
     previsao?.disponivel && previsao.intervalo_inferior != null && previsao.intervalo_superior != null
       ? { inferior: previsao.intervalo_inferior, superior: previsao.intervalo_superior }
@@ -249,6 +254,7 @@ function Hero({ item, medalha }: { item: ItemResumo; medalha?: Parameters<typeof
             </span>
             <Variacao valor={item.variacao_7d} sufixo="7d" />
           </div>
+          {reais && <p className="font-mono text-sm text-suave">{reais}</p>}
           {item.data_preco && (
             <p className="font-mono text-[11px] text-apagado">{t(`Cotação de ${formatarData(item.data_preco)} no Mercado da Steam`, `Quote from ${formatarData(item.data_preco)} on the Steam Market`)}</p>
           )}

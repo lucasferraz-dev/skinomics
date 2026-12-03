@@ -259,6 +259,18 @@ const DETALHE: Passo[] = [
     },
   },
   {
+    alvo: "[data-tour='item-decisao']",
+    get titulo() {
+      return t("Compro agora ou espero?", "Buy now or wait?");
+    },
+    get texto() {
+      return t(
+        "A resposta direta: o preço de hoje contra os últimos 90 dias, a chance de subir em 7 dias e a chance de revender com lucro já descontando a taxa da Steam. É uma estimativa do modelo, não uma recomendação.",
+        "The straight answer: today's price against the last 90 days, the chance of rising in 7 days and the chance of reselling at a profit after the Steam fee. It's a model estimate, not advice.",
+      );
+    },
+  },
+  {
     alvo: "[data-tour='item-grafico']",
     get titulo() {
       return t("Histórico e previsão", "History and forecast");
@@ -473,6 +485,10 @@ const FALAS: [string, { corvo: [string, string]; coruja: [string, string] }][] =
   ["'item-numeros'", {
     corvo: ["Descola! Descola! O verso da previsão tem a faixa! Eu já espiei!", "Peel it! Peel it! The forecast's back has the range! I peeked!"],
     coruja: ["O verso da previsão é o que importa.", "The forecast's back is what matters."],
+  }],
+  ["'item-decisao'", {
+    corvo: ["Compra! Compra! Não, espera! Lê o que tá escrito, eu só grito!", "Buy! Buy! No, wait! Read what it says, I just shout!"],
+    coruja: ["Subir não basta. Tem que passar da taxa.", "Rising isn't enough. It has to beat the fee."],
   }],
   ["'item-grafico'", {
     corvo: ["Cada pontinho é um dia! Eu lembro de todos! TODOS!", "Each dot is a day! I remember them all! ALL!"],
