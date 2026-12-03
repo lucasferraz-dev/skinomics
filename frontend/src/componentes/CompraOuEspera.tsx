@@ -7,6 +7,8 @@ import { Painel, Rotulo } from "./Basicos";
 
 const HORIZONTE: HorizontePrevisao = 7;
 const JANELA_DIAS = 90;
+// Instala o bot na conta da pessoa (integration_type=1), para usar em qualquer conversa, até em DM.
+const LINK_DISCORD = "https://discord.com/oauth2/authorize?client_id=1577868284592660582&integration_type=1&scope=applications.commands";
 
 const VEREDITO: Record<Veredito, { titulo: () => string; cor: string }> = {
   comprar: { titulo: () => t("Bom momento para comprar", "Good time to buy"), cor: "var(--color-destaque)" },
@@ -116,6 +118,21 @@ export function CompraOuEspera({ item }: { item: ItemResumo }) {
           "Chances come from the 7-day forecast's 80% range. It's a model estimate, not investment advice.",
         )}
       </p>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-borda pt-4 lg:col-span-2">
+        <p className="text-sm text-suave">
+          {t("Pergunte isso no Discord, em qualquer conversa: ", "Ask this in Discord, in any chat: ")}
+          <span className="font-mono text-texto">{t("/preco", "/price")}</span>
+        </p>
+        <a
+          href={LINK_DISCORD}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-lg border border-borda px-4 py-2 text-sm text-texto transition-colors hover:border-destaque hover:text-destaque"
+        >
+          {t("Adicionar ao Discord", "Add to Discord")}
+        </a>
+      </div>
     </Painel>
   );
 }

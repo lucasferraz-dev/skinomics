@@ -4,6 +4,8 @@
 
 ### Adicionado
 
+- Botão "Adicionar ao Discord" no pé do bloco "Compro agora ou espero?", com o link que instala o bot na
+  conta da pessoa. O registro dos comandos passa a imprimir os links de conta e de servidor.
 - Bot do Discord (`docs/discord.md`): `/preco` (com autocompletar), `/oportunidades` e `/ajuda`, em
   português ou inglês conforme o Discord de quem usa. Roda dentro da API por interações HTTP
   (`/discord/interactions`, assinatura Ed25519 conferida com PyNaCl), sem serviço novo no Render; o

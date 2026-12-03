@@ -57,12 +57,13 @@ A conta do "compro ou espero" fica em `backend/app/servicos/decisao.py` e é a m
    uv run python -m app.discord.comandos
    ```
 
-   Ele imprime o link para adicionar o bot. Rode de novo sempre que mudar algum comando em
+   Ele imprime os dois links para adicionar o bot: na conta e num servidor. Rode de novo sempre que mudar algum comando em
    `app/discord/comandos.py`.
 
 ## Divulgar
 
-O link do passo 7 serve para os dois jeitos de instalar:
+O passo 7 imprime um link para cada jeito de instalar. O da conta também está no site, no bloco
+"Compro agora ou espero?" do detalhe do item.
 
 - **No servidor:** quem administra um servidor de CS adiciona, e todo mundo de lá pode usar.
 - **Na conta:** a pessoa instala para si e usa o `/preco` em qualquer conversa, até em DM com amigos.
