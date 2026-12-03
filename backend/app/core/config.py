@@ -18,6 +18,11 @@ class Settings(BaseSettings):
     # completo de preços (app.coleta.historico_steam) precisa dele, e ele vence em ~24 h.
     steam_login_secure: str | None = None
     sessao_dias: int = 30
+    # Bot do Discord (app.api.discord): a chave pública confere cada chamada do Discord; o id e o
+    # token do bot só servem para registrar os comandos (app.discord.comandos).
+    discord_public_key: str | None = None
+    discord_application_id: str | None = None
+    discord_bot_token: str | None = None
 
     @property
     def cookie_seguro(self) -> bool:

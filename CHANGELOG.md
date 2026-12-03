@@ -4,6 +4,11 @@
 
 ### Adicionado
 
+- Bot do Discord (`docs/discord.md`): `/preco` (com autocompletar), `/oportunidades` e `/ajuda`, em
+  português ou inglês conforme o Discord de quem usa. Roda dentro da API por interações HTTP
+  (`/discord/interactions`, assinatura Ed25519 conferida com PyNaCl), sem serviço novo no Render; o
+  `/preco` e o `/oportunidades` respondem "pensando…" e completam depois, por causa do prazo de 3 s.
+  A conta do "compro ou espero" ganhou versão em Python (`app/servicos/decisao.py`), igual à do site.
 - Bloco "Compro agora ou espero?" no detalhe do item (`CompraOuEspera.tsx`, lógica em `lib/decisao.ts`):
   o preço de hoje contra os últimos 90 dias (percentual de dias mais caros e distância da mediana), a
   chance de subir em 7 dias e a chance de revender com lucro depois da taxa da Steam, com um veredito

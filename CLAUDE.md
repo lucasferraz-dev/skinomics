@@ -125,7 +125,8 @@ ml/notebooks/       protótipo original do modelo (previsao_precos.ipynb)
 ml/data/            CSVs (fora do git; tf2_historico.csv tem 51 MB e é compartilhado à parte)
 ml/artifacts/       modelos treinados (fora do git)
 scripts/            check_deployment.py (diagnóstico do deploy)
-docs/               architecture.md, deploy.md, ml-integracao.md, oportunidades.md, coleta-diaria.md
+docs/               architecture.md, deploy.md, ml-integracao.md, oportunidades.md, coleta-diaria.md,
+                    discord.md (bot)
 .github/            templates de issue/PR, CONTRIBUTING, workflows de CI (backend, frontend, ml)
 docker-compose.yml  PostgreSQL local (porta 55432) + API (porta 8080)
 CHANGELOG.md        mantido a cada PR, na seção [Não lançado]
