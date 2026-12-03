@@ -74,10 +74,13 @@ def registrar() -> int:
         return 1
     nomes = ", ".join(f"/{c['name']}" for c in resposta.json())
     print(f"Comandos registrados: {nomes}")
-    print(
-        "Link para adicionar o bot: https://discord.com/oauth2/authorize"
+    base = (
+        "https://discord.com/oauth2/authorize"
         f"?client_id={config.discord_application_id}&scope=applications.commands"
     )
+    # Sem integration_type o Discord só oferece instalar num servidor.
+    print(f"Instalar na conta (usar em qualquer conversa): {base}&integration_type=1")
+    print(f"Instalar num servidor: {base}&integration_type=0")
     return 0
 
 
