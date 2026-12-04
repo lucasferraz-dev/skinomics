@@ -4,6 +4,10 @@
 
 ### Adicionado
 
+- Pontos por hora do `pricehistory` (`app/coleta/horas.py`): a Steam já devolve um ponto por hora no
+  último mês no mesmo pedido, e a coleta agora guarda esses pontos em
+  `%LOCALAPPDATA%\Skinomics\horas\<appid>\<item_id>.csv.gz`, juntando com os das coletas anteriores.
+  Fora do banco para caber no Neon gratuito. `--sem-horas` desliga e `--pasta-horas` muda a pasta.
 - Botão "Adicionar ao Discord" no pé do bloco "Compro agora ou espero?", com o link que instala o bot na
   conta da pessoa. O registro dos comandos passa a imprimir os links de conta e de servidor.
 - Bot do Discord (`docs/discord.md`): `/preco` (com autocompletar), `/oportunidades` e `/ajuda`, em
