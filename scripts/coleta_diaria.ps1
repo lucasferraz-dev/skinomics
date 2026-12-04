@@ -171,6 +171,19 @@ try {
         }
     }
 
+    # Preços do CS2 na Buff163, CSFloat e Skinport: não usa a Steam, então roda mesmo depois de um
+    # 429 ou de cookie vencido. Uma falha aqui só vai para o log, sem aviso: o site não depende disso.
+    Escrever-Log "baixando os preços dos mercados de fora (Buff163, CSFloat, Skinport)"
+    Push-Location (Join-Path $raiz "backend")
+    try {
+        $resultado = Rodar $uv @("run", "python", "-m", "app.coleta.precos_externos")
+    } finally {
+        Pop-Location
+    }
+    if ($resultado.Codigo -ne 0) {
+        Escrever-Log "preços de fora com falha (código $($resultado.Codigo)): $(Ultimo-Motivo $resultado.Saida)"
+    }
+
     # Previsões só quando entrou preço novo (coleta inteira ou parcial).
     if ($itensGravados -gt 0) {
         Escrever-Log "publicando previsões"

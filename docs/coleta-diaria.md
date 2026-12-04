@@ -112,3 +112,30 @@ uv run python -m app.coleta.historico_steam --appid 730 --treino --moeda USD --p
 
 A primeira coleta dos itens novos leva umas 4 a 5 horas; dá para dividir em várias noites. Com `--pendentes`, se a Steam pedir uma pausa, a próxima execução continua de onde
 parou.
+
+## Preços da Buff163, CSFloat e Skinport
+
+Depois da Steam, a coleta diária baixa os preços do CS2 em três mercados de fora
+(`app.coleta.precos_externos`). A fonte são os arquivos públicos do CSGO Trader
+(`prices.csgotrader.app`): três pedidos trazem o mercado inteiro, com o menor anúncio de venda e a
+maior ordem de compra em USD. Não usa a Steam nem o cookie, então roda mesmo depois de um 429.
+
+A fonte não tem histórico, só o preço do momento. Por isso a série começa no primeiro dia de coleta
+(04/12/2026) e só vira feature do modelo depois de uns 2 a 3 meses. Se o PC ficar desligado num dia,
+esse dia fica sem foto, e não dá para buscar depois.
+
+No banco (tabela `preco_externo`) entram só os itens do CS2 que estão no catálogo, os do site e os de
+treino. O arquivo inteiro de cada mercado fica compactado em `%LOCALAPPDATA%\Skinomics\externo\<dia>`
+(uns 1,7 MB por dia), guardado para o catálogo maior.
+
+Rodar à mão, dentro de `backend/`:
+
+```powershell
+uv run python -m app.coleta.precos_externos              # baixa, guarda e grava no banco
+uv run python -m app.coleta.precos_externos --sem-banco  # só baixa e guarda os arquivos
+uv run python -m app.coleta.precos_externos --reimportar # grava no banco os dias já guardados
+```
+
+O `--reimportar` serve para os dias guardados com `--sem-banco`, por exemplo antes de a migração
+`3f7a9c2e1b55` chegar ao banco. A fonte é de um projeto da comunidade, sem garantia: se ela sair do
+ar, o passo só registra a falha no log e o resto da coleta segue.
