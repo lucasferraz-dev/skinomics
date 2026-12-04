@@ -4,6 +4,11 @@
 
 ### Adicionado
 
+- Preços do CS2 na Buff163, CSFloat e Skinport (`app.coleta.precos_externos`, tabela `preco_externo`,
+  migração `3f7a9c2e1b55`): uma foto por dia do menor anúncio e da maior ordem de compra, tirada dos
+  arquivos públicos do CSGO Trader (3 pedidos para o mercado inteiro, sem a Steam). No banco entram só
+  os itens do CS2 do catálogo; o arquivo completo fica compactado em `%LOCALAPPDATA%\Skinomics\externo`.
+  A coleta diária roda o passo depois da Steam. Serve de feature futura para o modelo do CS2.
 - Botão "Adicionar ao Discord" no pé do bloco "Compro agora ou espero?", com o link que instala o bot na
   conta da pessoa. O registro dos comandos passa a imprimir os links de conta e de servidor.
 - Bot do Discord (`docs/discord.md`): `/preco` (com autocompletar), `/oportunidades` e `/ajuda`, em

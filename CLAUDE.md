@@ -191,8 +191,11 @@ Ideias ainda não feitas, da mais promissora para a menos:
    de adesivo). **Em andamento:** a coleta começou em 29/11 e continua com `--pendentes` (comando em
    [docs/coleta-diaria.md](docs/coleta-diaria.md)). Depois, comparar 208 contra 547 itens e, se ganhar,
    testar de novo os itens irmãos, que agora vão existir para quase toda skin.
-2. **Preço em mercados de fora** (Buff163, CSFloat): o preço da Steam costuma seguir esses mercados com
-   atraso, então é a ideia com mais chance de dar um salto grande. Exige uma fonte de dados nova.
+2. **Preço em mercados de fora** (Buff163, CSFloat, Skinport): o preço da Steam costuma seguir esses
+   mercados com atraso, então é a ideia com mais chance de dar um salto grande. **Coleta começou em
+   04/12/2026** (`app.coleta.precos_externos`, tabela `preco_externo`, ver docs/coleta-diaria.md); a fonte
+   não tem histórico, então só dá para testar no modelo depois de uns 2 a 3 meses de fotos diárias.
+   A API da Skinport direto fica atrás de um desafio do Cloudflare; não tentar contornar.
 3. **Ofertas abertas no mercado da Steam** (quantidade de ordens de compra e venda): antecipa movimento,
    mas hoje não é coletado e gasta mais um pedido por item, pesando no limite de 429.
 4. **Média do HGB com o LightGBM:** barato de testar; costuma tirar só uns décimos de erro.
