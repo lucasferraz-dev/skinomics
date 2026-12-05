@@ -4,6 +4,8 @@
 
 ### Adicionado
 
+- Dois experimentos do CS2 na tabela de `docs/ml-integracao.md`: treinar junto com o TF2 (descartado) e
+  ampliar de 208 para 531 itens de treino (melhora o 7 dias, piora o 15 dias).
 - Workflow `manter-api-acordada`: acessa o `/health` da API a cada 10 minutos, para o Render Free
   não desligá-la e o primeiro visitante não esperar de 30 a 50 segundos.
 - 490 itens do CS2 passaram de só treino para o site (`itens_cs2.txt`), levando o CS2 de 41 para 531
@@ -189,6 +191,9 @@
 - O filtro por categoria do Explorar e os destaques da semana olhavam só os 100 primeiros itens da API
   (o máximo por pedido); com 574 itens, parte sumia. O novo `useCatalogo` junta todas as páginas, em
   paralelo, e é usado no Explorar, na página inicial e no mascote.
+- Bot do Discord: `/preco` e `/oportunidades` ficavam "pensando…" para sempre quando a API não
+  conseguia completar a resposta no Discord depois. Agora respondem direto quando a mensagem fica pronta
+  em até 2 s, que é o normal; só adiam quando demora, e aí tentam de novo se o Discord pedir espera (429).
 - Lista de itens e oportunidades bem mais rápidas: o último preço de cada item vinha de um
   `DISTINCT ON` que lia a tabela de preços inteira (1,5 milhão de linhas) várias vezes por pedido;
   agora é um `LATERAL` pelo índice (item_id, data). No Neon a consulta caiu de 1.317 ms para 5 ms, e as

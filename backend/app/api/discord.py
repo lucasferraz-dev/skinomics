@@ -6,6 +6,7 @@ e o /oportunidades respondem "pensando…" e completam a mensagem logo depois, e
 um banco acordando não estourar o prazo.
 """
 
+import asyncio
 import json
 import logging
 from collections.abc import Callable
@@ -39,6 +40,9 @@ log = logging.getLogger(__name__)
 
 PING, COMANDO, AUTOCOMPLETAR = 1, 2, 4
 PONG, MENSAGEM, MENSAGEM_ADIADA, SUGESTOES = 1, 4, 5, 8
+# O Discord dá 3 s para a primeira resposta. Se a mensagem ficar pronta antes disto, vai direto;
+# senão, responde "pensando…" e completa depois.
+PRAZO_RESPOSTA_DIRETA = 2.0
 JANELA_DIAS = 90
 
 FabricaSessao = Callable[[], AbstractContextManager[Session]]
@@ -102,24 +106,29 @@ def _resposta_preco(sessao: Session, dados: dict[str, Any], site_url: str) -> di
     )
 
 
-def responder_adiado(fabrica: FabricaSessao, dados: dict[str, Any]) -> None:
+def montar_resposta(fabrica: FabricaSessao, dados: dict[str, Any]) -> dict:
     site_url = get_settings().site_url.rstrip("/")
     locale = dados.get("locale")
     try:
         with fabrica() as sessao:
             if dados["data"]["name"] == "price":
-                mensagem = _resposta_preco(sessao, dados, site_url)
-            else:
-                ranking = listar_oportunidades(sessao, HorizontePrevisao.SEMANA, 1, 5)
-                mensagem = mensagem_oportunidades(ranking, locale=locale, site_url=site_url)
+                return _resposta_preco(sessao, dados, site_url)
+            ranking = listar_oportunidades(sessao, HorizontePrevisao.SEMANA, 1, 5)
+            return mensagem_oportunidades(ranking, locale=locale, site_url=site_url)
     except Exception:
         log.exception("falha ao montar a resposta do Discord")
-        mensagem = mensagem_erro(
+        return mensagem_erro(
             "Algo deu errado do nosso lado. Tente de novo em um minuto.",
             "Something went wrong on our side. Try again in a minute.",
             locale=locale,
         )
-    cliente.completar_resposta(dados["application_id"], dados["token"], mensagem)
+
+
+async def completar_quando_pronta(pronta: asyncio.Future, dados: dict[str, Any]) -> None:
+    mensagem = await pronta
+    await run_in_threadpool(
+        cliente.completar_resposta, dados["application_id"], dados["token"], mensagem
+    )
 
 
 @router.post("/interactions", include_in_schema=False)
@@ -154,8 +163,15 @@ async def interacoes(
     if tipo == COMANDO and comando == "help":
         return {"type": MENSAGEM, "data": mensagem_ajuda(locale=locale, site_url=site_url)}
     if tipo == COMANDO and comando in ("price", "opportunities"):
-        tarefas.add_task(responder_adiado, fabrica, dados)
-        return {"type": MENSAGEM_ADIADA}
+        # Responder direto não depende de a API conseguir chamar o Discord depois: se essa chamada
+        # falhar, a mensagem adiada fica "pensando…" para sempre.
+        pronta = asyncio.ensure_future(run_in_threadpool(montar_resposta, fabrica, dados))
+        try:
+            mensagem = await asyncio.wait_for(asyncio.shield(pronta), PRAZO_RESPOSTA_DIRETA)
+        except TimeoutError:
+            tarefas.add_task(completar_quando_pronta, pronta, dados)
+            return {"type": MENSAGEM_ADIADA}
+        return {"type": MENSAGEM, "data": mensagem}
     return {
         "type": MENSAGEM,
         "data": mensagem_erro("Comando desconhecido.", "Unknown command.", locale=locale),
