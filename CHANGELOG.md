@@ -177,6 +177,9 @@
 
 ### Corrigido
 
+- A coleta do histórico da Steam grava cada item assim que ele baixa. Antes ela só confirmava no fim,
+  e um processo que morria no meio (PC que dormiu) perdia horas de coleta; agora o `--pendentes`
+  continua de onde parou.
 - A série histórica estava em BRL (moeda da conta usada na coleta), embora documentada como USD.
 - `finalizada_em` das execuções de coleta guardava a hora do início da transação (`now()`), e
   toda execução aparecia com duração zero; agora é a hora real do fim.
