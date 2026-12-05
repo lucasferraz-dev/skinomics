@@ -4,6 +4,8 @@
 
 ### Adicionado
 
+- Dois experimentos do CS2 na tabela de `docs/ml-integracao.md`: treinar junto com o TF2 (descartado) e
+  ampliar de 208 para 531 itens de treino (melhora o 7 dias, piora o 15 dias).
 - Preços do CS2 na Buff163, CSFloat e Skinport (`app.coleta.precos_externos`, tabela `preco_externo`,
   migração `3f7a9c2e1b55`): uma foto por dia do menor anúncio e da maior ordem de compra, tirada dos
   arquivos públicos do CSGO Trader (3 pedidos para o mercado inteiro, sem a Steam). No banco entram só
