@@ -6,6 +6,13 @@
 
 - Dois experimentos do CS2 na tabela de `docs/ml-integracao.md`: treinar junto com o TF2 (descartado) e
   ampliar de 208 para 531 itens de treino (melhora o 7 dias, piora o 15 dias).
+- 490 itens do CS2 passaram de só treino para o site (`itens_cs2.txt`), levando o CS2 de 41 para 531
+  itens com página, previsão e sitemap. Caixas de armas, skins Covert e Classified em Field-Tested,
+  Minimal Wear e StatTrak, e cápsulas de adesivo. Saíram 34 cápsulas cujo nome não existe no mercado
+  da Steam (a Steam responde 500 para elas).
+- `app.coleta.icones_cs2`: imagem dos itens do CS2 que estão sem, tirada do catálogo público CSGO-API
+  em 3 pedidos ao GitHub, em vez de um pedido à Steam por item.
+- Tarefa agendada da coleta pode durar até 12 horas (era 6), para caber a coleta diária com uns 600 itens.
 - Pontos por hora do `pricehistory` (`app/coleta/horas.py`): a Steam já devolve um ponto por hora no
   último mês no mesmo pedido, e a coleta agora guarda esses pontos em
   `%LOCALAPPDATA%\Skinomics\horas\<appid>\<item_id>.csv.gz`, juntando com os das coletas anteriores.
@@ -179,6 +186,9 @@
 
 ### Corrigido
 
+- A coleta do histórico da Steam grava cada item assim que ele baixa. Antes ela só confirmava no fim,
+  e um processo que morria no meio (PC que dormiu) perdia horas de coleta; agora o `--pendentes`
+  continua de onde parou.
 - A série histórica estava em BRL (moeda da conta usada na coleta), embora documentada como USD.
 - `finalizada_em` das execuções de coleta guardava a hora do início da transação (`now()`), e
   toda execução aparecia com duração zero; agora é a hora real do fim.

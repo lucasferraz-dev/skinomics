@@ -299,6 +299,24 @@ def test_no_429_grava_o_que_ja_baixou_e_para(sessao: Session) -> None:
     ]
 
 
+def test_processo_que_morre_no_meio_nao_perde_os_itens_ja_baixados(sessao: Session) -> None:
+    ids = _catalogo(sessao)
+
+    def responder(requisicao: httpx.Request) -> httpx.Response:
+        if CAIXA.split()[0] in str(requisicao.url):
+            raise RuntimeError("o PC dormiu")
+        return _resposta([["Nov 01 2026 01: +0", 2.2, "50"]])
+
+    with pytest.raises(RuntimeError):
+        baixar_historico(sessao, _mercado(responder), AGORA)
+
+    assert _serie(sessao, ids[KEY]) == {
+        date(2026, 11, 1): Decimal("2.2000"),
+        date(2026, 11, 2): Decimal("2.2000"),
+    }
+    assert not _serie(sessao, ids[CAIXA])
+
+
 def test_sem_nenhum_item_coletado_a_execucao_e_falha(sessao: Session) -> None:
     ids = _catalogo(sessao)
     gravar_precos(
