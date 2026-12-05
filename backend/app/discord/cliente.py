@@ -1,6 +1,7 @@
 """Chamadas de saída do bot: completar a resposta adiada no Discord e buscar a cotação do dólar."""
 
 import logging
+import threading
 import time
 from collections.abc import Callable
 
@@ -11,6 +12,7 @@ log = logging.getLogger(__name__)
 
 _cambio: tuple[float, float] | None = None  # (cotação, quando buscou)
 UMA_HORA = 3600
+_atualizando = threading.Lock()
 
 
 def completar_resposta(
@@ -60,12 +62,32 @@ def _segundos(valor: str | None) -> float:
 
 
 def cotacao_dolar() -> float | None:
-    """USD em BRL, guardada por uma hora. Sem cotação, o bot só não mostra o real."""
+    """USD em BRL, guardada por uma hora. Sem cotação, o bot só não mostra o real.
+
+    Com uma cotação guardada, devolve ela na hora e, se passou de uma hora, atualiza em segundo
+    plano: o /preco tem 3 s para responder e não pode esperar a fonte. Só a primeira busca espera,
+    até 1 s.
+    """
+    if _cambio is None:
+        return _buscar_cotacao(timeout=1)
+    if time.monotonic() - _cambio[1] >= UMA_HORA and _atualizando.acquire(blocking=False):
+
+        def atualizar() -> None:
+            try:
+                _buscar_cotacao(timeout=5)
+            finally:
+                _atualizando.release()
+
+        threading.Thread(target=atualizar, daemon=True).start()
+    return _cambio[0]
+
+
+def _buscar_cotacao(timeout: float) -> float | None:
     global _cambio
-    if _cambio and time.monotonic() - _cambio[1] < UMA_HORA:
-        return _cambio[0]
     try:
-        resposta = httpx.get("https://economia.awesomeapi.com.br/json/last/USD-BRL", timeout=3)
+        resposta = httpx.get(
+            "https://economia.awesomeapi.com.br/json/last/USD-BRL", timeout=timeout
+        )
         resposta.raise_for_status()
         valor = float(resposta.json()["USDBRL"]["bid"])
     except (httpx.HTTPError, KeyError, ValueError, TypeError):

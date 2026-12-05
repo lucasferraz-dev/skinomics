@@ -41,8 +41,8 @@ log = logging.getLogger(__name__)
 PING, COMANDO, AUTOCOMPLETAR = 1, 2, 4
 PONG, MENSAGEM, MENSAGEM_ADIADA, SUGESTOES = 1, 4, 5, 8
 # O Discord dá 3 s para a primeira resposta. Se a mensagem ficar pronta antes disto, vai direto;
-# senão, responde "pensando…" e completa depois.
-PRAZO_RESPOSTA_DIRETA = 2.0
+# senão, responde "pensando…" e completa depois. A folga de 0,5 s cobre a rede até o Discord.
+PRAZO_RESPOSTA_DIRETA = 2.5
 JANELA_DIAS = 90
 
 FabricaSessao = Callable[[], AbstractContextManager[Session]]
