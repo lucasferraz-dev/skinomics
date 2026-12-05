@@ -2,7 +2,7 @@ import { t } from "../../lib/idioma";
 import { type ReactNode, useRef } from "react";
 import { Link } from "react-router";
 
-import { type ItemResumo, useHistorico, useItens } from "../../api/itens";
+import { type ItemResumo, useHistorico, useCatalogo } from "../../api/itens";
 import { useOportunidades } from "../../api/oportunidades";
 import { Carregando, IconeItem, Rotulo, Variacao } from "../../componentes/Basicos";
 import { ChaveirosDoItem } from "../../componentes/chaveiro/Chaveiro";
@@ -108,7 +108,7 @@ function TerminalItem({
  * nenhum deles), calculados sobre o catálogo inteiro. Usa o mesmo pedido da landing e do Explorar.
  */
 export function useDestaquesDaSemana() {
-  const itens = useItens({ por_pagina: 100 }).data?.itens ?? [];
+  const itens = useCatalogo().data?.itens ?? [];
   const ranking = useOportunidades(7, 1).data;
   const negociados = itens.filter((item) => item.variacao_7d != null && (item.volume_7d ?? 0) >= VOLUME_MINIMO);
   const porVariacao = [...negociados].sort((a, b) => b.variacao_7d! - a.variacao_7d!);

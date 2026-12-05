@@ -21,6 +21,43 @@ export function useItens(filtros: FiltrosItens) {
   });
 }
 
+// A API devolve no máximo 100 itens por pedido.
+const POR_PEDIDO = 100;
+
+/**
+ * O catálogo inteiro que passa nos filtros, juntando as páginas da API. A primeira diz o total; as outras
+ * vêm em paralelo. Os componentes que pedem o mesmo catálogo dividem o cache (mesmas chaves).
+ */
+export function useCatalogo(filtros: Omit<FiltrosItens, "pagina" | "por_pagina"> = {}, ligado = true) {
+  const pedidoInicial = { ...filtros, pagina: 1, por_pagina: POR_PEDIDO };
+  const primeira = useQuery({
+    queryKey: ["itens", pedidoInicial],
+    queryFn: () => obter<PaginaItens>("/itens", pedidoInicial),
+    placeholderData: keepPreviousData,
+    enabled: ligado,
+  });
+  const paginas = primeira.data ? Math.ceil(primeira.data.total / POR_PEDIDO) : 1;
+  const resto = useQueries({
+    queries: Array.from({ length: Math.max(paginas - 1, 0) }, (_, i) => {
+      const pedido = { ...filtros, pagina: i + 2, por_pagina: POR_PEDIDO };
+      return {
+        queryKey: ["itens", pedido],
+        queryFn: () => obter<PaginaItens>("/itens", pedido),
+        placeholderData: keepPreviousData,
+      };
+    }),
+  });
+  const completo = primeira.data && resto.every((r) => r.data);
+  return {
+    data: completo
+      ? { itens: [primeira.data!, ...resto.map((r) => r.data!)].flatMap((p) => p.itens), total: primeira.data!.total }
+      : undefined,
+    isPending: primeira.isPending || resto.some((r) => r.isPending),
+    isError: primeira.isError || resto.some((r) => r.isError),
+    isPlaceholderData: primeira.isPlaceholderData || resto.some((r) => r.isPlaceholderData),
+  };
+}
+
 export function useItem(id: number) {
   return useQuery({
     queryKey: ["item", id],

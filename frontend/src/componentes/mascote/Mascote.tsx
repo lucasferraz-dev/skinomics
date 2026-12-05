@@ -1,7 +1,7 @@
 import { t, useIdioma } from "../../lib/idioma";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { type ItemResumo, useItens } from "../../api/itens";
+import { type ItemResumo, useCatalogo } from "../../api/itens";
 import { formatarVariacao } from "../../lib/formato";
 import {
   AMPLITUDE_PASSO,
@@ -121,7 +121,7 @@ export function Mascote({ especie = "corvo" }: { especie?: "corvo" | "coruja" })
   const partesCoruja = usePartesCoruja();
   const falando = useRef(false);
   const grasnandoDesde = useRef(-Infinity);
-  const { data } = useItens({ por_pagina: 100 });
+  const { data } = useCatalogo();
   const idioma = useIdioma();
   // Trocou o idioma: as letras mudaram de lugar, então os poleiros são relidos já no próximo quadro.
   const releitura = useRef(false);

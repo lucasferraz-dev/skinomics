@@ -1,7 +1,7 @@
 import { t } from "../../lib/idioma";
 import { useSyncExternalStore } from "react";
 
-import { type ItemResumo, useHistorico, useItens } from "../../api/itens";
+import { type ItemResumo, useHistorico, useCatalogo } from "../../api/itens";
 import { diasAntes } from "../../lib/formato";
 
 // A vitrine da landing não fixa nenhum item: a cada visita sorteia um motivo (maior alta, maior queda,
@@ -63,7 +63,7 @@ function escolher(itens: ItemResumo[], evitar?: number, notificar = true) {
 }
 
 export function useItemVitrine(dias: number) {
-  const { data } = useItens({ por_pagina: 100 });
+  const { data } = useCatalogo();
   const atual = useSyncExternalStore(assinar, () => escolha);
   const itens = data?.itens ?? [];
   // Primeira escolha, durante a renderização: sem notificar (os outros leem o valor ao renderizar).

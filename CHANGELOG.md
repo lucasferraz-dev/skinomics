@@ -188,6 +188,9 @@
 
 ### Corrigido
 
+- O filtro por categoria do Explorar e os destaques da semana olhavam só os 100 primeiros itens da API
+  (o máximo por pedido); com 574 itens, parte sumia. O novo `useCatalogo` junta todas as páginas, em
+  paralelo, e é usado no Explorar, na página inicial e no mascote.
 - Bot do Discord: `/preco` e `/oportunidades` ficavam "pensando…" para sempre quando a API não
   conseguia completar a resposta no Discord depois. Agora respondem direto quando a mensagem fica pronta
   em até 2 s, que é o normal; só adiam quando demora, e aí tentam de novo se o Discord pedir espera (429).

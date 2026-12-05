@@ -2,7 +2,7 @@ import { t, useIdioma } from "../../lib/idioma";
 import { useRef } from "react";
 import { Link } from "react-router";
 
-import { useItens } from "../../api/itens";
+import { useCatalogo } from "../../api/itens";
 import { useOportunidades } from "../../api/oportunidades";
 import { Rotulo, Variacao } from "../../componentes/Basicos";
 import { Cabecalho } from "../../componentes/Cabecalho";
@@ -177,7 +177,7 @@ function VitrineHero() {
 /** Cards logo abaixo do hero: números reais da base, iguais para todos os itens. */
 function Destaques() {
   // A mesma lista completa que a vitrine e os destaques já pedem (um pedido só para a landing toda).
-  const itens = useItens({ por_pagina: 100 }).data;
+  const itens = useCatalogo().data;
   const todos = itens?.itens ?? [];
   const oportunidades = useOportunidades(7, 1).data;
   const dataCotacao = itens?.itens[0]?.data_preco;
