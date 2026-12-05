@@ -25,7 +25,7 @@ class Oportunidade(BaseModel):
         description="Desvio dos log-retornos diários, sem anualizar."
     )
     data_base: date
-    desatualizada: bool = Field(description="Data-base anterior a ontem em UTC.")
+    desatualizada: bool = Field(description="Data-base com mais de 7 dias (UTC).")
     data_alvo: date
     janela_inicio: date
     janela_fim: date

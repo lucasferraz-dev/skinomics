@@ -1,10 +1,18 @@
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Item, ModeloAtivo, ModeloVersao, PrecoDiario, Previsao
+from app.models import Item, ModeloAtivo, ModeloVersao, Previsao
 from app.schemas.previsao import PrevisaoItem
+
+# A coleta não roda todo dia; dados de até uma semana ainda servem.
+VALIDADE_DIAS = 7
+
+
+def limite_de_validade() -> date:
+    """Data-base mais antiga que ainda não conta como desatualizada."""
+    return datetime.now(UTC).date() - timedelta(days=VALIDADE_DIAS)
 
 
 def buscar_previsao(sessao: Session, item_id: int, horizonte: int) -> PrevisaoItem:
@@ -35,12 +43,6 @@ def buscar_previsao(sessao: Session, item_id: int, horizonte: int) -> PrevisaoIt
     if previsao is None:
         resposta.motivo = "aguardando_previsao"
         return resposta
-    hoje = datetime.now(UTC).date()
-    ultimo_preco = sessao.scalar(
-        select(func.max(PrecoDiario.data)).where(
-            PrecoDiario.item_id == item_id, PrecoDiario.data < hoje
-        )
-    )
     resposta.disponivel = True
     resposta.data_base = previsao.data_base
     resposta.data_alvo = previsao.data_base + timedelta(days=horizonte)
@@ -58,8 +60,6 @@ def buscar_previsao(sessao: Session, item_id: int, horizonte: int) -> PrevisaoIt
     resposta.incerteza_elevada = previsao.incerteza_elevada or previsao.historico_curto
     resposta.variacao_prevista = float(previsao.preco_previsto / previsao.preco_base - 1)
     resposta.historico_curto = previsao.historico_curto
-    resposta.desatualizada = previsao.data_base < hoje - timedelta(days=1) or (
-        ultimo_preco is not None and previsao.data_base < ultimo_preco
-    )
+    resposta.desatualizada = previsao.data_base < limite_de_validade()
     resposta.gerada_em = previsao.gerada_em
     return resposta

@@ -30,7 +30,7 @@ exige nova inferência. Não se substitui um horizonte por outro.
 
 Para facilitar os testes, dados antigos também entram, preservando a data-base e a janela
 original, inclusive quando ela já passou. A API marca cada item com `desatualizada` quando
-a base antecede ontem em UTC e retorna `itens_desatualizados` para todo o ranking, antes da
+a base tem mais de 7 dias em UTC e retorna `itens_desatualizados` para todo o ranking, antes da
 paginação. A tela mostra um aviso, a data-base e a janela de cada item. A data-base geral
 só é preenchida quando todas as oportunidades compartilham a mesma data.
 

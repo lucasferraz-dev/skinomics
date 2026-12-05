@@ -98,8 +98,8 @@ export function Oportunidades() {
           {data.itens_desatualizados > 0 && (
             <p role="status" className="rounded-xl border border-borda bg-painel px-4 py-3 text-xs leading-relaxed text-suave">
               {t(
-                `${formatarInteiro(data.itens_desatualizados)} oportunidades usam preços anteriores ao último dia completo. Confira a data-base de cada uma.`,
-                `${formatarInteiro(data.itens_desatualizados)} opportunities use prices from before the last full day. Check each one's base date.`,
+                `${formatarInteiro(data.itens_desatualizados)} oportunidades usam preços de mais de uma semana atrás. Confira a data-base de cada uma.`,
+                `${formatarInteiro(data.itens_desatualizados)} opportunities use prices older than a week. Check each one's base date.`,
               )}
             </p>
           )}

@@ -276,8 +276,8 @@ administrativos são locais; não há endpoint público para carregar ou ativar 
   na API e nos relatórios, pode diferir de 80%. Nulo para versões
   sem essa avaliação. É uma medida conjunta do modelo por horizonte, não uma
   probabilidade de acerto para a previsão individual do item.
-- `desatualizada=true` quando a data-base é anterior a ontem em UTC ou ao último preço
-  diário completo disponível do item. A data exibida sempre é a data real da previsão.
+- `desatualizada=true` quando a data-base tem mais de 7 dias em UTC (a coleta não roda todo dia).
+  A data exibida sempre é a data real da previsão.
 
 O alvo padrão é a **média dos preços entre t+5 e t+9**, não o preço exato de t+7.
 Para 15 e 30 dias, a janela padrão é t+13..t+17 e t+28..t+32, respectivamente.
