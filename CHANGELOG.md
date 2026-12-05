@@ -4,6 +4,8 @@
 
 ### Adicionado
 
+- Dois experimentos do CS2 na tabela de `docs/ml-integracao.md`: treinar junto com o TF2 (descartado) e
+  ampliar de 208 para 531 itens de treino (melhora o 7 dias, piora o 15 dias).
 - Workflow `manter-api-acordada`: acessa o `/health` da API a cada 10 minutos, para o Render Free
   não desligá-la e o primeiro visitante não esperar de 30 a 50 segundos.
 - 490 itens do CS2 passaram de só treino para o site (`itens_cs2.txt`), levando o CS2 de 41 para 531
