@@ -6,6 +6,10 @@
 
 - Workflow `manter-api-acordada`: acessa o `/health` da API a cada 10 minutos, para o Render Free
   não desligá-la e o primeiro visitante não esperar de 30 a 50 segundos.
+- Pontos por hora do `pricehistory` (`app/coleta/horas.py`): a Steam já devolve um ponto por hora no
+  último mês no mesmo pedido, e a coleta agora guarda esses pontos em
+  `%LOCALAPPDATA%\Skinomics\horas\<appid>\<item_id>.csv.gz`, juntando com os das coletas anteriores.
+  Fora do banco para caber no Neon gratuito. `--sem-horas` desliga e `--pasta-horas` muda a pasta.
 - Preços do CS2 na Buff163, CSFloat e Skinport (`app.coleta.precos_externos`, tabela `preco_externo`,
   migração `3f7a9c2e1b55`): uma foto por dia do menor anúncio e da maior ordem de compra, tirada dos
   arquivos públicos do CSGO Trader (3 pedidos para o mercado inteiro, sem a Steam). No banco entram só

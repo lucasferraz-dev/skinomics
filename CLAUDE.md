@@ -200,6 +200,9 @@ Ideias ainda não feitas, da mais promissora para a menos:
    mas hoje não é coletado e gasta mais um pedido por item, pesando no limite de 429.
 4. **Média do HGB com o LightGBM:** barato de testar; costuma tirar só uns décimos de erro.
 5. **Jogadores ativos do CS2 por dia** como termômetro do mercado: precisa de uma fonte de histórico.
+6. **Features por hora** (pico de poucas horas, volume do último dia): a coleta guarda os pontos por
+   hora do último mês desde 04/12/2026 em `%LOCALAPPDATA%\Skinomics\horas` (`app/coleta/horas.py`).
+   Só dá para testar depois de uns meses de série; os itens de treino precisam de coleta mensal.
 
 **Validação:** split temporal (teste = últimos 180 dias, intervalo entre treino e teste) + walk-forward
 de 4 semestres. A escolha do modelo usa o CV; o teste não escolhe vencedor.
