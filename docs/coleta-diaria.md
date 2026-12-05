@@ -124,6 +124,20 @@ então dá para dividir em várias noites: com `--pendentes`, a próxima execuç
    lá (algumas cápsulas de adesivo) ganha a imagem da Steam na próxima coleta diária.
 4. O sitemap e as páginas de cada item se atualizam no próximo deploy da Vercel.
 
+## Pontos por hora
+
+O histórico que a Steam devolve tem um ponto por hora no último mês (antes disso, um por dia). O
+banco guarda só a série por dia; os pontos por hora vão para um arquivo por item em
+`%LOCALAPPDATA%\Skinomics\horas\<appid>\<item_id>.csv.gz` (colunas `momento`, `preco`, `volume`).
+Não custa nenhum pedido a mais: é a mesma resposta da coleta.
+
+Cada coleta junta os pontos novos aos que já estavam no arquivo. Para a série por hora não ficar
+com buraco, o item precisa ser coletado pelo menos uma vez por mês: os do site são todo dia, e os
+de treino, no máximo a cada 30 dias. Eles ficam fora do banco porque uns 720 pontos por item por
+mês não cabem no Neon gratuito; o treino roda no PC e lê os arquivos de lá.
+
+`--sem-horas` desliga e `--pasta-horas` troca a pasta.
+
 ## Preços da Buff163, CSFloat e Skinport
 
 Depois da Steam, a coleta diária baixa os preços do CS2 em três mercados de fora
