@@ -92,6 +92,9 @@ def baixar_historico(
     pulado. Se a Steam recusar a coleta toda (429, login, moeda), os itens já baixados são
     gravados e o resto fica para a próxima execução.
 
+    Cada item é confirmado no banco assim que baixa: se o processo morrer no meio (PC que
+    dorme, por exemplo), o `--pendentes` da próxima execução continua de onde parou.
+
     Com `pasta_horas`, os pontos por hora do último mês também vão para o arquivo do item
     (app/coleta/horas.py); uma falha ao gravar o arquivo não derruba a coleta.
     """
@@ -130,6 +133,7 @@ def baixar_historico(
                 resumo.falhas[item.market_hash_name] = "nenhuma venda antes de hoje"
                 continue
             substituir_serie(sessao, item.id, serie)
+            sessao.commit()
             if pasta_horas is not None:
                 try:
                     guardar_horas(pasta_horas, item.appid, item.id, pontos, agora)

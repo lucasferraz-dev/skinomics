@@ -102,8 +102,8 @@ if (-not $trava.WaitOne(0)) {
 $Host.UI.RawUI.WindowTitle = "Skinomics: coleta de preços (não feche)"
 Write-Host ""
 Write-Host "Skinomics está baixando os preços do dia na Steam." -ForegroundColor Green
-Write-Host "Leva uns 30 minutos com todos os itens pendentes. Se fechar esta janela, a coleta para"
-Write-Host "e nada do que foi baixado é gravado. Ela fecha sozinha quando terminar."
+Write-Host "Com uns 600 itens leva de 6 a 7 horas. Se fechar esta janela, a coleta para, mas o que"
+Write-Host "já baixou fica gravado e a próxima continua dali. Ela fecha sozinha quando terminar."
 Write-Host "Log completo: $log"
 Write-Host ""
 
