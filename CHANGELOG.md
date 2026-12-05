@@ -4,9 +4,10 @@
 
 ### Adicionado
 
-- 524 itens do CS2 passaram de só treino para o site (`itens_cs2.txt`), levando o CS2 de 41 para 565
+- 490 itens do CS2 passaram de só treino para o site (`itens_cs2.txt`), levando o CS2 de 41 para 531
   itens com página, previsão e sitemap. Caixas de armas, skins Covert e Classified em Field-Tested,
-  Minimal Wear e StatTrak, e cápsulas de adesivo.
+  Minimal Wear e StatTrak, e cápsulas de adesivo. Saíram 34 cápsulas cujo nome não existe no mercado
+  da Steam (a Steam responde 500 para elas).
 - `app.coleta.icones_cs2`: imagem dos itens do CS2 que estão sem, tirada do catálogo público CSGO-API
   em 3 pedidos ao GitHub, em vez de um pedido à Steam por item.
 - Tarefa agendada da coleta pode durar até 12 horas (era 6), para caber a coleta diária com uns 600 itens.

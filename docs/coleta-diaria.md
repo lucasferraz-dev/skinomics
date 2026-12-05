@@ -102,7 +102,7 @@ Um Raspberry Pi em casa poderia rodar a mesma coleta sem depender do PC ligado: 
 
 A lista `backend/app/coleta/itens_cs2_treino.txt` serve para itens que só treinam o modelo: eles
 entram no banco inativos, sem imagem e sem previsão, e ficam **fora da coleta diária**. Em
-05/12/2026 os 524 itens que estavam nela passaram para `itens_cs2.txt` e apareceram no site; a lista
+05/12/2026 os 490 itens válidos que estavam nela passaram para `itens_cs2.txt` e apareceram no site; a lista
 de treino ficou vazia, pronta para a próxima leva. Para coletar uma leva nova, fora do horário da
 coleta diária (mesmo IP), dentro de `backend/`:
 
