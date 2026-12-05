@@ -89,6 +89,9 @@ def baixar_historico(
     vendas dele (nome errado, por exemplo), ele sai de novo. Um item que falha sozinho é
     pulado. Se a Steam recusar a coleta toda (429, login, moeda), os itens já baixados são
     gravados e o resto fica para a próxima execução.
+
+    Cada item é confirmado no banco assim que baixa: se o processo morrer no meio (PC que
+    dorme, por exemplo), o `--pendentes` da próxima execução continua de onde parou.
     """
     agora = agora or datetime.now(UTC)
     resumo = ResumoHistorico()
@@ -125,6 +128,7 @@ def baixar_historico(
                 resumo.falhas[item.market_hash_name] = "nenhuma venda antes de hoje"
                 continue
             substituir_serie(sessao, item.id, serie)
+            sessao.commit()
             resumo.itens_ok += 1
             resumo.precos += len(serie)
             log.info(
