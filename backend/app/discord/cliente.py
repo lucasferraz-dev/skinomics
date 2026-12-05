@@ -2,6 +2,7 @@
 
 import logging
 import time
+from collections.abc import Callable
 
 import httpx2 as httpx
 
@@ -12,17 +13,50 @@ _cambio: tuple[float, float] | None = None  # (cotação, quando buscou)
 UMA_HORA = 3600
 
 
-def completar_resposta(application_id: str, token: str, mensagem: dict) -> None:
-    """Troca o "pensando…" da resposta adiada pela mensagem pronta (o token vale 15 minutos)."""
-    try:
-        resposta = httpx.patch(
-            f"{API_DISCORD}/webhooks/{application_id}/{token}/messages/@original",
-            json=mensagem,
-            timeout=10,
+def completar_resposta(
+    application_id: str,
+    token: str,
+    mensagem: dict,
+    tentativas: int = 3,
+    esperar: Callable[[float], None] = time.sleep,
+) -> None:
+    """Troca o "pensando…" da resposta adiada pela mensagem pronta (o token vale 15 minutos).
+
+    O Discord às vezes devolve 429 para IPs compartilhados de nuvem (o do Render): espera o que ele
+    pedir, até 5 s, e tenta de novo.
+    """
+    url = f"{API_DISCORD}/webhooks/{application_id}/{token}/messages/@original"
+    for tentativa in range(1, tentativas + 1):
+        try:
+            resposta = httpx.patch(url, json=mensagem, timeout=10)
+        except httpx.HTTPError as erro:
+            log.warning(
+                "Discord fora do ar ao completar a resposta (%d/%d): %s",
+                tentativa,
+                tentativas,
+                erro,
+            )
+            esperar(1.0)
+            continue
+        if resposta.is_success:
+            return
+        log.warning(
+            "Discord recusou completar a resposta (%d/%d): HTTP %d %s",
+            tentativa,
+            tentativas,
+            resposta.status_code,
+            resposta.text[:300],
         )
-        resposta.raise_for_status()
-    except httpx.HTTPError as erro:
-        log.warning("não deu para completar a resposta no Discord: %s", erro)
+        if resposta.status_code != 429 and resposta.status_code < 500:
+            return
+        esperar(min(_segundos(resposta.headers.get("Retry-After")), 5.0))
+
+
+def _segundos(valor: str | None) -> float:
+    try:
+        return max(float(valor or 1), 0.0)
+    except ValueError:
+        return 1.0
 
 
 def cotacao_dolar() -> float | None:

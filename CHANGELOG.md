@@ -188,6 +188,9 @@
 
 ### Corrigido
 
+- Bot do Discord: `/preco` e `/oportunidades` ficavam "pensando…" para sempre quando a API não
+  conseguia completar a resposta no Discord depois. Agora respondem direto quando a mensagem fica pronta
+  em até 2 s, que é o normal; só adiam quando demora, e aí tentam de novo se o Discord pedir espera (429).
 - Lista de itens e oportunidades bem mais rápidas: o último preço de cada item vinha de um
   `DISTINCT ON` que lia a tabela de preços inteira (1,5 milhão de linhas) várias vezes por pedido;
   agora é um `LATERAL` pelo índice (item_id, data). No Neon a consulta caiu de 1.317 ms para 5 ms, e as
