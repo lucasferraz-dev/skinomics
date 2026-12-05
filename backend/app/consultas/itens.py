@@ -1,8 +1,7 @@
 from collections.abc import Sequence
 from datetime import date
 
-from sqlalchemy import Row, Subquery, func, or_, select
-from sqlalchemy.dialects.postgresql import distinct_on
+from sqlalchemy import ColumnElement, Row, Select, Subquery, func, or_, select
 from sqlalchemy.orm import Session, aliased
 
 from app.models import Item, PrecoDiario
@@ -11,19 +10,27 @@ from app.schemas.item import Direcao, FiltrosItens, Ordenacao
 JANELA_DIAS = 7
 
 
+def ultimo_preco(*condicoes: ColumnElement[bool]) -> Select:
+    """A linha mais recente da série de cada item, para usar como LATERAL ligado ao `Item`.
+
+    Com LATERAL o banco desce o índice (item_id, data) uma vez por item; o DISTINCT ON de antes
+    lia a tabela de preços inteira (1,5 milhão de linhas) a cada pedido, mais de 1 s no Neon.
+    """
+    return (
+        select(PrecoDiario.item_id, PrecoDiario.data, PrecoDiario.preco)
+        .where(*condicoes)
+        .order_by(PrecoDiario.data.desc())
+        .limit(1)
+    )
+
+
 def resumo_dos_itens() -> Subquery:
     """Uma linha por item: catálogo + último preço, variação e volume da última semana.
 
     A semana é contada a partir do último dia com preço de cada item, não de hoje:
     assim um item com a coleta atrasada não aparece com variação vazia.
     """
-    ultimo = (
-        select(PrecoDiario.item_id, PrecoDiario.data, PrecoDiario.preco)
-        # DISTINCT ON + ORDER BY data desc: só a linha mais recente de cada item.
-        .ext(distinct_on(PrecoDiario.item_id))
-        .order_by(PrecoDiario.item_id, PrecoDiario.data.desc())
-        .subquery("ultimo")
-    )
+    ultimo = ultimo_preco(PrecoDiario.item_id == Item.id).lateral("ultimo")
 
     anterior = aliased(PrecoDiario)
     preco_uma_semana_antes = (

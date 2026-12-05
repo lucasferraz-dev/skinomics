@@ -6,6 +6,8 @@
 
 - Dois experimentos do CS2 na tabela de `docs/ml-integracao.md`: treinar junto com o TF2 (descartado) e
   ampliar de 208 para 531 itens de treino (melhora o 7 dias, piora o 15 dias).
+- Workflow `manter-api-acordada`: acessa o `/health` da API a cada 10 minutos, para o Render Free
+  não desligá-la e o primeiro visitante não esperar de 30 a 50 segundos.
 - 490 itens do CS2 passaram de só treino para o site (`itens_cs2.txt`), levando o CS2 de 41 para 531
   itens com página, previsão e sitemap. Caixas de armas, skins Covert e Classified em Field-Tested,
   Minimal Wear e StatTrak, e cápsulas de adesivo. Saíram 34 cápsulas cujo nome não existe no mercado
@@ -186,6 +188,10 @@
 
 ### Corrigido
 
+- Lista de itens e oportunidades bem mais rápidas: o último preço de cada item vinha de um
+  `DISTINCT ON` que lia a tabela de preços inteira (1,5 milhão de linhas) várias vezes por pedido;
+  agora é um `LATERAL` pelo índice (item_id, data). No Neon a consulta caiu de 1.317 ms para 5 ms, e as
+  oportunidades de ~5,9 s para ~1,3 s.
 - A coleta do histórico da Steam grava cada item assim que ele baixa. Antes ela só confirmava no fim,
   e um processo que morria no meio (PC que dormiu) perdia horas de coleta; agora o `--pendentes`
   continua de onde parou.
