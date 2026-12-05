@@ -1,9 +1,11 @@
 import json
 import random
+import time
 from contextlib import nullcontext
 from datetime import date, timedelta
 from decimal import Decimal
 
+import httpx2 as httpx
 import pytest
 from fastapi.testclient import TestClient
 from nacl.signing import SigningKey
@@ -249,8 +251,33 @@ def test_rota_autocompleta_pelo_nome(bot, redline):
     assert {"name": redline.nome, "value": str(redline.id)} in corpo["data"]["choices"]
 
 
-def test_rota_preco_adia_e_completa_a_mensagem(bot, redline):
+def test_rota_preco_responde_direto_quando_fica_pronta_a_tempo(bot, redline):
     c, enviados = bot
+    corpo = {
+        "type": 2,
+        "locale": "pt-BR",
+        "application_id": "app",
+        "token": "tk",
+        "data": {"name": "price", "options": [{"name": "item", "value": str(redline.id)}]},
+    }
+    resposta = _postar(c, corpo).json()
+    assert resposta["type"] == 4
+    embed = resposta["data"]["embeds"][0]
+    assert embed["title"] == redline.nome
+    assert "R$ 50,00" in embed["fields"][0]["value"]
+    assert enviados == []
+
+
+def test_rota_preco_demorada_adia_e_completa_a_mensagem(bot, redline, monkeypatch):
+    c, enviados = bot
+    montar = rota.montar_resposta
+
+    def devagar(fabrica, dados):
+        time.sleep(0.2)
+        return montar(fabrica, dados)
+
+    monkeypatch.setattr(rota, "montar_resposta", devagar)
+    monkeypatch.setattr(rota, "PRAZO_RESPOSTA_DIRETA", 0.01)
     corpo = {
         "type": 2,
         "locale": "pt-BR",
@@ -261,13 +288,11 @@ def test_rota_preco_adia_e_completa_a_mensagem(bot, redline):
     assert _postar(c, corpo).json() == {"type": 5}
     app_id, token, msg = enviados[-1]
     assert (app_id, token) == ("app", "tk")
-    embed = msg["embeds"][0]
-    assert embed["title"] == redline.nome
-    assert "R$ 50,00" in embed["fields"][0]["value"]
+    assert msg["embeds"][0]["title"] == redline.nome
 
 
 def test_rota_preco_aceita_nome_digitado_sem_escolher_sugestao(bot, redline):
-    c, enviados = bot
+    c, _ = bot
     corpo = {
         "type": 2,
         "locale": "en-US",
@@ -275,12 +300,11 @@ def test_rota_preco_aceita_nome_digitado_sem_escolher_sugestao(bot, redline):
         "token": "tk",
         "data": {"name": "price", "options": [{"name": "item", "value": "AK-47 | Redline"}]},
     }
-    _postar(c, corpo)
-    assert enviados[-1][2]["embeds"][0]["title"] == redline.nome
+    assert _postar(c, corpo).json()["data"]["embeds"][0]["title"] == redline.nome
 
 
 def test_rota_preco_item_inexistente_avisa_so_quem_pediu(bot):
-    c, enviados = bot
+    c, _ = bot
     corpo = {
         "type": 2,
         "locale": "pt-BR",
@@ -288,5 +312,45 @@ def test_rota_preco_item_inexistente_avisa_so_quem_pediu(bot):
         "token": "tk",
         "data": {"name": "price", "options": [{"name": "item", "value": "nada disso"}]},
     }
-    _postar(c, corpo)
-    assert "Não achei" in enviados[-1][2]["content"]
+    assert "Não achei" in _postar(c, corpo).json()["data"]["content"]
+
+
+# --- completar a resposta adiada ---
+
+
+def _patch_com(respostas: list, chamadas: list):
+    def patch(url, json, timeout):
+        chamadas.append(url)
+        r = respostas.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+    return patch
+
+
+def test_completar_tenta_de_novo_no_429_esperando_o_que_o_discord_pede(monkeypatch):
+    pedido = httpx.Request("PATCH", "https://discord.com")
+    respostas = [
+        httpx.Response(429, headers={"Retry-After": "0.5"}, request=pedido),
+        httpx.Response(200, request=pedido),
+    ]
+    chamadas, esperas = [], []
+    monkeypatch.setattr(cliente.httpx, "patch", _patch_com(respostas, chamadas))
+
+    cliente.completar_resposta("app", "tk", {"content": "oi"}, esperar=esperas.append)
+
+    assert len(chamadas) == 2
+    assert esperas == [0.5]
+
+
+def test_completar_desiste_logo_quando_o_discord_recusa_a_mensagem(monkeypatch):
+    pedido = httpx.Request("PATCH", "https://discord.com")
+    respostas = [httpx.Response(400, text="Invalid Form Body", request=pedido)]
+    chamadas, esperas = [], []
+    monkeypatch.setattr(cliente.httpx, "patch", _patch_com(respostas, chamadas))
+
+    cliente.completar_resposta("app", "tk", {"content": "oi"}, esperar=esperas.append)
+
+    assert len(chamadas) == 1
+    assert esperas == []

@@ -16,8 +16,10 @@ Não há processo do bot rodando: o Discord chama a própria API em
 `https://skinomics-api.onrender.com/discord/interactions` (rota em `backend/app/api/discord.py`).
 Cada chamada vem assinada e a API confere a assinatura com a chave pública do app; sem ela, recusa.
 
-O Discord exige resposta em até 3 segundos. O `/preco` e o `/oportunidades` respondem "pensando…" na
-hora e completam a mensagem logo depois, para o banco (Neon) acordando não estourar o prazo.
+O Discord exige resposta em até 3 segundos. O `/preco` e o `/oportunidades` respondem direto quando a
+mensagem fica pronta em até 2 s, que é o normal. Se demorar (o banco acordando, por exemplo), respondem
+"pensando…" e completam a mensagem depois, chamando o Discord; se essa chamada falhar, a mensagem fica
+"pensando…" e o motivo aparece no log do Render ("Discord recusou completar a resposta").
 
 A conta do "compro ou espero" fica em `backend/app/servicos/decisao.py` e é a mesma do site
 (`frontend/src/lib/decisao.ts`). **Mudou uma, mude a outra.**
