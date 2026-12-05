@@ -1,0 +1,24 @@
+name: manter-api-acordada
+
+# O Render Free desliga a API depois de 15 minutos sem acesso, e o primeiro visitante espera de
+# 30 a 50 segundos ela subir de novo. Um acesso ao /health a cada 10 minutos evita isso.
+# O agendamento do GitHub atrasa às vezes; por isso o intervalo fica bem abaixo dos 15 minutos.
+# Um serviço só ligado o mês todo dá ~744 horas, dentro das 750 grátis do Render.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  acordar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Acessar o /health da API
+        run: |
+          curl --fail --silent --show-error --max-time 90 --retry 2 --retry-delay 10 \
+            -o /dev/null -w "HTTP %{http_code} em %{time_total}s\n" \
+            https://skinomics-api.onrender.com/health

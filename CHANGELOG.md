@@ -4,6 +4,8 @@
 
 ### Adicionado
 
+- Workflow `manter-api-acordada`: acessa o `/health` da API a cada 10 minutos, para o Render Free
+  não desligá-la e o primeiro visitante não esperar de 30 a 50 segundos.
 - 490 itens do CS2 passaram de só treino para o site (`itens_cs2.txt`), levando o CS2 de 41 para 531
   itens com página, previsão e sitemap. Caixas de armas, skins Covert e Classified em Field-Tested,
   Minimal Wear e StatTrak, e cápsulas de adesivo. Saíram 34 cápsulas cujo nome não existe no mercado
