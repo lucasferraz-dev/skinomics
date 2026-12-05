@@ -354,3 +354,25 @@ def test_completar_desiste_logo_quando_o_discord_recusa_a_mensagem(monkeypatch):
 
     assert len(chamadas) == 1
     assert esperas == []
+
+
+def test_cotacao_vencida_sai_na_hora_e_atualiza_em_segundo_plano(monkeypatch):
+    buscas = []
+    monkeypatch.setattr(cliente, "_buscar_cotacao", lambda timeout: buscas.append(timeout))
+    monkeypatch.setattr(cliente, "_cambio", (5.0, time.monotonic() - 2 * cliente.UMA_HORA))
+
+    assert cliente.cotacao_dolar() == 5.0
+    for _ in range(50):
+        if buscas:
+            break
+        time.sleep(0.01)
+    assert buscas == [5]
+
+
+def test_cotacao_guardada_ha_pouco_nao_busca_de_novo(monkeypatch):
+    buscas = []
+    monkeypatch.setattr(cliente, "_buscar_cotacao", lambda timeout: buscas.append(timeout))
+    monkeypatch.setattr(cliente, "_cambio", (5.0, time.monotonic()))
+
+    assert cliente.cotacao_dolar() == 5.0
+    assert buscas == []

@@ -188,6 +188,9 @@
 
 ### Corrigido
 
+- Bot do Discord: com o banco (Neon) dormindo, o `/preco` passava de 2 s, caía na resposta adiada e
+  ficava "pensando…". A cotação do dólar não segura mais a resposta (sai a guardada e atualiza em
+  segundo plano) e o prazo para responder direto subiu para 2,5 s.
 - O filtro por categoria do Explorar e os destaques da semana olhavam só os 100 primeiros itens da API
   (o máximo por pedido); com 574 itens, parte sumia. O novo `useCatalogo` junta todas as páginas, em
   paralelo, e é usado no Explorar, na página inicial e no mascote.
