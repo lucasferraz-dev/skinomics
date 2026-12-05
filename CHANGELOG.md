@@ -184,6 +184,10 @@
 
 ### Corrigido
 
+- Lista de itens e oportunidades bem mais rápidas: o último preço de cada item vinha de um
+  `DISTINCT ON` que lia a tabela de preços inteira (1,5 milhão de linhas) várias vezes por pedido;
+  agora é um `LATERAL` pelo índice (item_id, data). No Neon a consulta caiu de 1.317 ms para 5 ms, e as
+  oportunidades de ~5,9 s para ~1,3 s.
 - A coleta do histórico da Steam grava cada item assim que ele baixa. Antes ela só confirmava no fim,
   e um processo que morria no meio (PC que dormiu) perdia horas de coleta; agora o `--pendentes`
   continua de onde parou.
