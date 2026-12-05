@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.coleta.steam import TF2
 from app.consultas.itens import ultimo_preco
+from app.consultas.previsoes import limite_de_validade
 from app.models import Item, ModeloAtivo, ModeloVersao, PrecoDiario, Previsao
 from app.schemas.oportunidade import Oportunidade, RankingOportunidades
 from app.schemas.previsao import HorizontePrevisao
@@ -74,7 +75,7 @@ def listar_oportunidades(
             func.count(),
             func.min(resumo.c.data_base),
             func.max(resumo.c.data_base),
-            func.count().filter(resumo.c.data_base < ontem),
+            func.count().filter(resumo.c.data_base < limite_de_validade()),
         ).select_from(resumo)
     ).one()
     resposta.total = total
@@ -142,7 +143,7 @@ def listar_oportunidades(
                 volume_medio_7d=risco.volume_medio_7d,
                 volatilidade_30d=risco.volatilidade_30d,
                 data_base=previsao.data_base,
-                desatualizada=previsao.data_base < ontem,
+                desatualizada=previsao.data_base < limite_de_validade(),
                 data_alvo=alvo,
                 janela_inicio=alvo - timedelta(days=modelo.meia_janela),
                 janela_fim=alvo + timedelta(days=modelo.meia_janela),

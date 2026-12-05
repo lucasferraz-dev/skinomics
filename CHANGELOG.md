@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Alterado
+
+- Previsão e oportunidade só contam como desatualizadas com data-base de mais de 7 dias (antes, qualquer coisa antes de ontem), já que a coleta não roda todo dia.
+
 ### Adicionado
 
 - Dois experimentos do CS2 na tabela de `docs/ml-integracao.md`: treinar junto com o TF2 (descartado) e

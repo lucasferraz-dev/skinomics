@@ -99,7 +99,7 @@ def test_ranking_aceita_antigos_mas_ignora_inativos_outros_jogos_e_precos_corrig
     valido, previsao = adicionar("Válido")
     adicionar("Inativo", ativo=False)
     adicionar("CS2", appid=730)
-    antigo, _ = adicionar("Antigo", atraso=2)
+    antigo, _ = adicionar("Antigo", atraso=7)
     corrigido, _ = adicionar("Preço revisado")
     sessao.get(PrecoDiario, (corrigido.id, previsao.data_base)).preco = 2.1
     # O preço parcial de hoje não substitui o último dia fechado.

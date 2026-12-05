@@ -59,7 +59,7 @@ def test_previsao_retorna_janela_moeda_variacao_e_versao(cliente, previsao):
 
 def test_sinaliza_previsao_antiga_e_historico_curto(cliente, sessao, previsao):
     item, forecast = previsao
-    forecast.data_base -= timedelta(days=4)
+    forecast.data_base -= timedelta(days=8)
     forecast.historico_curto = True
     sessao.flush()
     data = cliente.get(f"/itens/{item.id}/previsao").json()
