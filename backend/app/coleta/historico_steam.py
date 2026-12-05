@@ -47,6 +47,7 @@ from app.coleta.gravacao import (
     ja_no_catalogo,
     substituir_serie,
 )
+from app.coleta.horas import guardar_horas, pasta_padrao
 from app.coleta.steam import (
     CS2,
     FORMATO_DA_MOEDA,
@@ -82,6 +83,7 @@ def baixar_historico(
     somente: Sequence[str] = (),
     appid: int = TF2,
     treino: bool = False,
+    pasta_horas: Path | None = None,
 ) -> ResumoHistorico:
     """Regrava a série de cada item ativo, ou só dos itens em `somente` (market_hash_name).
 
@@ -92,6 +94,9 @@ def baixar_historico(
 
     Cada item é confirmado no banco assim que baixa: se o processo morrer no meio (PC que
     dorme, por exemplo), o `--pendentes` da próxima execução continua de onde parou.
+
+    Com `pasta_horas`, os pontos por hora do último mês também vão para o arquivo do item
+    (app/coleta/horas.py); uma falha ao gravar o arquivo não derruba a coleta.
     """
     agora = agora or datetime.now(UTC)
     resumo = ResumoHistorico()
@@ -129,6 +134,11 @@ def baixar_historico(
                 continue
             substituir_serie(sessao, item.id, serie)
             sessao.commit()
+            if pasta_horas is not None:
+                try:
+                    guardar_horas(pasta_horas, item.appid, item.id, pontos, agora)
+                except OSError as erro:
+                    log.warning("%s: horas não gravadas (%s)", item.market_hash_name, erro)
             resumo.itens_ok += 1
             resumo.precos += len(serie)
             log.info(
@@ -295,6 +305,13 @@ def ler_lista(caminho: Path) -> list[str]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Regrava o histórico de preços pela Steam.")
     parser.add_argument(
+        "--pasta-horas",
+        type=Path,
+        default=pasta_padrao(),
+        help="pasta dos pontos por hora (padrão: %%LOCALAPPDATA%%/Skinomics/horas)",
+    )
+    parser.add_argument("--sem-horas", action="store_true", help="não guarda os pontos por hora")
+    parser.add_argument(
         "--intervalo", type=float, default=20.0, help="segundos entre requisições (padrão: 20)"
     )
     parser.add_argument(
@@ -363,7 +380,12 @@ def main() -> None:
         )
         try:
             resumo = baixar_historico(
-                sessao, mercado, somente=somente, appid=args.appid, treino=args.treino
+                sessao,
+                mercado,
+                somente=somente,
+                appid=args.appid,
+                treino=args.treino,
+                pasta_horas=None if args.sem_horas else args.pasta_horas,
             )
         except ColetaInterrompidaError as erro:
             print(f"Coleta interrompida antes do primeiro item: {erro}")
