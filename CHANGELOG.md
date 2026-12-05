@@ -4,6 +4,13 @@
 
 ### Adicionado
 
+- 490 itens do CS2 passaram de só treino para o site (`itens_cs2.txt`), levando o CS2 de 41 para 531
+  itens com página, previsão e sitemap. Caixas de armas, skins Covert e Classified em Field-Tested,
+  Minimal Wear e StatTrak, e cápsulas de adesivo. Saíram 34 cápsulas cujo nome não existe no mercado
+  da Steam (a Steam responde 500 para elas).
+- `app.coleta.icones_cs2`: imagem dos itens do CS2 que estão sem, tirada do catálogo público CSGO-API
+  em 3 pedidos ao GitHub, em vez de um pedido à Steam por item.
+- Tarefa agendada da coleta pode durar até 12 horas (era 6), para caber a coleta diária com uns 600 itens.
 - Preços do CS2 na Buff163, CSFloat e Skinport (`app.coleta.precos_externos`, tabela `preco_externo`,
   migração `3f7a9c2e1b55`): uma foto por dia do menor anúncio e da maior ordem de compra, tirada dos
   arquivos públicos do CSGO Trader (3 pedidos para o mercado inteiro, sem a Steam). No banco entram só
