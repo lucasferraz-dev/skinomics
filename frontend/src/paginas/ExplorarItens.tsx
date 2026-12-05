@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
-import { type FiltrosItens, type ItemResumo, type PontoHistorico, useHistorico, useItens, usePrevisoes } from "../api/itens";
+import { type FiltrosItens, type ItemResumo, type PontoHistorico, useCatalogo, useHistorico, useItens, usePrevisoes } from "../api/itens";
 import { Carregando, IconeItem, MensagemErro, Painel, Rotulo, Variacao } from "../componentes/Basicos";
 import { CardItem, CardItemCarregando } from "../componentes/CardItem";
 import { ChaveirosDoItem } from "../componentes/chaveiro/Chaveiro";
@@ -23,8 +23,6 @@ type Direcao = NonNullable<FiltrosItens["direcao"]>;
 type Visao = "grade" | "lista";
 
 const POR_PAGINA = 24;
-// A API devolve no máximo 100 itens por página: é o teto do filtro por categoria, feito aqui no front.
-const TETO_CATALOGO = 100;
 
 const FAIXAS = {
   centavos: { rotulo: () => t("Até US$ 0,10", "Up to US$ 0.10"), max: 0.1 },
@@ -95,7 +93,7 @@ function useFiltrosDaUrl() {
 
 /**
  * Busca, faixa de preço, ordem e página vão para a API. A categoria não existe na API (sai do nome do
- * item): com ela, pede o resultado filtrado inteiro e filtra e pagina aqui.
+ * item): com ela, pede o catálogo filtrado inteiro (todas as páginas) e filtra e pagina aqui.
  */
 function useResultado(filtros: Filtros) {
   const faixa = filtros.faixa ? FAIXAS[filtros.faixa] : undefined;
@@ -107,18 +105,18 @@ function useResultado(filtros: Filtros) {
     preco_min: faixa && "min" in faixa ? faixa.min : undefined,
     preco_max: faixa && "max" in faixa ? faixa.max : undefined,
   };
-  const consulta = useItens(
-    filtros.categoria ? { ...base, por_pagina: TETO_CATALOGO } : { ...base, pagina: filtros.pagina, por_pagina: POR_PAGINA },
-  );
-  const { data } = consulta;
-
-  if (!data || !filtros.categoria) {
-    return { ...consulta, itens: data?.itens, total: data?.total, pagina: data?.pagina ?? filtros.pagina };
+  const pagina = useItens({ ...base, pagina: filtros.pagina, por_pagina: POR_PAGINA });
+  const catalogo = useCatalogo(base, Boolean(filtros.categoria));
+  if (!filtros.categoria) {
+    const { data } = pagina;
+    return { ...pagina, itens: data?.itens, total: data?.total, pagina: data?.pagina ?? filtros.pagina };
   }
+  const { data } = catalogo;
+  if (!data) return { ...catalogo, itens: undefined, total: undefined, pagina: filtros.pagina };
   const daCategoria = data.itens.filter((item) => categoriaDoItem(item)?.nome === filtros.categoria);
   const inicio = (filtros.pagina - 1) * POR_PAGINA;
   return {
-    ...consulta,
+    ...catalogo,
     itens: daCategoria.slice(inicio, inicio + POR_PAGINA),
     total: daCategoria.length,
     pagina: filtros.pagina,

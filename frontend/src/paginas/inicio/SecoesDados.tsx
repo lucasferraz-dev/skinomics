@@ -2,7 +2,7 @@ import { t } from "../../lib/idioma";
 import { useRef } from "react";
 import { Link } from "react-router";
 
-import { useItens, usePrevisao } from "../../api/itens";
+import { useCatalogo, usePrevisao } from "../../api/itens";
 import { Carregando, IconeItem, Painel, Rotulo, Variacao } from "../../componentes/Basicos";
 import { ChaveirosDoItem } from "../../componentes/chaveiro/Chaveiro";
 import { GraficoHistorico } from "../../componentes/GraficoHistorico";
@@ -150,7 +150,7 @@ function PrevisaoVitrine({ itemId }: { itemId: number | undefined }) {
 /** Seção 3: os itens mais negociados da semana, com dados reais. */
 export function Radar() {
   // Os cinco mais negociados saem da lista completa que o resto da landing já carrega.
-  const lista = useItens({ por_pagina: 100 }).data;
+  const lista = useCatalogo().data;
   const data = lista && {
     itens: [...lista.itens].sort((a, b) => (b.volume_7d ?? 0) - (a.volume_7d ?? 0)).slice(0, 5),
   };

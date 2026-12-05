@@ -177,6 +177,9 @@
 
 ### Corrigido
 
+- O filtro por categoria do Explorar e os destaques da semana olhavam só os 100 primeiros itens da API
+  (o máximo por pedido); com 574 itens, parte sumia. O novo `useCatalogo` junta todas as páginas, em
+  paralelo, e é usado no Explorar, na página inicial e no mascote.
 - A série histórica estava em BRL (moeda da conta usada na coleta), embora documentada como USD.
 - `finalizada_em` das execuções de coleta guardava a hora do início da transação (`now()`), e
   toda execução aparecia com duração zero; agora é a hora real do fim.
