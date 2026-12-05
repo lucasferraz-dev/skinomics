@@ -100,18 +100,29 @@ Um Raspberry Pi em casa poderia rodar a mesma coleta sem depender do PC ligado: 
 
 ## Itens de treino do CS2
 
-Além dos itens que aparecem no site, o modelo do CS2 treina com uns 550 itens a mais
-(`backend/app/coleta/itens_cs2_treino.txt`). Eles ficam **fora da coleta diária**: entram no banco
-inativos, sem imagem e sem previsão, e só precisam ser atualizados antes de retreinar o modelo, uma
-vez por mês. Rode fora do horário da coleta diária (mesmo IP), dentro de `backend/`:
+A lista `backend/app/coleta/itens_cs2_treino.txt` serve para itens que só treinam o modelo: eles
+entram no banco inativos, sem imagem e sem previsão, e ficam **fora da coleta diária**. Em
+05/12/2026 os 524 itens que estavam nela passaram para `itens_cs2.txt` e apareceram no site; a lista
+de treino ficou vazia, pronta para a próxima leva. Para coletar uma leva nova, fora do horário da
+coleta diária (mesmo IP), dentro de `backend/`:
 
 ```powershell
 uv run python -m app.coleta.historico_steam --appid 730 --treino --moeda USD --pendentes `
     --arquivo app/coleta/itens_cs2_treino.txt --intervalo 35 --variacao 15
 ```
 
-A primeira coleta dos itens novos leva umas 4 a 5 horas; dá para dividir em várias noites. Com `--pendentes`, se a Steam pedir uma pausa, a próxima execução continua de onde
-parou.
+São uns 45 segundos por item (500 itens, umas 6 horas). Cada item fica gravado assim que baixa,
+então dá para dividir em várias noites: com `--pendentes`, a próxima execução continua de onde parou.
+
+## Pôr itens novos no site
+
+1. Acrescente os nomes em `itens_cs2.txt` (ou mova da lista de treino, se já foram coletados).
+2. A próxima coleta diária ativa e coleta os itens novos. Cada item custa um pedido à Steam por dia,
+   então a coleta diária cresce uns 40 segundos por item.
+3. Para as imagens, rode `uv run python -m app.coleta.icones_cs2` dentro de `backend/`: ela tira a
+   imagem do catálogo público CSGO-API (ByMykel, no GitHub), sem pedir nada à Steam. Quem não estiver
+   lá (algumas cápsulas de adesivo) ganha a imagem da Steam na próxima coleta diária.
+4. O sitemap e as páginas de cada item se atualizam no próximo deploy da Vercel.
 
 ## Preços da Buff163, CSFloat e Skinport
 
