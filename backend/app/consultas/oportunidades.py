@@ -3,10 +3,10 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 from sqlalchemy import Date, cast, func, or_, select
-from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from app.coleta.steam import TF2
+from app.consultas.itens import ultimo_preco
 from app.models import Item, ModeloAtivo, ModeloVersao, PrecoDiario, Previsao
 from app.schemas.oportunidade import Oportunidade, RankingOportunidades
 from app.schemas.previsao import HorizontePrevisao
@@ -37,13 +37,9 @@ def listar_oportunidades(
     resposta.modelo_versao = modelo.id
     # Só dias completos, inclusive no instante da coleta. Uma linha por item evita duplicatas.
     dia_coleta = cast(func.timezone("UTC", PrecoDiario.coletado_em), Date)
-    ultimo = (
-        select(PrecoDiario.item_id, PrecoDiario.data, PrecoDiario.preco)
-        .where(PrecoDiario.data <= ontem, PrecoDiario.data < dia_coleta)
-        .ext(distinct_on(PrecoDiario.item_id))
-        .order_by(PrecoDiario.item_id, PrecoDiario.data.desc())
-        .subquery()
-    )
+    ultimo = ultimo_preco(
+        PrecoDiario.item_id == Item.id, PrecoDiario.data <= ontem, PrecoDiario.data < dia_coleta
+    ).lateral("ultimo")
     catalogo = (
         select(Item.id)
         .join(ultimo, ultimo.c.item_id == Item.id)

@@ -173,6 +173,10 @@
 
 ### Corrigido
 
+- Lista de itens e oportunidades bem mais rápidas: o último preço de cada item vinha de um
+  `DISTINCT ON` que lia a tabela de preços inteira (1,5 milhão de linhas) várias vezes por pedido;
+  agora é um `LATERAL` pelo índice (item_id, data). No Neon a consulta caiu de 1.317 ms para 5 ms, e as
+  oportunidades de ~5,9 s para ~1,3 s.
 - A série histórica estava em BRL (moeda da conta usada na coleta), embora documentada como USD.
 - `finalizada_em` das execuções de coleta guardava a hora do início da transação (`now()`), e
   toda execução aparecia com duração zero; agora é a hora real do fim.
