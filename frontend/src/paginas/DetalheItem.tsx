@@ -18,6 +18,7 @@ import { MascotesFixos } from "../componentes/mascote/MascotesFixos";
 import { PrevisaoPreco } from "../componentes/PrevisaoPreco";
 import { MedidorSinal } from "../componentes/SinalModelo";
 import { t, useIdioma } from "../lib/idioma";
+import { corDaRaridade } from "../lib/raridade";
 import { diasAntes, formatarData, formatarInteiro, formatarPreco, formatarVariacao } from "../lib/formato";
 import { emReais, useCambio } from "../lib/cambio";
 import { jogoDoItem } from "../lib/jogos";
@@ -263,6 +264,8 @@ function Hero({ item, medalha }: { item: ItemResumo; medalha?: Parameters<typeof
             data-poleiro
             className="relative aspect-[5/4] select-none overflow-hidden rounded-2xl border border-borda bg-[radial-gradient(ellipse_at_60%_40%,#1b2119,var(--color-fundo)_70%)]"
           >
+            <div className="absolute top-[18%] left-1/2 size-64 -translate-x-1/2 rounded-full opacity-30 blur-3xl" style={{ background: corDaRaridade(item) }} aria-hidden />
+            <div className="absolute inset-x-0 bottom-0 h-1" style={{ background: corDaRaridade(item) }} aria-hidden />
             {item.icon_url ? (
               <ItemGiravel
                 key={item.id}

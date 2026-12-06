@@ -11,6 +11,7 @@ import { categoriaDoItem, nomeDoTema } from "../componentes/chaveiro/temas";
 import { analiseDosAlertas } from "../componentes/mascote/analise";
 import { MascotesFixos } from "../componentes/mascote/MascotesFixos";
 import { t, useIdioma } from "../lib/idioma";
+import { corDaRaridade } from "../lib/raridade";
 import { formatarDiaMes, formatarInstante, formatarPreco, formatarVariacao } from "../lib/formato";
 import { Medalha } from "./inicio/Medalha";
 import { CabecalhoSecao } from "./inicio/ui";
@@ -93,11 +94,11 @@ export function Alertas() {
   );
 }
 
-/** O item numa vitrine, como no hero do detalhe: fundo escuro com brilho roxo e a imagem inclinada. */
-function Vitrine({ item, proporcao = "aspect-[16/10]", children }: { item: Pick<ItemResumo, "icon_url" | "nome">; proporcao?: string; children?: ReactNode }) {
+/** O item numa vitrine, como no hero do detalhe: fundo escuro com brilho na cor da raridade e a imagem inclinada. */
+function Vitrine({ item, proporcao = "aspect-[16/10]", children }: { item: Pick<ItemResumo, "icon_url" | "nome" | "appid" | "raridade">; proporcao?: string; children?: ReactNode }) {
   return (
     <div className={`relative select-none overflow-hidden bg-[radial-gradient(ellipse_at_60%_40%,#1b2119,var(--color-fundo)_70%)] ${proporcao}`}>
-      <div className="absolute top-1/4 left-1/2 size-40 -translate-x-1/2 rounded-full bg-violet-500/20 blur-3xl" aria-hidden />
+      <div className="absolute top-1/4 left-1/2 size-48 -translate-x-1/2 rounded-full opacity-30 blur-3xl" style={{ background: corDaRaridade(item) }} aria-hidden />
       {item.icon_url ? (
         <img
           src={`${item.icon_url}/256fx256f`}

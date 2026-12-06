@@ -409,6 +409,11 @@ export interface components {
             /** Icon Url */
             icon_url: string | null;
             /**
+             * Raridade
+             * @description Cor da raridade em hex (só CS2)
+             */
+            raridade?: string | null;
+            /**
              * Preco Atual
              * @description Último preço diário, em USD
              */
@@ -458,6 +463,11 @@ export interface components {
             tipo: string | null;
             /** Icon Url */
             icon_url: string | null;
+            /**
+             * Raridade
+             * @description Cor da raridade em hex (só CS2)
+             */
+            raridade?: string | null;
             /**
              * Preco Atual
              * @description Último preço diário, em USD
@@ -556,6 +566,11 @@ export interface components {
             tipo: string | null;
             /** Icon Url */
             icon_url: string | null;
+            /**
+             * Raridade
+             * @description Cor da raridade em hex (só CS2)
+             */
+            raridade?: string | null;
             /**
              * Preco Atual
              * @description Preço disponível na data-base, que pode ser histórica.

@@ -50,6 +50,7 @@ class ItemResumo(BaseModel):
     nome: str
     tipo: str | None
     icon_url: str | None
+    raridade: str | None = Field(None, description='Cor da raridade em hex, ex.: "#4b69ff" (CS2)')
     # Os campos abaixo ficam nulos enquanto o item não tem preço coletado.
     preco_atual: float | None = Field(description="Último preço diário, em USD")
     data_preco: date | None = Field(description="Dia do último preço")

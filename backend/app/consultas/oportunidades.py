@@ -134,6 +134,7 @@ def listar_oportunidades(
                 nome=item.nome,
                 tipo=item.tipo,
                 icon_url=item.icon_url,
+                raridade=item.raridade,
                 preco_atual=float(previsao.preco_base),
                 preco_previsto=float(previsao.preco_previsto),
                 margem_estimada=float(margem_item),
