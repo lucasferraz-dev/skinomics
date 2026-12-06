@@ -4,6 +4,7 @@
 
 ### Alterado
 
+- Header mais baixo: 80 px em vez de 128 px, com logo e ícones centralizados na altura.
 - Saíram as linhas que só separavam blocos (números do item, Compro ou espero, confiança da previsão, filtros, paginação, Transparência, cards de alerta e de oportunidade); ficaram as de tabela, campo de texto e aba ativa. Na página do item, Acompanhar e Criar alerta viraram botões com borda e Ver no Mercado da Steam virou o botão verde.
 - Compro ou espero mais enxuto: a resposta, uma frase com o motivo e dois números (quantos dos últimos 90 dias foram mais caros e a chance de subir em 7 dias). Saíram as barras, a chance de lucro revendendo, a distância da mediana e a nota da taxa.
 - Leitura do modelo sem o velocímetro: a resposta em palavra grande com o touro ou o urso e uma régua de cinco faixas do urso ao touro, com a faixa da leitura acesa.

@@ -37,7 +37,7 @@ const PASSOS = [
 /** Seção 4: como funciona, em três passos. */
 export function FluxoSimples() {
   return (
-    <section id="como-funciona" data-tv={t("Como funciona", "How it works")} data-tv-chave="como-funciona" className="scroll-mt-32 py-14 sm:py-20">
+    <section id="como-funciona" data-tv={t("Como funciona", "How it works")} data-tv-chave="como-funciona" className="scroll-mt-24 py-14 sm:py-20">
       <Container className="space-y-8">
         <Rotulo destaque>{t("Como funciona", "How it works")}</Rotulo>
         <ol className="relative grid gap-8 md:grid-cols-3 md:gap-6">
@@ -121,7 +121,7 @@ function TextoQualidade() {
 /** Transparência: de onde vêm os números e os limites do produto. */
 export function Transparencia() {
   return (
-    <section id="transparencia" data-tv={t("Transparência", "Transparency")} data-tv-chave="transparencia" className="scroll-mt-32 py-14 sm:py-28">
+    <section id="transparencia" data-tv={t("Transparência", "Transparency")} data-tv-chave="transparencia" className="scroll-mt-24 py-14 sm:py-28">
       <Container className="space-y-10">
         <CabecalhoSecao
           titulo={t("De onde vêm os números.", "Where the numbers come from.")}
@@ -176,7 +176,7 @@ const PERGUNTAS = [
 
 export function Faq() {
   return (
-    <section id="faq" data-tv={t("Perguntas frequentes", "Frequently asked questions")} data-tv-chave="faq" className="scroll-mt-32 py-14 sm:py-28">
+    <section id="faq" data-tv={t("Perguntas frequentes", "Frequently asked questions")} data-tv-chave="faq" className="scroll-mt-24 py-14 sm:py-28">
       <Container className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
         <h2 data-poleiro="texto" className="text-4xl titulo sm:text-5xl">{t("Perguntas frequentes", "Frequently asked questions")}</h2>
         <div data-poleiro className="space-y-1">
