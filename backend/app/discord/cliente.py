@@ -8,6 +8,9 @@ from collections.abc import Callable
 import httpx2 as httpx
 
 API_DISCORD = "https://discord.com/api/v10"
+# A API do Discord exige este formato de User-Agent; sem ele, chamadas vindas de IP de nuvem (o do
+# Render) podem ser barradas antes de chegar ao bot.
+CABECALHOS = {"User-Agent": "DiscordBot (https://skinomics.ferrazdeveloper.com, 1.0)"}
 log = logging.getLogger(__name__)
 
 _cambio: tuple[float, float] | None = None  # (cotação, quando buscou)
@@ -25,12 +28,21 @@ def completar_resposta(
     """Troca o "pensando…" da resposta adiada pela mensagem pronta (o token vale 15 minutos).
 
     O Discord às vezes devolve 429 para IPs compartilhados de nuvem (o do Render): espera o que ele
-    pedir, até 5 s, e tenta de novo.
+    pedir, até 5 s, e tenta de novo. Se não der para editar, manda a resposta como mensagem nova
+    na conversa, para a pessoa não ficar sem ela.
     """
-    url = f"{API_DISCORD}/webhooks/{application_id}/{token}/messages/@original"
+    webhook = f"{API_DISCORD}/webhooks/{application_id}/{token}"
+    if not _editar_original(webhook, mensagem, tentativas, esperar):
+        _mensagem_nova(webhook, mensagem)
+
+
+def _editar_original(
+    webhook: str, mensagem: dict, tentativas: int, esperar: Callable[[float], None]
+) -> bool:
+    url = f"{webhook}/messages/@original"
     for tentativa in range(1, tentativas + 1):
         try:
-            resposta = httpx.patch(url, json=mensagem, timeout=10)
+            resposta = httpx.patch(url, json=mensagem, timeout=10, headers=CABECALHOS)
         except httpx.HTTPError as erro:
             log.warning(
                 "Discord fora do ar ao completar a resposta (%d/%d): %s",
@@ -41,7 +53,7 @@ def completar_resposta(
             esperar(1.0)
             continue
         if resposta.is_success:
-            return
+            return True
         log.warning(
             "Discord recusou completar a resposta (%d/%d): HTTP %d %s",
             tentativa,
@@ -50,8 +62,23 @@ def completar_resposta(
             resposta.text[:300],
         )
         if resposta.status_code != 429 and resposta.status_code < 500:
-            return
+            return False
         esperar(min(_segundos(resposta.headers.get("Retry-After")), 5.0))
+    return False
+
+
+def _mensagem_nova(webhook: str, mensagem: dict) -> None:
+    try:
+        resposta = httpx.post(webhook, json=mensagem, timeout=10, headers=CABECALHOS)
+    except httpx.HTTPError as erro:
+        log.warning("Discord fora do ar ao mandar a resposta como mensagem nova: %s", erro)
+        return
+    if not resposta.is_success:
+        log.warning(
+            "Discord recusou a resposta como mensagem nova: HTTP %d %s",
+            resposta.status_code,
+            resposta.text[:300],
+        )
 
 
 def _segundos(valor: str | None) -> float:

@@ -13,7 +13,7 @@ import sys
 import httpx2 as httpx
 
 from app.core.config import get_settings
-from app.discord.cliente import API_DISCORD
+from app.discord.cliente import API_DISCORD, CABECALHOS
 
 OPCAO_TEXTO = 3
 # Servidores (0) e instalado na conta (1); servidor, DM com o bot e qualquer conversa (0, 1, 2).
@@ -65,7 +65,7 @@ def registrar() -> int:
         return 1
     resposta = httpx.put(
         f"{API_DISCORD}/applications/{config.discord_application_id}/commands",
-        headers={"Authorization": f"Bot {config.discord_bot_token}"},
+        headers={"Authorization": f"Bot {config.discord_bot_token}", **CABECALHOS},
         json=COMANDOS,
         timeout=15,
     )

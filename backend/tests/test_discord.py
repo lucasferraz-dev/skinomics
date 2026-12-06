@@ -319,7 +319,8 @@ def test_rota_preco_item_inexistente_avisa_so_quem_pediu(bot):
 
 
 def _patch_com(respostas: list, chamadas: list):
-    def patch(url, json, timeout):
+    def patch(url, json, timeout, headers):
+        assert headers["User-Agent"].startswith("DiscordBot (")
         chamadas.append(url)
         r = respostas.pop(0)
         if isinstance(r, Exception):
@@ -349,11 +350,21 @@ def test_completar_desiste_logo_quando_o_discord_recusa_a_mensagem(monkeypatch):
     respostas = [httpx.Response(400, text="Invalid Form Body", request=pedido)]
     chamadas, esperas = [], []
     monkeypatch.setattr(cliente.httpx, "patch", _patch_com(respostas, chamadas))
+    novas = []
+    monkeypatch.setattr(
+        cliente.httpx,
+        "post",
+        lambda url, json, timeout, headers: (
+            novas.append((url, json)) or httpx.Response(200, request=pedido)
+        ),
+    )
 
     cliente.completar_resposta("app", "tk", {"content": "oi"}, esperar=esperas.append)
 
     assert len(chamadas) == 1
     assert esperas == []
+    # Sem conseguir editar o "pensando…", a resposta vai como mensagem nova.
+    assert novas == [("https://discord.com/api/v10/webhooks/app/tk", {"content": "oi"})]
 
 
 def test_cotacao_vencida_sai_na_hora_e_atualiza_em_segundo_plano(monkeypatch):
