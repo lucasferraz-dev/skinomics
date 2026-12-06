@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
-import { Rotulo } from "../../componentes/Basicos";
+import { LuzBotao, Rotulo } from "../../componentes/Basicos";
 
 export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`mx-auto w-full max-w-6xl px-4 sm:px-6 ${className}`}>{children}</div>;
@@ -16,13 +16,14 @@ export function SetaTrocando() {
   );
 }
 
-/** Botão principal: bloco verde de canto reto. Só um por tela. */
+/** Botão principal: bloco verde. No hover só passa uma luz; a cor não muda. Só um por tela. */
 export function BotaoPrimario({ para, children }: { para: string; children: ReactNode }) {
   return (
     <Link
       to={para}
-      className="group/botao inline-flex items-center gap-3 rounded-[3px] bg-destaque px-5 py-3 text-sm font-semibold whitespace-nowrap text-fundo transition-colors duration-150 hover:bg-texto active:translate-y-px"
+      className="group/botao relative inline-flex items-center gap-3 overflow-hidden rounded-md bg-destaque px-5 py-3 text-sm font-semibold whitespace-nowrap text-fundo active:translate-y-px"
     >
+      <LuzBotao forte />
       {children}
       <SetaTrocando />
     </Link>
@@ -35,7 +36,7 @@ const CLASSE_SECUNDARIO = {
 };
 
 /**
- * Ação secundária: borda e texto cinza, que clareiam no hover. Mesma altura do principal.
+ * Ação secundária: borda e texto cinza; no hover só passa uma luz. Mesma altura do principal.
  * Vira link interno (`para`), âncora (`href`) ou botão (`aoClicar`).
  */
 export function BotaoSecundario({
@@ -55,9 +56,10 @@ export function BotaoSecundario({
   className?: string;
   children: ReactNode;
 }) {
-  const classe = `group/botao inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-[3px] border border-white/20 whitespace-nowrap text-suave transition-colors duration-150 hover:border-white/60 hover:text-texto active:translate-y-px ${CLASSE_SECUNDARIO[tamanho]} ${className}`;
+  const classe = `group/botao inline-flex shrink-0 cursor-pointer items-center gap-2 relative overflow-hidden rounded-md border border-white/20 whitespace-nowrap text-suave active:translate-y-px ${CLASSE_SECUNDARIO[tamanho]} ${className}`;
   const conteudo = (
     <>
+      <LuzBotao />
       <span>{children}</span>
       {icone && <span className="inline-flex">{icone}</span>}
     </>

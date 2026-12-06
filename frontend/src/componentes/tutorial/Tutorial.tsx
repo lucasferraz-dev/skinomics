@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router";
 
+import { LuzBotao } from "../Basicos";
 import { avisar, EVENTO_TUTORIAL } from "../mascote/eventos";
 import { falasDoPasso, type Passo, tutorialDaRota } from "./passos";
 
@@ -279,8 +280,9 @@ function Tutorial({ passos, aoFechar }: { passos: Passo[]; aoFechar: () => void 
             <button
               type="button"
               onClick={avancar}
-              className="cursor-pointer rounded-[3px] bg-destaque px-3 py-1.5 text-sm font-semibold text-fundo transition-colors hover:bg-texto active:translate-y-px"
+              className="group/botao relative cursor-pointer overflow-hidden rounded-md bg-destaque px-3 py-1.5 text-sm font-semibold text-fundo active:translate-y-px"
             >
+              <LuzBotao forte />
               {ultimo ? t("Concluir", "Finish") : t("Próximo", "Next")}
             </button>
           </div>

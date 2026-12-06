@@ -66,3 +66,18 @@ export function MensagemErro({ titulo, detalhe }: { titulo: string; detalhe?: st
     </div>
   );
 }
+
+/**
+ * Faixa de luz que atravessa o botão da esquerda para a direita quando o mouse entra. O botão precisa
+ * de `group/botao relative overflow-hidden`. Ao sair, a faixa volta sem animação, para não cruzar de volta.
+ */
+export function LuzBotao({ forte = false }: { forte?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={`pointer-events-none absolute inset-y-0 left-0 w-1/2 -translate-x-full -skew-x-12 bg-linear-to-r from-transparent to-transparent transition-none group-hover/botao:translate-x-[300%] group-hover/botao:transition-transform group-hover/botao:duration-[1400ms] group-hover/botao:ease-in-out ${
+        forte ? "via-white/50" : "via-white/15"
+      }`}
+    />
+  );
+}
