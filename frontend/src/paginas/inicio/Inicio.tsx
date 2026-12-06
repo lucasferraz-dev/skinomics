@@ -119,7 +119,7 @@ function VitrineHero() {
             <BotaoSecundario
               aoClicar={trocar}
               tamanho="sm"
-              className="ml-auto rounded-[3px] bg-fundo/80 px-2.5 text-suave"
+              className="ml-auto bg-black/40"
               icone={
                 <svg
                   width="14"

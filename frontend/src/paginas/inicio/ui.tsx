@@ -30,12 +30,12 @@ export function BotaoPrimario({ para, children }: { para: string; children: Reac
 }
 
 const CLASSE_SECUNDARIO = {
-  md: "text-sm",
-  sm: "text-xs",
+  md: "px-5 py-3 text-sm",
+  sm: "px-3 py-1.5 text-xs",
 };
 
 /**
- * Ação secundária: texto sublinhado, sem caixa. Fica verde no hover.
+ * Ação secundária: borda e texto cinza, que clareiam no hover. Mesma altura do principal.
  * Vira link interno (`para`), âncora (`href`) ou botão (`aoClicar`).
  */
 export function BotaoSecundario({
@@ -55,12 +55,10 @@ export function BotaoSecundario({
   className?: string;
   children: ReactNode;
 }) {
-  const classe = `group/botao inline-flex shrink-0 cursor-pointer items-center gap-2 py-2 whitespace-nowrap text-texto transition-colors duration-150 hover:text-destaque ${CLASSE_SECUNDARIO[tamanho]} ${className}`;
+  const classe = `group/botao inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-[3px] border border-white/20 whitespace-nowrap text-suave transition-colors duration-150 hover:border-white/60 hover:text-texto active:translate-y-px ${CLASSE_SECUNDARIO[tamanho]} ${className}`;
   const conteudo = (
     <>
-      <span className="underline decoration-borda decoration-1 underline-offset-[6px] transition-colors duration-150 group-hover/botao:decoration-destaque">
-        {children}
-      </span>
+      <span>{children}</span>
       {icone && <span className="inline-flex">{icone}</span>}
     </>
   );
