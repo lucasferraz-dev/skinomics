@@ -9,6 +9,7 @@ import { categoriaDoItem, nomeDoTema } from "../componentes/chaveiro/temas";
 import { analiseDasOportunidades, margemDepoisDaTaxa } from "../componentes/mascote/analise";
 import { MascotesFixos } from "../componentes/mascote/MascotesFixos";
 import { t, useIdioma } from "../lib/idioma";
+import { Reticula } from "../componentes/Reticula";
 import { corDaRaridade } from "../lib/raridade";
 import { formatarData, formatarDiaMes, formatarInteiro, formatarPreco, formatarVariacao } from "../lib/formato";
 import { TAXA_STEAM } from "../lib/sinal";
@@ -212,6 +213,7 @@ function VitrineOportunidade({ item, horizonte }: { item: Oportunidade; horizont
           }`}
         >
           <div className="absolute top-1/4 left-1/2 size-48 -translate-x-1/2 rounded-full opacity-30 blur-3xl" style={{ background: corDaRaridade(item) }} aria-hidden />
+          <Reticula cor={corDaRaridade(item)} />
           {item.icon_url ? (
             <img
               src={`${item.icon_url}/256fx256f`}

@@ -14,6 +14,7 @@
 
 ### Adicionado
 
+- Retícula de quadrinho (pontinhos) atrás da imagem dos itens, na cor da raridade, forte num canto e sumindo no outro.
 - Brilho na cor da raridade atrás da imagem de cada item, no lugar do roxo fixo: no CS2 vem do CSGO-API (coluna `raridade`, preenchida por `app.coleta.icones_cs2` e devolvida pela API); no TF2 sai da qualidade no nome (Strange, Unusual, Genuine...). O card e a vitrine do item ganharam uma faixa fina nessa cor embaixo.
 - Diagnóstico do último período de validação do CS2 (choque da atualização de trocas de out/2025) novo teste dos itens irmãos com 531 itens e média do HGB com o LightGBM, ambos descartados (`docs/ml-integracao.md`).
 - 76 facas e luvas do CS2 no site (`itens_cs2.txt`), escolhidas pela liquidez no CSFloat, sem StatTrak nem pinturas cujo preço depende da unidade (Doppler, Fade, Case Hardened). Somam uns 50 min à coleta diária.
