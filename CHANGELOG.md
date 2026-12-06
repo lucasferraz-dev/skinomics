@@ -4,7 +4,7 @@
 
 ### Alterado
 
-- Filtros do Explorar itens mais limpos: o jogo virou abas e categoria, preço e ordem viraram menus numa linha só; os filtros ativos aparecem como etiquetas com ×.
+- Filtros do Explorar itens mais limpos: um botão Filtros abre jogo, categoria, preço e ordem num painel; fechado, fica só a busca. Os filtros ativos aparecem como etiquetas com ×.
 - A coleta do CS2 tira a imagem de item novo do CSGO-API antes de pedir à Steam: só a que faltar custa um pedido.
 - Previsão e oportunidade só contam como desatualizadas com data-base de mais de 7 dias (antes, qualquer coisa antes de ontem), já que a coleta não roda todo dia.
 
@@ -126,7 +126,7 @@
 
 ### Alterado
 
-- Filtros do Explorar itens mais limpos: o jogo virou abas e categoria, preço e ordem viraram menus numa linha só; os filtros ativos aparecem como etiquetas com ×.
+- Filtros do Explorar itens mais limpos: um botão Filtros abre jogo, categoria, preço e ordem num painel; fechado, fica só a busca. Os filtros ativos aparecem como etiquetas com ×.
 - Aba Alertas no visual do resto do site: "Novo alerta" em dois terminais (busca à esquerda, o item
   escolhido numa vitrine com o formulário à direita), os alertas vigiando em cards de terminal com
   a pista até o alvo e os disparados com o item na vitrine e a medalha do movimento. O balão
@@ -257,7 +257,7 @@
 
 ### Alterado
 
-- Filtros do Explorar itens mais limpos: o jogo virou abas e categoria, preço e ordem viraram menus numa linha só; os filtros ativos aparecem como etiquetas com ×.
+- Filtros do Explorar itens mais limpos: um botão Filtros abre jogo, categoria, preço e ordem num painel; fechado, fica só a busca. Os filtros ativos aparecem como etiquetas com ×.
 - Backend, frontend e ferramentas ML atualizados para 0.3.0; contrato OpenAPI regenerado.
 - Proxy de desenvolvimento do frontend aceita `SKINOMICS_API_PROXY`, preservando a porta padrão.
 - Ranking aceita dados históricos para testes, com aviso, data-base e janela originais;
@@ -280,7 +280,7 @@
 
 ### Alterado
 
-- Filtros do Explorar itens mais limpos: o jogo virou abas e categoria, preço e ordem viraram menus numa linha só; os filtros ativos aparecem como etiquetas com ×.
+- Filtros do Explorar itens mais limpos: um botão Filtros abre jogo, categoria, preço e ordem num painel; fechado, fica só a busca. Os filtros ativos aparecem como etiquetas com ×.
 - O treino mantém o modelo avaliado, sem retreino sobre calibração/teste.
 - Modelos antigos mantêm previsão pontual e informam intervalo indisponível.
 - A API aceita exatamente 7, 15 e 30 dias. A preparação operacional está em

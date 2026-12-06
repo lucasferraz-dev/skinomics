@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
 import { type FiltrosItens, type ItemResumo, type PontoHistorico, useCatalogo, useHistorico, useItens, usePrevisoes } from "../api/itens";
@@ -268,64 +268,92 @@ function BarraFiltros({
   }
   const categorias = [...contagem.values()].sort((a, b) => b.quantos - a.quantos);
 
+  const [aberto, setAberto] = useState(false);
   const temaAtivo = categorias.find(({ tema }) => tema.nome === filtros.categoria)?.tema;
   const ordemAtual = ORDENS.find((ordem) => ordem.ordenar === filtros.ordenar && ordem.direcao === filtros.direcao);
+  const jogoAtivo = filtros.jogo ? JOGOS[filtros.jogo] : undefined;
+  const ativos = [filtros.jogo, filtros.categoria, filtros.faixa].filter(Boolean).length;
 
   return (
     <Painel>
-      <div className="flex items-center gap-3 border-b border-borda pr-3 sm:pr-4">
-        <AbasJogo jogos={jogos} total={catalogo.length} ativo={filtros.jogo} aoMudar={(sigla) => atualizar({ jogo: sigla, categoria: "" })} />
+      <div className="flex flex-wrap items-center gap-2 p-3 sm:p-4">
+        <CampoBusca key={limpezas} valorInicial={filtros.busca ?? ""} aoBuscar={(busca) => atualizar({ busca })} />
+        <button
+          type="button"
+          data-tour="filtros"
+          onClick={() => setAberto(!aberto)}
+          aria-expanded={aberto}
+          className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors ${
+            aberto || ativos ? "border-destaque/60 text-destaque" : "border-borda text-suave hover:border-destaque/40 hover:text-texto"
+          }`}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+            <path d="M4 6h16M7 12h10M10 18h4" />
+          </svg>
+          {t("Filtros", "Filters")}
+          {ativos > 0 && <span className="grid size-5 place-items-center rounded-full bg-destaque font-mono text-[11px] text-fundo">{ativos}</span>}
+        </button>
         <AlternarVisao visao={filtros.visao} aoMudar={(visao) => atualizar({ visao: visao === "grade" ? "" : visao })} />
       </div>
 
-      <div data-tour="filtros" className="flex flex-wrap items-center gap-2 p-3 sm:p-4">
-        <CampoBusca key={limpezas} valorInicial={filtros.busca ?? ""} aoBuscar={(busca) => atualizar({ busca })} />
-        <MenuFiltro
-          rotulo={t("Categoria", "Category")}
-          valor={temaAtivo && nomeDoTema(temaAtivo.nome)}
-          opcoes={[
-            { chave: "", rotulo: t("Todas", "All"), ativa: !filtros.categoria, aoEscolher: () => atualizar({ categoria: "" }) },
-            ...categorias.map(({ tema, quantos }) => ({
-              chave: tema.nome,
-              rotulo: nomeDoTema(tema.nome),
-              icone: <IconeTema tema={tema} />,
-              quantos,
-              ativa: filtros.categoria === tema.nome,
-              aoEscolher: () => atualizar({ categoria: tema.nome }),
-            })),
-          ]}
-        />
-        <MenuFiltro
-          rotulo={t("Preço", "Price")}
-          valor={filtros.faixa && FAIXAS[filtros.faixa].rotulo()}
-          opcoes={[
-            { chave: "", rotulo: t("Qualquer preço", "Any price"), ativa: !filtros.faixa, aoEscolher: () => atualizar({ faixa: "" }) },
-            ...(Object.keys(FAIXAS) as Faixa[]).map((chave) => ({
-              chave,
-              rotulo: FAIXAS[chave].rotulo(),
-              ativa: filtros.faixa === chave,
-              aoEscolher: () => atualizar({ faixa: chave }),
-            })),
-          ]}
-        />
-        <div className="sm:ml-auto">
-          <MenuFiltro
-            rotulo={t("Ordenar", "Sort")}
-            valor={ordemAtual?.rotulo()}
-            destacar={false}
-            direita
-            opcoes={ORDENS.map((ordem) => ({
-              chave: ordem.chave,
-              rotulo: ordem.rotulo(),
-              ativa: ordem === ordemAtual,
-              aoEscolher: () => atualizar({ ordenar: ordem.ordenar, direcao: ordem.direcao }),
-            }))}
-          />
+      {/* Abre e fecha deslizando: a linha da grade vai de 0fr a 1fr. */}
+      <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${aberto ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+        <div className="overflow-hidden">
+          <div className="grid gap-6 border-t border-borda p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
+            <ColunaOpcoes
+              rotulo={t("Jogo", "Game")}
+              opcoes={[
+                { chave: "", rotulo: t("Todos", "All"), quantos: catalogo.length, ativa: !filtros.jogo, aoEscolher: () => atualizar({ jogo: "", categoria: "" }) },
+                ...[...jogos.entries()].flatMap(([appid, quantos]) => {
+                  const dados = JOGOS[appid];
+                  if (!dados) return [];
+                  // As categorias mudam de um jogo para o outro: trocar de jogo tira a categoria.
+                  return [{ chave: dados.sigla, rotulo: dados.nome, quantos, ativa: filtros.jogo === appid, aoEscolher: () => atualizar({ jogo: dados.sigla.toLowerCase(), categoria: "" }) }];
+                }),
+              ]}
+            />
+            <ColunaOpcoes
+              rotulo={t("Categoria", "Category")}
+              opcoes={[
+                { chave: "", rotulo: t("Todas", "All"), ativa: !filtros.categoria, aoEscolher: () => atualizar({ categoria: "" }) },
+                ...categorias.map(({ tema, quantos }) => ({
+                  chave: tema.nome,
+                  rotulo: nomeDoTema(tema.nome),
+                  icone: <IconeTema tema={tema} />,
+                  quantos,
+                  ativa: filtros.categoria === tema.nome,
+                  aoEscolher: () => atualizar({ categoria: tema.nome }),
+                })),
+              ]}
+            />
+            <ColunaOpcoes
+              rotulo={t("Preço", "Price")}
+              opcoes={[
+                { chave: "", rotulo: t("Qualquer preço", "Any price"), ativa: !filtros.faixa, aoEscolher: () => atualizar({ faixa: "" }) },
+                ...(Object.keys(FAIXAS) as Faixa[]).map((chave) => ({
+                  chave,
+                  rotulo: FAIXAS[chave].rotulo(),
+                  ativa: filtros.faixa === chave,
+                  aoEscolher: () => atualizar({ faixa: chave }),
+                })),
+              ]}
+            />
+            <ColunaOpcoes
+              rotulo={t("Ordenar", "Sort")}
+              opcoes={ORDENS.map((ordem) => ({
+                chave: ordem.chave,
+                rotulo: ordem.rotulo(),
+                ativa: ordem === ordemAtual,
+                aoEscolher: () => atualizar({ ordenar: ordem.ordenar, direcao: ordem.direcao }),
+              }))}
+            />
+          </div>
         </div>
       </div>
 
       <div className="flex min-h-11 flex-wrap items-center gap-2 border-t border-borda/60 px-3 py-2 sm:px-4">
         <span className="mr-1 font-mono text-xs text-suave">{total !== undefined ? t(`${formatarInteiro(total)} itens`, `${formatarInteiro(total)} items`) : " "}</span>
+        {jogoAtivo && <EtiquetaFiltro aoTirar={() => atualizar({ jogo: "", categoria: "" })}>{jogoAtivo.nome}</EtiquetaFiltro>}
         {temaAtivo && <EtiquetaFiltro aoTirar={() => atualizar({ categoria: "" })}>{nomeDoTema(temaAtivo.nome)}</EtiquetaFiltro>}
         {filtros.faixa && <EtiquetaFiltro aoTirar={() => atualizar({ faixa: "" })}>{FAIXAS[filtros.faixa].rotulo()}</EtiquetaFiltro>}
         {filtrando && (
@@ -338,145 +366,31 @@ function BarraFiltros({
   );
 }
 
-/** Abas dos jogos, com quantos itens cada um tem. Trocar de jogo tira a categoria (elas mudam de um jogo para o outro). */
-function AbasJogo({
-  jogos,
-  total,
-  ativo,
-  aoMudar,
-}: {
-  jogos: Map<number, number>;
-  total: number;
-  ativo: number | undefined;
-  aoMudar: (sigla: string) => void;
-}) {
-  const aba = (selecionada: boolean) =>
-    `-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm transition-colors ${
-      selecionada ? "border-destaque text-texto" : "border-transparent text-suave hover:text-texto"
-    }`;
-  const contagem = (n: number) => <span className="font-mono text-[11px] text-apagado">{n}</span>;
+type Opcao = { chave: string; rotulo: string; icone?: ReactNode; quantos?: number; ativa: boolean; aoEscolher: () => void };
+
+/** Um grupo do painel de filtros: lista de opções em texto, a escolhida em verde com ✓. */
+function ColunaOpcoes({ rotulo, opcoes }: { rotulo: string; opcoes: Opcao[] }) {
   return (
-    <div className="flex overflow-x-auto pl-1 sm:pl-2" role="group" aria-label={t("Jogo", "Game")}>
-      <button type="button" aria-pressed={!ativo} onClick={() => aoMudar("")} className={aba(!ativo)}>
-        {t("Todos", "All")}
-        {contagem(total)}
-      </button>
-      {[...jogos.entries()].map(([appid, quantos]) => {
-        const dados = JOGOS[appid];
-        if (!dados) return null;
-        const selecionada = ativo === appid;
-        return (
-          <button key={appid} type="button" aria-pressed={selecionada} onClick={() => aoMudar(dados.sigla.toLowerCase())} className={aba(selecionada)}>
-            <SeloJogo sigla={dados.sigla} cor={dados.cor} />
-            {dados.nome}
-            {contagem(quantos)}
+    <div className="space-y-2">
+      <Rotulo>{rotulo}</Rotulo>
+      <div className="max-h-64 space-y-0.5 overflow-y-auto pr-1">
+        {opcoes.map((opcao) => (
+          <button
+            key={opcao.chave}
+            type="button"
+            aria-pressed={opcao.ativa}
+            onClick={opcao.aoEscolher}
+            className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-painel-alto ${
+              opcao.ativa ? "text-destaque" : "text-suave hover:text-texto"
+            }`}
+          >
+            {opcao.icone}
+            <span className="flex-1">{opcao.rotulo}</span>
+            {opcao.quantos !== undefined && <span className="font-mono text-[11px] text-apagado">{opcao.quantos}</span>}
+            <span aria-hidden className={`w-3 text-xs ${opcao.ativa ? "" : "invisible"}`}>✓</span>
           </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/** A sigla do jogo numa bolinha com o contorno na cor dele, como o chaveiro do jogo. */
-function SeloJogo({ sigla, cor }: { sigla: string; cor: string }) {
-  return (
-    <span
-      className="grid size-[18px] place-items-center rounded-full border font-mono text-[7px] leading-none font-semibold"
-      style={{ borderColor: cor, color: cor }}
-    >
-      {sigla}
-    </span>
-  );
-}
-
-type OpcaoMenu = { chave: string; rotulo: string; icone?: ReactNode; quantos?: number; ativa: boolean; aoEscolher: () => void };
-
-/**
- * Menu suspenso de um filtro: fechado, mostra só o nome (ou o valor escolhido, em verde); aberto, a lista.
- * Fecha ao escolher, ao clicar fora e no Esc.
- */
-function MenuFiltro({
-  rotulo,
-  valor,
-  opcoes,
-  destacar = true,
-  direita = false,
-}: {
-  rotulo: string;
-  valor: string | undefined;
-  opcoes: OpcaoMenu[];
-  destacar?: boolean;
-  direita?: boolean;
-}) {
-  const [aberto, setAberto] = useState(false);
-  const raiz = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!aberto) return;
-    const fecharFora = (evento: MouseEvent) => {
-      if (!raiz.current?.contains(evento.target as Node)) setAberto(false);
-    };
-    const fecharEsc = (evento: KeyboardEvent) => evento.key === "Escape" && setAberto(false);
-    document.addEventListener("mousedown", fecharFora);
-    document.addEventListener("keydown", fecharEsc);
-    return () => {
-      document.removeEventListener("mousedown", fecharFora);
-      document.removeEventListener("keydown", fecharEsc);
-    };
-  }, [aberto]);
-
-  const escolhido = destacar && Boolean(valor);
-  return (
-    <div ref={raiz} className="relative">
-      <button
-        type="button"
-        onClick={() => setAberto(!aberto)}
-        aria-expanded={aberto}
-        aria-haspopup="menu"
-        className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm whitespace-nowrap transition-colors ${
-          escolhido ? "border-destaque/60 text-destaque" : "border-borda text-suave hover:border-destaque/40 hover:text-texto"
-        }`}
-      >
-        {valor ? (
-          <>
-            <span className={escolhido ? "text-destaque/70" : "text-apagado"}>{rotulo}:</span>
-            {valor}
-          </>
-        ) : (
-          rotulo
-        )}
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`transition-transform ${aberto ? "rotate-180" : ""}`} aria-hidden>
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      </button>
-
-      {aberto && (
-        <div
-          role="menu"
-          className={`absolute z-20 mt-2 max-h-80 min-w-56 overflow-y-auto rounded-xl border border-borda bg-painel p-1.5 shadow-2xl shadow-black/50 ${direita ? "right-0" : "left-0"}`}
-        >
-          {opcoes.map((opcao) => (
-            <button
-              key={opcao.chave}
-              role="menuitemradio"
-              aria-checked={opcao.ativa}
-              type="button"
-              onClick={() => {
-                opcao.aoEscolher();
-                setAberto(false);
-              }}
-              className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-painel-alto ${
-                opcao.ativa ? "text-destaque" : "text-suave hover:text-texto"
-              }`}
-            >
-              {opcao.icone}
-              <span className="flex-1">{opcao.rotulo}</span>
-              {opcao.quantos !== undefined && <span className="font-mono text-[11px] text-apagado">{opcao.quantos}</span>}
-              <span aria-hidden className={`w-3 text-xs ${opcao.ativa ? "" : "invisible"}`}>✓</span>
-            </button>
-          ))}
-        </div>
-      )}
+        ))}
+      </div>
     </div>
   );
 }
