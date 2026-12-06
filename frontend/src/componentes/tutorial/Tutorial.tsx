@@ -77,7 +77,7 @@ export function BotaoComoUsar() {
         onClick={() => setAberto(true)}
         aria-label={t("Como usar esta página", "How to use this page")}
         title={t("Como usar", "How to use")}
-        className="group/ajuda grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border border-borda bg-painel/60 transition-colors duration-300 hover:border-destaque/60"
+        className="group/ajuda grid size-8 shrink-0 cursor-pointer place-items-center rounded-full transition-colors duration-300 hover:text-texto"
       >
         <span className="grid size-[14px] place-items-center rounded-full border border-destaque/45 bg-destaque-fundo font-mono text-[9px] leading-none font-semibold text-destaque transition-colors duration-300 group-hover/ajuda:border-destaque group-hover/ajuda:bg-destaque group-hover/ajuda:text-fundo motion-safe:animate-[interrogacao_5s_ease-in-out_infinite] group-hover/ajuda:[animation-duration:1.4s]">
           ?

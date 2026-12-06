@@ -89,7 +89,7 @@ const COMPROMISSOS = [
     return t("O que não fazemos", "What we don't do");
   },
     get texto() {
-    return t("Não compramos nem vendemos itens, não guardamos dinheiro e não damos recomendação de investimento. Previsão é estimativa; a decisão é sua.", "We don't buy or sell items, hold money or give investment advice. A forecast is an estimate; the decision is yours.");
+    return t("Não compramos nem vendemos itens, não guardamos dinheiro e não damos recomendação de investimento.", "We don't buy or sell items, hold money or give investment advice.");
   },
   },
 ];
@@ -122,20 +122,18 @@ function TextoQualidade() {
 export function Transparencia() {
   return (
     <section id="transparencia" data-tv={t("Transparência", "Transparency")} data-tv-chave="transparencia" className="scroll-mt-32 py-14 sm:py-28">
-      <Container className="space-y-12">
+      <Container className="space-y-10">
         <CabecalhoSecao
-          rotulo={t("Transparência", "Transparency")}
           titulo={t("De onde vêm os números.", "Where the numbers come from.")}
-          texto={t("A origem dos dados, a qualidade do modelo e o que a plataforma não faz.", "Where the data comes from, how good the model is and what the platform doesn't do.")}
         />
-        <div data-tour="transparencia" className="grid gap-4 md:grid-cols-3">
+        <dl data-tour="transparencia" className="border-b border-borda">
           {COMPROMISSOS.map(({ titulo, texto }) => (
-            <div key={titulo} data-poleiro className="space-y-3 rounded-2xl border border-borda bg-painel p-6">
-              <h3 className="text-lg">{titulo}</h3>
-              <p className="text-sm text-suave">{texto || <TextoQualidade />}</p>
+            <div key={titulo} data-poleiro className="grid gap-2 border-t border-borda py-6 md:grid-cols-[16rem_1fr] md:gap-10">
+              <dt className="text-lg text-texto">{titulo}</dt>
+              <dd className="max-w-2xl text-suave">{texto || <TextoQualidade />}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </Container>
     </section>
   );
@@ -163,7 +161,7 @@ const PERGUNTAS = [
     return t("As previsões são garantidas?", "Are the forecasts guaranteed?");
   },
     get resposta() {
-    return t("Não. São estimativas com uma faixa de incerteza, e o mercado pode sair do esperado — numa atualização do jogo ou num movimento de manipulação, por exemplo.", "No. They are estimates with an uncertainty range, and the market can move unexpectedly — after a game update or a manipulation move, for example.");
+    return t("Não. São estimativas com uma faixa de incerteza, e o mercado pode sair do esperado, por exemplo numa atualização do jogo ou num movimento de manipulação.", "No. They are estimates with an uncertainty range, and the market can move unexpectedly, for example after a game update or a manipulation move.");
   },
   },
   {
@@ -180,10 +178,7 @@ export function Faq() {
   return (
     <section id="faq" data-tv={t("Perguntas frequentes", "Frequently asked questions")} data-tv-chave="faq" className="scroll-mt-32 py-14 sm:py-28">
       <Container className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
-        <div className="space-y-4">
-          <Rotulo destaque>FAQ</Rotulo>
-          <h2 data-poleiro="texto" className="text-4xl titulo sm:text-5xl">{t("Perguntas frequentes", "Frequently asked questions")}</h2>
-        </div>
+        <h2 data-poleiro="texto" className="text-4xl titulo sm:text-5xl">{t("Perguntas frequentes", "Frequently asked questions")}</h2>
         <div data-poleiro className="divide-y divide-borda border-y border-borda">
           {PERGUNTAS.map(({ pergunta, resposta }) => (
             <details key={pergunta} className="group py-5">

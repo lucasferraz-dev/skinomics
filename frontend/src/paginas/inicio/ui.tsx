@@ -102,37 +102,94 @@ export function BotaoSecundario({
   );
 }
 
-/** Rótulo + título grande à esquerda, texto de apoio à direita: o padrão das seções do Figma. */
+/**
+ * Título grande, com rótulo em cima e texto de apoio à direita quando a seção precisa deles. Nas páginas
+ * internas, o título sozinho basta: ninguém precisa de um parágrafo para entender um filtro.
+ */
 export function CabecalhoSecao({
   rotulo,
   titulo,
   texto,
   selo,
+  extra,
   nivel = 2,
 }: {
   /** 1 quando o cabeçalho é o título da página (fora da landing). */
   nivel?: 1 | 2;
-  rotulo: string;
+  rotulo?: string;
   titulo: ReactNode;
-  texto: string;
+  texto?: string;
   selo?: string;
+  /** Coisa pequena alinhada à direita do título, como uma contagem. */
+  extra?: ReactNode;
 }) {
   const Titulo = nivel === 1 ? "h1" : "h2";
+  const tamanho = nivel === 1 ? "text-4xl sm:text-5xl" : "text-3xl sm:text-4xl";
+  if (!texto && !selo) {
+    return (
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-3">
+          {rotulo && <Rotulo destaque>{rotulo}</Rotulo>}
+          <Titulo data-poleiro="texto" className={`leading-[1.08] titulo ${tamanho}`}>{titulo}</Titulo>
+        </div>
+        {extra && <span className="font-mono text-xs text-apagado">{extra}</span>}
+      </div>
+    );
+  }
   return (
     // Grade, não flex-wrap: título comprido quebra dentro da coluna em vez de empurrar o texto para baixo.
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end lg:gap-16">
       <div className="max-w-2xl space-y-4">
-        <Rotulo destaque>{rotulo}</Rotulo>
-        <Titulo data-poleiro="texto" className="text-4xl leading-[1.08] titulo sm:text-5xl">{titulo}</Titulo>
+        {rotulo && <Rotulo destaque>{rotulo}</Rotulo>}
+        <Titulo data-poleiro="texto" className={`leading-[1.08] titulo ${nivel === 1 ? tamanho : "text-4xl sm:text-5xl"}`}>{titulo}</Titulo>
       </div>
       <div className="space-y-3">
-        <p className="text-suave">{texto}</p>
-        {selo && (
-          <span className="inline-block rounded bg-painel-alto px-2.5 py-1 font-rotulo text-xs font-semibold tracking-[0.06em] text-suave">
-            {selo}
-          </span>
-        )}
+        {texto && <p className="text-suave">{texto}</p>}
+        {selo && <span className="inline-block font-rotulo text-xs font-semibold tracking-[0.06em] text-apagado">{selo}</span>}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Escolha entre poucas opções (período, horizonte, grade ou lista): só texto, a escolhida em verde com
+ * um traço embaixo. Fica no lugar das pílulas com fundo, que todo site gerado tem.
+ */
+export function Abas<T extends string | number>({
+  opcoes,
+  valor,
+  aoMudar,
+  rotulo,
+  className = "",
+  ...resto
+}: {
+  opcoes: { valor: T; rotulo: ReactNode; titulo?: string }[];
+  valor: T;
+  aoMudar: (valor: T) => void;
+  /** Nome do grupo para leitor de tela. */
+  rotulo: string;
+  className?: string;
+  "data-tour"?: string;
+}) {
+  return (
+    <div role="group" aria-label={rotulo} className={`flex items-center gap-4 ${className}`} {...resto}>
+      {opcoes.map((opcao) => {
+        const ativa = opcao.valor === valor;
+        return (
+          <button
+            key={String(opcao.valor)}
+            type="button"
+            aria-pressed={ativa}
+            title={opcao.titulo}
+            onClick={() => aoMudar(opcao.valor)}
+            className={`inline-flex items-center gap-1.5 border-b py-1 font-mono text-xs transition-colors ${
+              ativa ? "border-destaque text-destaque" : "border-transparent text-apagado hover:text-texto"
+            }`}
+          >
+            {opcao.rotulo}
+          </button>
+        );
+      })}
     </div>
   );
 }

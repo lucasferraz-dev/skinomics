@@ -63,7 +63,7 @@ function Hero() {
             )}
           </p>
           <div className="flex flex-wrap gap-3">
-            <BotaoPrimario para="/itens">{t("Explorar a plataforma", "Explore the platform")}</BotaoPrimario>
+            <BotaoPrimario para="/itens">{t("Ver os itens", "Browse items")}</BotaoPrimario>
             <BotaoSecundario
               href="#plataforma"
               icone={
@@ -146,7 +146,7 @@ function VitrineHero() {
                   {item.nome}
                 </Link>
               ) : (
-                <span>Carregando…</span>
+                <span>{t("Carregando…", "Loading…")}</span>
               )}
               <span className="font-mono text-[11px] text-apagado">{jogoDoItem(item?.appid)?.sigla}</span>
             </div>
@@ -154,7 +154,7 @@ function VitrineHero() {
               <div>
                 <p className="font-mono text-2xl">{item?.preco_atual != null ? formatarPreco(item.preco_atual) : "—"}</p>
                 <p className="mt-1 font-mono text-[11px] text-apagado">
-                  <Variacao valor={item?.variacao_7d} /> nos últimos 7 dias
+                  <Variacao valor={item?.variacao_7d} /> {t("em 7 dias", "in 7 days")}
                 </p>
               </div>
               <Sparkline valores={pontos?.map((ponto) => ponto.preco) ?? []} largura={96} altura={36} />
@@ -196,7 +196,7 @@ function Destaques() {
     {
       rotulo: t("Última cotação", "Last quote"),
       valor: dataCotacao ? formatarDataNumerica(dataCotacao) : "—",
-      detalhe: t("Atualizada a cada coleta", "Updated every collection"),
+      detalhe: t("um preço por item por dia", "one price per item per day"),
       icone: "calendario",
       verso: { rotulo: t("Subiram na semana", "Rose this week"), valor: todos.length ? t(`${subiram} de ${todos.length} itens`, `${subiram} of ${todos.length} items`) : "—" },
     },

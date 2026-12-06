@@ -112,25 +112,18 @@ export function CompraOuEspera({ item }: { item: ItemResumo }) {
         </div>
       </dl>
 
-      <p className="text-[11px] text-apagado lg:col-span-2">
-        {t(
-          "As chances saem da faixa de 80% da previsão de 7 dias. É uma estimativa do modelo, não recomendação de investimento.",
-          "Chances come from the 7-day forecast's 80% range. It's a model estimate, not investment advice.",
-        )}
-      </p>
-
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-borda pt-4 lg:col-span-2">
         <p className="text-sm text-suave">
-          {t("Pergunte isso no Discord, em qualquer conversa: ", "Ask this in Discord, in any chat: ")}
+          {t("No Discord: ", "On Discord: ")}
           <span className="font-mono text-texto">{t("/preco", "/price")}</span>
         </p>
         <a
           href={LINK_DISCORD}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-lg border border-borda px-4 py-2 text-sm text-texto transition-colors hover:border-destaque hover:text-destaque"
+          className="text-sm text-destaque underline-offset-4 hover:underline"
         >
-          {t("Adicionar ao Discord", "Add to Discord")}
+          {t("Adicionar o bot", "Add the bot")} ↗
         </a>
       </div>
     </Painel>

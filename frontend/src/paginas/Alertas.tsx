@@ -5,7 +5,7 @@ import { type Alerta, quantoFalta, useAlertas, useAtualizarAlerta, useRemoverAle
 import { useUsuario } from "../api/auth";
 import { type ItemResumo, useItens } from "../api/itens";
 import { FormAlerta, IconeSino } from "../componentes/alertas/CriarAlerta";
-import { Carregando, IconeItem, MensagemErro, Painel, Rotulo } from "../componentes/Basicos";
+import { Carregando, IconeItem, MensagemErro, Rotulo } from "../componentes/Basicos";
 import { ChaveirosDoItem } from "../componentes/chaveiro/Chaveiro";
 import { categoriaDoItem, nomeDoTema } from "../componentes/chaveiro/temas";
 import { analiseDosAlertas } from "../componentes/mascote/analise";
@@ -31,15 +31,7 @@ export function Alertas() {
     // pb: o fim da página não fica escondido atrás dos mascotes de plantão no canto.
     <div className="mx-auto max-w-6xl space-y-14 pb-44">
       <section data-tv={t("Alertas", "Alerts")} className="space-y-8">
-        <CabecalhoSecao
-          nivel={1}
-          rotulo={t("Vigia de preço", "Price watch")}
-          titulo={t("Alertas", "Alerts")}
-          texto={t(
-            "Escolha um preço-alvo e o Skinomics avisa no sino do topo quando o item chegar lá. Os alertas são conferidos uma vez por dia, logo depois da coleta de preços.",
-            "Pick a target price and Skinomics lets you know on the bell up top when the item gets there. Alerts are checked once a day, right after prices are collected.",
-          )}
-        />
+        <CabecalhoSecao nivel={1} titulo={t("Alertas", "Alerts")} />
       </section>
 
       {carregandoUsuario ? (
@@ -47,7 +39,7 @@ export function Alertas() {
       ) : !usuario ? (
         <Vazio
           titulo={t("Entre para criar alertas.", "Sign in to create alerts.")}
-          texto={t("Os alertas ficam guardados na sua conta Steam, e o aviso aparece no sino em qualquer aparelho.", "Alerts are saved to your Steam account, and the notice shows on the bell on any device.")}
+          texto={t("Os alertas ficam na sua conta Steam.", "Alerts are saved to your Steam account.")}
           acao={
             <Link to="/entrar" className="inline-flex rounded-lg bg-destaque px-4 py-2.5 text-sm font-medium text-fundo transition-opacity hover:opacity-90">
               {t("Entrar com a Steam", "Sign in with Steam")}
@@ -57,25 +49,25 @@ export function Alertas() {
       ) : (
         <>
           <section data-tv={t("Novo alerta", "New alert")} className="space-y-6">
-            <Titulo rotulo={t("Escolha o item e o preço", "Pick the item and the price")} titulo={t("Novo alerta", "New alert")} />
+            <CabecalhoSecao titulo={t("Novo alerta", "New alert")} />
             <NovoAlerta />
           </section>
 
           {consulta.isPending ? (
-            <Painel className="rounded-2xl"><Carregando texto={t("Carregando seus alertas…", "Loading your alerts…")} /></Painel>
+            <Carregando texto={t("Carregando seus alertas…", "Loading your alerts…")} />
           ) : consulta.isError ? (
-            <Painel className="rounded-2xl"><MensagemErro titulo={t("Não foi possível carregar seus alertas.", "Couldn't load your alerts.")} /></Painel>
+            <MensagemErro titulo={t("Não foi possível carregar seus alertas.", "Couldn't load your alerts.")} />
           ) : alertas!.length === 0 ? (
             <Vazio
               titulo={t("Nenhum alerta ainda.", "No alerts yet.")}
-              texto={t('Escolha um item acima, ou abra um item e use "Criar alerta" ao lado de Acompanhar.', 'Pick an item above, or open an item and use "Create alert" next to Follow.')}
+              texto={t("Escolha um item acima para criar o primeiro.", "Pick an item above to create the first one.")}
               acao={<Link to="/itens" className="text-sm text-destaque hover:underline">{t("Explorar itens →", "Explore items →")}</Link>}
             />
           ) : (
             <>
               {disparados.length > 0 && (
                 <section data-tv={t("Disparados", "Triggered")} className="space-y-6">
-                  <Titulo rotulo={t("Chegaram no preço", "Hit the price")} titulo={t("Disparados", "Triggered")} />
+                  <CabecalhoSecao titulo={t("Disparados", "Triggered")} />
                   <div data-tour="alerta-disparados" className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {disparados.map((alerta) => <CardDisparado key={alerta.id} alerta={alerta} />)}
                   </div>
@@ -83,11 +75,7 @@ export function Alertas() {
               )}
               {vigiando.length > 0 && (
                 <section data-tv={t("Vigiando", "Watching")} className="space-y-6">
-                  <Titulo
-                    rotulo={t("Conferidos todo dia", "Checked every day")}
-                    titulo={t("Vigiando", "Watching")}
-                    extra={t(`${vigiando.length} de ${alertas!.length}`, `${vigiando.length} of ${alertas!.length}`)}
-                  />
+                  <CabecalhoSecao titulo={t("Vigiando", "Watching")} extra={t(`${vigiando.length} de ${alertas!.length}`, `${vigiando.length} of ${alertas!.length}`)} />
                   <div data-tour="alerta-vigiando" className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {vigiando.map((alerta) => <CardVigiando key={alerta.id} alerta={alerta} />)}
                   </div>
@@ -101,18 +89,6 @@ export function Alertas() {
       <ComoFunciona />
 
       <MascotesFixos falas={falas} />
-    </div>
-  );
-}
-
-function Titulo({ rotulo, titulo, extra }: { rotulo: string; titulo: string; extra?: string }) {
-  return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <div className="space-y-3">
-        <Rotulo destaque>{rotulo}</Rotulo>
-        <h2 className="text-3xl leading-tight titulo sm:text-4xl">{titulo}</h2>
-      </div>
-      {extra && <span className="font-mono text-xs text-apagado">{extra}</span>}
     </div>
   );
 }
@@ -180,7 +156,7 @@ function NovoAlerta() {
     <div data-tour="alerta-novo" className={`grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] ${escolhido ? "pb-24" : ""}`}>
       <Terminal rotulo={<Rotulo destaque>{busca.trim() ? t("Resultado da busca", "Search results") : t("Mais negociados", "Most traded")}</Rotulo>}>
         <div className="space-y-4 p-4">
-          <div className="flex items-center gap-2 rounded-lg border border-borda bg-fundo px-3 focus-within:border-destaque/60">
+          <div className="flex items-center gap-2 border-b border-borda focus-within:border-destaque/60">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-apagado)" strokeWidth="1.9" strokeLinecap="round" aria-hidden>
               <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" />
             </svg>
@@ -193,7 +169,7 @@ function NovoAlerta() {
               className="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-apagado"
             />
           </div>
-          <ul className={`grid gap-2 sm:grid-cols-2 transition-opacity ${isFetching ? "opacity-60" : ""}`}>
+          <ul className={`grid gap-1 sm:grid-cols-2 transition-opacity ${isFetching ? "opacity-60" : ""}`}>
             {(data?.itens ?? []).map((item) => {
               const ativo = escolhido?.id === item.id;
               return (
@@ -207,8 +183,8 @@ function NovoAlerta() {
                       setEscolhido(item);
                       setCriado(null);
                     }}
-                    className={`flex w-full items-center gap-3 rounded-xl border py-2.5 pr-24 pl-3 text-left transition-colors ${
-                      ativo ? "border-destaque/60 bg-destaque-fundo" : "border-borda/60 bg-fundo/40 hover:border-destaque/30"
+                    className={`flex w-full items-center gap-3 rounded-lg py-2 pr-24 pl-2 text-left transition-colors ${
+                      ativo ? "bg-destaque-fundo text-destaque" : "hover:bg-painel-alto"
                     }`}
                   >
                     <IconeItem url={item.icon_url} nome={item.nome} tamanho={36} />
@@ -248,7 +224,6 @@ function NovoAlerta() {
                 {criado ? (
                   <div className="space-y-3 py-4 text-center">
                     <p className="text-sm">{t(`Alerta criado para ${criado}.`, `Alert created for ${criado}.`)}</p>
-                    <p className="text-xs text-suave">{t("Ele já aparece em Vigiando, logo abaixo.", "It already shows under Watching, below.")}</p>
                     <button type="button" onClick={() => setCriado(null)} className="text-sm text-destaque hover:underline">
                       {t("Criar outro", "Create another")}
                     </button>
@@ -263,7 +238,7 @@ function NovoAlerta() {
               <span className="grid size-12 place-items-center rounded-full border border-borda text-apagado">
                 <IconeSino tamanho={20} />
               </span>
-              <p className="max-w-56 text-sm text-suave">{t("Escolha um item ao lado para definir o preço-alvo.", "Pick an item to set the target price.")}</p>
+              <p className="max-w-56 text-sm text-suave">{t("Escolha um item.", "Pick an item.")}</p>
             </div>
           )}
         </Terminal>
@@ -351,7 +326,7 @@ function CardVigiando({ alerta }: { alerta: Alerta }) {
           </div>
         </div>
 
-        <div className="mt-auto flex flex-wrap items-center gap-1 border-t border-borda pt-3">
+        <div className="mt-auto -ml-2 flex flex-wrap items-center gap-1 border-t border-borda pt-3">
           {editando ? (
             <EditorAlvo alerta={alerta} aoFechar={() => setEditando(false)} />
           ) : (
@@ -385,7 +360,7 @@ function CardDisparado({ alerta }: { alerta: Alerta }) {
           {alerta.data_preco_disparo ? t(`Disparou com o preço de ${formatarDiaMes(alerta.data_preco_disparo)}`, `Triggered by the ${formatarDiaMes(alerta.data_preco_disparo)} price`) : t("Disparou", "Triggered")}
         </Rotulo>
       }
-      canto={!alerta.visto ? <span className="rounded-full bg-destaque px-2 py-0.5 text-[10px] font-medium text-fundo">{t("novo", "new")}</span> : undefined}
+      canto={!alerta.visto ? <span className="font-mono text-[11px] text-destaque">{t("novo", "new")}</span> : undefined}
     >
       <Link to={`/itens/${alerta.item.id}`} aria-label={alerta.item.nome}>
         <Vitrine item={alerta.item}>
@@ -406,7 +381,7 @@ function CardDisparado({ alerta }: { alerta: Alerta }) {
             {alerta.item.preco_atual !== null && t(`, hoje ${formatarPreco(alerta.item.preco_atual)}`, `, today ${formatarPreco(alerta.item.preco_atual)}`)}
           </p>
         </div>
-        <div className="mt-auto flex flex-wrap items-center gap-1 border-t border-borda pt-3">
+        <div className="mt-auto -ml-2 flex flex-wrap items-center gap-1 border-t border-borda pt-3">
           {editando ? (
             <EditorAlvo alerta={alerta} aoFechar={() => setEditando(false)} />
           ) : (
@@ -474,8 +449,8 @@ function Acao({ children, onClick, disabled, perigo = false, tipo = "button" }: 
       type={tipo}
       onClick={onClick}
       disabled={disabled}
-      className={`rounded-full px-3 py-1.5 text-xs transition-colors disabled:opacity-40 ${
-        perigo ? "text-apagado hover:bg-queda/10 hover:text-queda" : "text-suave hover:bg-painel-alto hover:text-texto"
+      className={`px-2 py-1.5 text-xs transition-colors disabled:opacity-40 ${
+        perigo ? "text-apagado hover:text-queda" : "text-suave hover:text-destaque"
       }`}
     >
       {children}
@@ -483,56 +458,25 @@ function Acao({ children, onClick, disabled, perigo = false, tipo = "button" }: 
   );
 }
 
+/** O que não dá para adivinhar olhando a página: quando confere, quantas vezes avisa e onde. */
 function ComoFunciona() {
-  const cartoes = [
-    {
-      titulo: t("Uma vez por dia", "Once a day"),
-      texto: t(
-        "O Mercado da Steam dá um preço por dia para cada item. Os alertas são conferidos logo depois que esse preço entra, de madrugada.",
-        "The Steam Market gives one price per day for each item. Alerts are checked right after that price comes in, overnight.",
-      ),
-    },
-    {
-      titulo: t("Avisa uma vez", "Notifies once"),
-      texto: t(
-        "Quando o preço chega no alvo, o alerta dispara, o sino do topo fica verde e ele para de vigiar. Para vigiar de novo, troque o alvo.",
-        "When the price reaches the target, the alert triggers, the bell up top turns green and it stops watching. To watch again, change the target.",
-      ),
-    },
-    {
-      titulo: t("Só aqui no site", "Only here on the site"),
-      texto: t(
-        "Nada de e-mail. O aviso fica no sino e nesta página, na sua conta Steam, até você abrir.",
-        "No e-mail. The notice stays on the bell and on this page, in your Steam account, until you open it.",
-      ),
-    },
-  ];
   return (
-    <section data-tv={t("Como funciona", "How it works")} className="space-y-8 pt-4">
-      <CabecalhoSecao
-        rotulo={t("Como funciona", "How it works")}
-        titulo={t("Um vigia que não dorme.", "A watch that never sleeps.")}
-        texto={t("Quando o alerta é conferido, quantas vezes ele avisa e onde o aviso aparece.", "When alerts are checked, how often they notify and where the notice shows up.")}
-      />
-      <div className="grid gap-4 md:grid-cols-3">
-        {cartoes.map(({ titulo, texto }) => (
-          <div key={titulo} data-poleiro className="space-y-3 rounded-2xl border border-borda bg-painel p-6">
-            <h3 className="text-lg">{titulo}</h3>
-            <p className="text-sm leading-relaxed text-suave">{texto}</p>
-          </div>
-        ))}
-      </div>
-    </section>
+    <p data-tv={t("Como funciona", "How it works")} className="max-w-2xl border-t border-borda pt-6 text-sm leading-relaxed text-suave">
+      {t(
+        "A Steam fecha um preço por dia, e os alertas são conferidos logo depois, de madrugada. Cada alerta avisa uma vez, no sino do topo, e para de vigiar. Não tem e-mail.",
+        "Steam settles one price a day, and alerts are checked right after, overnight. Each alert notifies once, on the bell up top, and stops watching. There's no e-mail.",
+      )}
+    </p>
   );
 }
 
 function Vazio({ titulo, texto, acao }: { titulo: string; texto: string; acao: ReactNode }) {
   return (
-    <Painel data-tour="alerta-vazio" className="flex flex-col items-center gap-3 rounded-2xl px-6 py-14 text-center">
-      <span className="grid size-12 place-items-center rounded-full border border-borda text-apagado"><IconeSino tamanho={22} /></span>
+    <div data-tour="alerta-vazio" className="flex flex-col items-center gap-3 px-6 py-14 text-center">
+      <span className="text-apagado"><IconeSino tamanho={26} /></span>
       <p className="text-texto">{titulo}</p>
       <p className="max-w-sm text-sm text-suave">{texto}</p>
       <div className="mt-2">{acao}</div>
-    </Painel>
+    </div>
   );
 }

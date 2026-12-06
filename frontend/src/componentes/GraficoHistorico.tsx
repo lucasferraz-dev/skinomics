@@ -177,20 +177,8 @@ export function GraficoHistorico({ pontos, previsao, altura }: {
         </LineChart>
       </ResponsiveContainer>
       </div>
-      {futuro && (
-        <p className="mt-3 text-xs leading-relaxed text-suave">
-          {futuro.inicio === futuro.fim
-            ? t(`Ponto previsto para ${formatarData(futuro.previsao.data_alvo!)}.`, `Point forecast for ${formatarData(futuro.previsao.data_alvo!)}.`)
-            : t(
-                `O ponto representa a média prevista entre ${formatarData(futuro.previsao.janela_inicio!)} e ${formatarData(futuro.previsao.janela_fim!)}.`,
-                `The point is the predicted average between ${formatarData(futuro.previsao.janela_inicio!)} and ${formatarData(futuro.previsao.janela_fim!)}.`,
-              )}
-          {" "}
-          {t("O tracejado liga o preço-base à estimativa, sem prever os preços de cada dia.", "The dashed line joins the base price to the estimate, without predicting each day's price.")}
-        </p>
-      )}
       {!futuro && previsao?.disponivel && (
-        <p className="mt-3 text-xs text-suave">{t("Aguardando uma previsão alinhada ao histórico exibido.", "Waiting for a forecast aligned with the history shown.")}</p>
+        <p className="mt-3 text-xs text-suave">{t("Esperando a previsão de hoje.", "Waiting for today's forecast.")}</p>
       )}
     </div>
   );

@@ -21,7 +21,6 @@ export function PreviaDaPlataforma() {
     <section id="plataforma" data-tv={t("Prévia", "Preview")} data-tv-chave="previa" className="scroll-mt-32 py-14 sm:py-28">
       <Container className="space-y-10">
         <CabecalhoSecao
-          rotulo={t("Prévia", "Preview")}
           titulo={
             <>
               {t("Histórico e previsão", "History and forecast")}
@@ -29,8 +28,6 @@ export function PreviaDaPlataforma() {
               {t("na mesma tela.", "on one screen.")}
             </>
           }
-          texto={t("É assim que cada item aparece no Terminal: o preço diário dos últimos meses e a previsão do modelo, com a faixa onde o preço deve ficar.", "This is how each item looks in the Terminal: the daily price over recent months and the model's forecast, with the range where the price should land.")}
-          selo={t("Dados reais", "Real data")}
         />
 
         <div data-tour="previa" className="relative">
@@ -40,12 +37,10 @@ export function PreviaDaPlataforma() {
                 <MarcaLogo tamanho={18} />
                 Terminal
               </span>
-              <span className="rounded bg-destaque-fundo px-2 py-0.5 font-rotulo text-xs font-semibold tracking-[0.06em] text-destaque">
-                {t("Prévia", "Preview")}
-              </span>
+              <span className="font-mono text-[11px] text-apagado">{t("90 dias", "90 days")}</span>
             </div>
 
-            <div className="grid gap-4 p-4 sm:p-6 lg:grid-cols-[1fr_280px]">
+            <div className="grid gap-5 p-4 sm:p-6 lg:grid-cols-[1fr_280px] lg:gap-6">
               <div className="min-w-0 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
                   <div className="flex min-w-0 items-center gap-3">
@@ -58,19 +53,18 @@ export function PreviaDaPlataforma() {
                   {item && (
                     <BotaoSecundario para={`/itens/${item.id}`} tamanho="sm" className="text-sm">
                       <span className="inline-flex items-center gap-1.5">
-                        Abrir no Terminal <SetaTrocando />
+                        {t("Abrir no Terminal", "Open in Terminal")} <SetaTrocando />
                       </span>
                     </BotaoSecundario>
                   )}
                 </div>
 
-                <div className="rounded-xl border border-borda bg-fundo/40 p-4">
+                <div>
                   <div className="mb-4 flex items-baseline gap-3">
                     <span className="font-mono text-2xl">
                       {item?.preco_atual != null ? formatarPreco(item.preco_atual) : "—"}
                     </span>
                     <Variacao valor={item?.variacao_7d} sufixo="7d" />
-                    <span className="ml-auto hidden font-mono text-[11px] text-apagado sm:inline">{t("90 dias", "90 days")}</span>
                   </div>
                   {pontos ? <GraficoHistorico pontos={pontos} altura={260} /> : <div className="h-[260px]"><Carregando /></div>}
                 </div>
@@ -79,7 +73,7 @@ export function PreviaDaPlataforma() {
               <PrevisaoVitrine itemId={item?.id} />
             </div>
 
-            <p className="mx-4 mb-4 rounded-lg border border-borda px-4 py-3 text-xs text-suave sm:mx-6 sm:mb-6">
+            <p className="border-t border-borda px-4 py-3 text-xs text-apagado sm:px-6">
               {t("Dados reais do Mercado da Comunidade Steam", "Real data from the Steam Community Market")}
               {item?.data_preco ? t(`, atualizados até ${formatarData(item.data_preco)}`, `, updated through ${formatarData(item.data_preco)}`) : ""}{t(". Preços em dólar (US$).", ". Prices in US dollars.")}
             </p>
@@ -115,7 +109,7 @@ function PrevisaoVitrine({ itemId }: { itemId: number | undefined }) {
       : [];
 
   return (
-    <aside className="space-y-4 rounded-xl border border-borda bg-fundo/40 p-5">
+    <aside className="space-y-4 border-t border-borda pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
       <Rotulo>{t("Previsão para 7 dias", "7-day forecast")}</Rotulo>
       {!previsao ? (
         <Carregando />
@@ -159,7 +153,6 @@ export function Radar() {
     <section data-tv={t("Mais negociados", "Most traded")} data-tv-chave="radar" className="py-14 sm:py-28">
       <Container className="space-y-10">
         <CabecalhoSecao
-          rotulo={t("No radar", "On the radar")}
           titulo={
             <>
               {t("Os itens mais negociados", "The most traded items")}
@@ -167,20 +160,11 @@ export function Radar() {
               {t("da semana.", "of the week.")}
             </>
           }
-          texto={t("Preço, variação em 7 dias, tendência de 30 dias e quantas unidades foram vendidas no Mercado da Steam.", "Price, 7-day change, 30-day trend and how many units sold on the Steam Market.")}
         />
 
         {/* A tabela também é poleiro: a borda de cima é larga e cabe os dois mascotes */}
         <div data-tour="radar" data-poleiro>
         <Painel>
-          <div className="flex items-center justify-between border-b border-borda px-4 py-3">
-            <span className="rounded-md border border-destaque/25 bg-destaque-fundo px-3 py-1.5 text-sm text-destaque">
-              {t("Todos os itens", "All items")}
-            </span>
-            <Link to="/itens" className="text-sm text-suave hover:text-texto">
-              {t("Buscar item…", "Search item…")}
-            </Link>
-          </div>
           {data ? (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[800px] text-left">

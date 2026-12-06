@@ -224,7 +224,7 @@ const EXPLORAR: Passo[] = [
       return t("Itens", "Items");
     },
     get texto() {
-      return t("Preço, variação da semana, tendência e vendas. As medalhas marcam os destaques da semana, e o selo de touro ou urso é a leitura do modelo para 7 dias (cheio quando é forte). Clique num item para ver o histórico e a previsão.", "Price, weekly change, trend and sales. Medals mark the week's highlights, and the bull or bear badge is the model's 7-day reading (solid when strong). Click an item to see its history and forecast.");
+      return t("Preço, variação da semana, tendência e vendas. As medalhas marcam os destaques da semana, e o selo de touro ou urso é a leitura do modelo para 7 dias (em negrito quando é forte). Clique num item para ver o histórico e a previsão.", "Price, weekly change, trend and sales. Medals mark the week's highlights, and the bull or bear badge is the model's 7-day reading (bold when strong). Click an item to see its history and forecast.");
     },
   },
   ...FINAL,
