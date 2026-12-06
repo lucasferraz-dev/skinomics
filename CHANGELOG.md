@@ -207,6 +207,7 @@
 
 ### Corrigido
 
+- Bot do Discord: o /preco que pega o banco dormindo (primeiro pedido depois de uns minutos parado) ficava "pensando…" para sempre. As chamadas ao Discord agora mandam o User-Agent que a API exige (`DiscordBot (...)`), e se editar o "pensando…" falhar a resposta vai como mensagem nova.
 - O item que aparece com medalha na vitrine da landing (2º ou 3º do ranking também) chega com a mesma medalha na página dele; antes só o 1º a mantinha.
 - Bot do Discord: com o banco (Neon) dormindo, o `/preco` passava de 2 s, caía na resposta adiada e
   ficava "pensando…". A cotação do dólar não segura mais a resposta (sai a guardada e atualiza em
