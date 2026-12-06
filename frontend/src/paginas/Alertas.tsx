@@ -11,6 +11,7 @@ import { categoriaDoItem, nomeDoTema } from "../componentes/chaveiro/temas";
 import { analiseDosAlertas } from "../componentes/mascote/analise";
 import { MascotesFixos } from "../componentes/mascote/MascotesFixos";
 import { t, useIdioma } from "../lib/idioma";
+import { Reticula } from "../componentes/Reticula";
 import { corDaRaridade } from "../lib/raridade";
 import { formatarDiaMes, formatarInstante, formatarPreco, formatarVariacao } from "../lib/formato";
 import { Medalha } from "./inicio/Medalha";
@@ -99,6 +100,7 @@ function Vitrine({ item, proporcao = "aspect-[16/10]", children }: { item: Pick<
   return (
     <div className={`relative select-none overflow-hidden bg-[radial-gradient(ellipse_at_60%_40%,#1b2119,var(--color-fundo)_70%)] ${proporcao}`}>
       <div className="absolute top-1/4 left-1/2 size-48 -translate-x-1/2 rounded-full opacity-30 blur-3xl" style={{ background: corDaRaridade(item) }} aria-hidden />
+      <Reticula cor={corDaRaridade(item)} />
       {item.icon_url ? (
         <img
           src={`${item.icon_url}/256fx256f`}

@@ -1,4 +1,5 @@
 import { t } from "../lib/idioma";
+import { Reticula } from "./Reticula";
 import { corDaRaridade } from "../lib/raridade";
 import { Link } from "react-router";
 
@@ -38,6 +39,7 @@ export function CardItem({ item, medalha }: { item: ItemResumo; medalha?: TipoMe
             style={{ background: cor }}
           />
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 opacity-80" style={{ background: cor }} />
+          <Reticula cor={cor} />
           {item.icon_url ? (
             <img
               src={`${item.icon_url}/192fx192f`}

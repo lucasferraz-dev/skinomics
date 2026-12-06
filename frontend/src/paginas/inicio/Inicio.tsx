@@ -1,4 +1,5 @@
 import { t, useIdioma } from "../../lib/idioma";
+import { Reticula } from "../../componentes/Reticula";
 import { corDaRaridade } from "../../lib/raridade";
 import { useRef } from "react";
 import { Link } from "react-router";
@@ -101,6 +102,7 @@ function VitrineHero() {
           {item && (
             <div key={`brilho-${item.id}`} className="absolute top-[10%] left-1/2 size-60 -translate-x-1/2 rounded-full opacity-30 blur-3xl transition-opacity duration-500 starting:opacity-0" style={{ background: corDaRaridade(item) }} aria-hidden />
           )}
+          {item && <Reticula key={`reticula-${item.id}`} cor={corDaRaridade(item)} />}
           {item?.icon_url && (
             <ItemGiravel
               key={`imagem-${item.id}`}

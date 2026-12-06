@@ -10,6 +10,7 @@ import { nomeDaCategoria } from "../componentes/chaveiro/temas";
 import { analiseDaMinhaLista } from "../componentes/mascote/analise";
 import { MascotesFixos } from "../componentes/mascote/MascotesFixos";
 import { t, useIdioma } from "../lib/idioma";
+import { Reticula } from "../componentes/Reticula";
 import { corDaRaridade } from "../lib/raridade";
 import { diasAntes, formatarDiaMes, formatarPreco, formatarVariacao } from "../lib/formato";
 import { jogoDoItem } from "../lib/jogos";
@@ -103,6 +104,7 @@ function Destaque({ item, rotulo }: { item: ItemAcompanhado & { variacao_desde_i
       >
         <div className="relative aspect-[16/10] select-none overflow-hidden bg-[radial-gradient(ellipse_at_60%_40%,#1b2119,var(--color-fundo)_70%)] sm:aspect-auto sm:min-h-56">
           <div className="absolute top-1/4 left-1/2 size-48 -translate-x-1/2 rounded-full opacity-30 blur-3xl" style={{ background: corDaRaridade(item) }} aria-hidden />
+          <Reticula cor={corDaRaridade(item)} />
           {item.icon_url ? (
             <img
               src={`${item.icon_url}/256fx256f`}
