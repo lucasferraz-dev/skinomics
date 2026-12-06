@@ -34,7 +34,7 @@ $ajustes = New-ScheduledTaskSettingsSet `
     -AllowStartIfOnBatteries `
     -DontStopIfGoingOnBatteries `
     -MultipleInstances IgnoreNew `
-    -ExecutionTimeLimit (New-TimeSpan -Hours 12)  # uns 600 itens levam umas 6 a 7 horas
+    -ExecutionTimeLimit (New-TimeSpan -Hours 12)  # uns 690 itens levam umas 7 a 8 horas
 
 # Roda com o usuário logado (precisa dele para mostrar as notificações).
 $principal = New-ScheduledTaskPrincipal -UserId $usuario -LogonType Interactive -RunLevel Limited

@@ -229,6 +229,48 @@ def test_cada_jogo_coleta_so_os_seus_itens(sessao: Session) -> None:
     assert itens_pendentes(sessao, ontem, appid=CS2) == []
 
 
+def test_imagem_do_cs2_sai_do_csgo_api_e_so_a_que_falta_vai_a_steam(sessao: Session) -> None:
+    faca, luva = "★ Karambit | Night (Field-Tested)", "★ Sport Gloves | Occult (Battle-Scarred)"
+    paginas: list[str] = []
+
+    def steam(pedido: httpx.Request) -> httpx.Response:
+        if pedido.url.path.startswith("/market/listings/"):
+            paginas.append(str(pedido.url))
+            return httpx.Response(200, text='<script>{\\"icon_url\\":\\"da-steam\\"}</script>')
+        return _resposta([["Nov 01 2026 01: +0", 150.0, "3"]])
+
+    baixar_historico(
+        sessao,
+        _mercado(steam),
+        AGORA,
+        [faca, luva],
+        appid=CS2,
+        imagens_cs2=lambda: {faca: "https://img/faca"},
+    )
+
+    icones = dict(sessao.execute(select(Item.market_hash_name, Item.icon_url)).all())
+    assert icones[faca] == "https://img/faca"
+    assert icones[luva] == "https://community.cloudflare.steamstatic.com/economy/image/da-steam"
+    assert len(paginas) == 1 and "Sport%20Gloves" in paginas[0]
+
+
+def test_csgo_api_fora_do_ar_cai_na_steam(sessao: Session) -> None:
+    faca = "★ Karambit | Night (Field-Tested)"
+
+    def steam(pedido: httpx.Request) -> httpx.Response:
+        if pedido.url.path.startswith("/market/listings/"):
+            return httpx.Response(200, text='<script>{\\"icon_url\\":\\"da-steam\\"}</script>')
+        return _resposta([["Nov 01 2026 01: +0", 150.0, "3"]])
+
+    def fora_do_ar() -> dict[str, str]:
+        raise httpx.ConnectError("sem rede")
+
+    baixar_historico(sessao, _mercado(steam), AGORA, [faca], appid=CS2, imagens_cs2=fora_do_ar)
+
+    item = sessao.scalars(select(Item).where(Item.market_hash_name == faca)).one()
+    assert item.icon_url.endswith("/da-steam")
+
+
 def test_treino_cria_itens_inativos_e_nao_busca_imagem(sessao: Session) -> None:
     _catalogo(sessao)
     caminhos: list[str] = []

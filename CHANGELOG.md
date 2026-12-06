@@ -4,11 +4,13 @@
 
 ### Alterado
 
+- A coleta do CS2 tira a imagem de item novo do CSGO-API antes de pedir à Steam: só a que faltar custa um pedido.
 - Previsão e oportunidade só contam como desatualizadas com data-base de mais de 7 dias (antes, qualquer coisa antes de ontem), já que a coleta não roda todo dia.
 
 ### Adicionado
 
 - Diagnóstico do último período de validação do CS2 (choque da atualização de trocas de out/2025) novo teste dos itens irmãos com 531 itens e média do HGB com o LightGBM, ambos descartados (`docs/ml-integracao.md`).
+- 76 facas e luvas do CS2 no site (`itens_cs2.txt`), escolhidas pela liquidez no CSFloat, sem StatTrak nem pinturas cujo preço depende da unidade (Doppler, Fade, Case Hardened). Somam uns 50 min à coleta diária.
 - Dois experimentos do CS2 na tabela de `docs/ml-integracao.md`: treinar junto com o TF2 (descartado) e
   ampliar de 208 para 531 itens de treino (melhora o 7 dias, piora o 15 dias).
 - Workflow `manter-api-acordada`: acessa o `/health` da API a cada 10 minutos, para o Render Free

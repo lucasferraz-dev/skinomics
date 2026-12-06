@@ -29,7 +29,7 @@ import argparse
 import logging
 import sys
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
@@ -48,6 +48,7 @@ from app.coleta.gravacao import (
     substituir_serie,
 )
 from app.coleta.horas import guardar_horas, pasta_padrao
+from app.coleta.icones_cs2 import baixar_imagens
 from app.coleta.steam import (
     CS2,
     FORMATO_DA_MOEDA,
@@ -84,6 +85,7 @@ def baixar_historico(
     appid: int = TF2,
     treino: bool = False,
     pasta_horas: Path | None = None,
+    imagens_cs2: Callable[[], dict[str, str]] | None = None,
 ) -> ResumoHistorico:
     """Regrava a série de cada item ativo, ou só dos itens em `somente` (market_hash_name).
 
@@ -97,6 +99,9 @@ def baixar_historico(
 
     Com `pasta_horas`, os pontos por hora do último mês também vão para o arquivo do item
     (app/coleta/horas.py); uma falha ao gravar o arquivo não derruba a coleta.
+
+    Com `imagens_cs2`, a imagem de item novo do CS2 sai primeiro dali (o catálogo do CSGO-API, de
+    graça) e só a que faltar custa um pedido à Steam.
     """
     agora = agora or datetime.now(UTC)
     resumo = ResumoHistorico()
@@ -156,7 +161,11 @@ def baixar_historico(
                 sessao.delete(item)
                 novos.discard(item.id)
         if somente and not treino and not resumo.interrompida_por:
-            _buscar_icones(mercado, [i for i in itens if i.market_hash_name not in resumo.falhas])
+            _buscar_icones(
+                mercado,
+                [i for i in itens if i.market_hash_name not in resumo.falhas],
+                imagens_cs2,
+            )
 
         if not resumo.itens_ok:
             raise ValueError(f"nenhum item coletado: {resumo.falhas}")
@@ -209,11 +218,24 @@ def ativar_itens(sessao: Session, nomes: Sequence[str], appid: int) -> int:
     return resultado.rowcount
 
 
-def _buscar_icones(mercado: MercadoSteam, itens: Sequence[Item]) -> None:
+def _buscar_icones(
+    mercado: MercadoSteam,
+    itens: Sequence[Item],
+    imagens_cs2: Callable[[], dict[str, str]] | None = None,
+) -> None:
     """Completa a imagem de quem entrou no catálogo pelo histórico, que não a traz.
 
     Sem imagem o item ainda funciona; por isso uma falha aqui não derruba a coleta.
     """
+    sem_imagem_cs2 = [i for i in itens if i.appid == CS2 and not i.icon_url]
+    if imagens_cs2 and sem_imagem_cs2:
+        try:
+            imagens = imagens_cs2()
+        except (httpx.HTTPError, ValueError) as erro:
+            log.warning("CSGO-API fora do ar, imagens pela Steam: %s", erro)
+            imagens = {}
+        for item in sem_imagem_cs2:
+            item.icon_url = imagens.get(item.market_hash_name)
     for item in itens:
         if item.icon_url:
             continue
@@ -302,6 +324,12 @@ def ler_lista(caminho: Path) -> list[str]:
     return nomes
 
 
+def _imagens_do_csgo_api() -> dict[str, str]:
+    # Cliente próprio: o cookie da Steam não vai para o GitHub.
+    with httpx.Client(timeout=120, follow_redirects=True) as cliente:
+        return baixar_imagens(cliente)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Regrava o histórico de preços pela Steam.")
     parser.add_argument(
@@ -386,6 +414,7 @@ def main() -> None:
                 appid=args.appid,
                 treino=args.treino,
                 pasta_horas=None if args.sem_horas else args.pasta_horas,
+                imagens_cs2=_imagens_do_csgo_api if args.appid == CS2 else None,
             )
         except ColetaInterrompidaError as erro:
             print(f"Coleta interrompida antes do primeiro item: {erro}")
