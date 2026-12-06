@@ -3,7 +3,7 @@ import { type Decisao, decidir, type MotivoSemLeitura, type Veredito } from "../
 import { diasAntes, formatarPreco, formatarVariacao } from "../lib/formato";
 import { t } from "../lib/idioma";
 import { sinalDoModelo, TAXA_STEAM } from "../lib/sinal";
-import { Painel, Rotulo } from "./Basicos";
+import { Rotulo } from "./Basicos";
 
 const HORIZONTE: HorizontePrevisao = 7;
 const JANELA_DIAS = 90;
@@ -73,7 +73,7 @@ export function CompraOuEspera({ item }: { item: ItemResumo }) {
   const lucroEm = previsao.data?.preco_base != null ? previsao.data.preco_base * (1 + TAXA_STEAM) : null;
 
   return (
-    <Painel data-tour="item-decisao" data-tv={t("Compro ou espero?", "Buy or wait?")} className="grid gap-6 rounded-2xl p-5 sm:p-6 lg:grid-cols-[1fr_1.4fr] lg:items-center">
+    <section data-tour="item-decisao" data-tv={t("Compro ou espero?", "Buy or wait?")} className="grid gap-6 lg:grid-cols-[1fr_1.4fr] lg:items-center">
       <div className="space-y-2">
         <Rotulo destaque>{t("Compro agora ou espero?", "Buy now or wait?")}</Rotulo>
         <p className="text-3xl leading-tight titulo" style={{ color: carregando ? "var(--color-apagado)" : visual.cor }}>
@@ -126,6 +126,6 @@ export function CompraOuEspera({ item }: { item: ItemResumo }) {
           {t("Adicionar o bot", "Add the bot")} ↗
         </a>
       </div>
-    </Painel>
+    </section>
   );
 }

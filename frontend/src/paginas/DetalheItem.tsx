@@ -12,6 +12,7 @@ import { ChaveirosDoItem } from "../componentes/chaveiro/Chaveiro";
 import { IconeTema } from "../componentes/chaveiro/IconeTema";
 import { categoriaDoItem, nomeDoTema, temasDoItem } from "../componentes/chaveiro/temas";
 import { GraficoHistorico } from "../componentes/GraficoHistorico";
+import { ItemGiravel } from "../componentes/ItemGiravel";
 import { analiseDoItem } from "../componentes/mascote/analise";
 import { MascotesFixos } from "../componentes/mascote/MascotesFixos";
 import { PrevisaoPreco } from "../componentes/PrevisaoPreco";
@@ -262,15 +263,12 @@ function Hero({ item, medalha }: { item: ItemResumo; medalha?: Parameters<typeof
             data-poleiro
             className="relative aspect-[5/4] select-none overflow-hidden rounded-2xl border border-borda bg-[radial-gradient(ellipse_at_60%_40%,#1b2119,var(--color-fundo)_70%)]"
           >
-            {/* Brilho roxo atrás do item, como a fumaça "unusual" do design. */}
-            <div className="absolute top-1/4 left-1/2 size-56 -translate-x-1/2 rounded-full bg-violet-500/20 blur-3xl" aria-hidden />
             {item.icon_url ? (
-              <img
+              <ItemGiravel
                 key={item.id}
                 src={`${item.icon_url}/360fx360f`}
                 alt={item.nome}
-                draggable={false}
-                className="absolute top-[14%] left-1/2 w-[56%] -translate-x-1/2 -rotate-12 drop-shadow-[0_24px_40px_rgba(0,0,0,0.7)] transition duration-500 starting:scale-90 starting:opacity-0"
+                className="absolute inset-x-[20%] top-[12%] bottom-[16%] transition duration-500 starting:scale-90 starting:opacity-0"
               />
             ) : (
               <span className="absolute inset-0 grid place-items-center font-mono text-5xl text-apagado">
@@ -307,7 +305,14 @@ function Indicadores({ item }: { item: ItemResumo }) {
     },
     {
       rotulo: t("Variação em 7 dias", "7-day change"),
-      valor: item.variacao_7d !== null ? formatarVariacao(item.variacao_7d) : "—",
+      valor:
+        item.variacao_7d !== null ? (
+          <span className={item.variacao_7d < 0 ? "text-queda" : item.variacao_7d > 0 ? "text-destaque" : undefined}>
+            {formatarVariacao(item.variacao_7d)}
+          </span>
+        ) : (
+          "—"
+        ),
       detalhe: t("contra o preço de uma semana atrás", "against the price a week ago"),
       icone: "variacao",
       verso: { rotulo: t("Conta só dias com preço", "Counts only days with a price"), valor: t("7 dias", "7 days") },

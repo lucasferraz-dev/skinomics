@@ -11,6 +11,7 @@ import { ChaveirosDoItem } from "../../componentes/chaveiro/Chaveiro";
 import { Mascote } from "../../componentes/mascote/Mascote";
 import { Sparkline } from "../../componentes/Sparkline";
 import { formatarDataNumerica, formatarInteiro, formatarPreco, formatarVariacao } from "../../lib/formato";
+import { ItemGiravel } from "../../componentes/ItemGiravel";
 import { ADESIVOS, CardIndicador, type Indicador } from "./CardIndicador";
 import { Medalha } from "./Medalha";
 import { useItemVitrine } from "./dados";
@@ -96,15 +97,12 @@ function VitrineHero() {
     <div>
       <div data-tour="vitrine-area" className="relative">
         <div ref={card} data-poleiro data-tour="vitrine" className="relative aspect-[5/4] select-none overflow-hidden rounded-2xl border border-borda bg-[radial-gradient(ellipse_at_60%_40%,#1b2119,var(--color-fundo)_70%)]">
-          {/* Brilho roxo atrás do item, como a fumaça "unusual" do design. */}
-          <div className="absolute top-1/4 left-1/2 size-56 -translate-x-1/2 rounded-full bg-violet-500/20 blur-3xl" aria-hidden />
           {item?.icon_url && (
-            <img
+            <ItemGiravel
               key={`imagem-${item.id}`}
               src={`${item.icon_url}/360fx360f`}
               alt={item.nome}
-              draggable={false}
-              className="absolute top-[12%] left-1/2 w-[58%] -translate-x-1/2 -rotate-12 drop-shadow-[0_24px_40px_rgba(0,0,0,0.7)] transition duration-500 starting:scale-90 starting:opacity-0"
+              className="absolute inset-x-[20%] top-[12%] bottom-[30%] transition duration-500 starting:scale-90 starting:opacity-0"
             />
           )}
 
