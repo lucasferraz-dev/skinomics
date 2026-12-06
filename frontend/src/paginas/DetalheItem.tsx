@@ -369,7 +369,7 @@ function ResumoPeriodo({ pontos }: { pontos: PontoHistorico[] }) {
   const linhas: [string, ReactNode][] = [
     [t("Variação", "Change"), <Variacao valor={ultimo.preco / primeiro.preco - 1} />],
     [t("Vendas no período", "Sales in the period"), formatarInteiro(volumeTotal)],
-    [t("Vendas por dia, em média", "Sales per day, on average"), formatarInteiro(Math.round(volumeTotal / pontos.length))],
+    [t("Média por dia", "Daily average"), formatarInteiro(Math.round(volumeTotal / pontos.length))],
     [t("Dias sem venda", "Days without sales"), formatarInteiro(pontos.filter((ponto) => ponto.preenchido).length)],
   ];
 

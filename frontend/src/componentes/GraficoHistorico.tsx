@@ -1,9 +1,8 @@
 import {
   Bar,
-  BarChart,
   CartesianGrid,
+  ComposedChart,
   Line,
-  LineChart,
   ReferenceArea,
   ReferenceDot,
   ReferenceLine,
@@ -61,9 +60,10 @@ function Dica({ active, payload, previsao }: TooltipContentProps<TooltipValueTyp
 const ROTULO_PONTO = { fill: "var(--color-texto)", fontSize: 11, fontFamily: "var(--font-mono)" };
 
 /**
- * Preço por dia com a previsão na ponta e, embaixo, as vendas de cada dia no mesmo eixo de datas
- * (dois gráficos, não dois eixos Y no mesmo). O maior, o menor e o último preço ficam escritos na
- * linha, para ler sem passar o mouse. As dicas dos dois andam juntas (syncId).
+ * Preço por dia com a previsão na ponta e as vendas de cada dia em barras no rodapé, como nos gráficos
+ * de corretora. As barras têm escala própria e escondida, presa ao quinto de baixo, para não cobrir a
+ * linha nem parecer que dividem a escala do preço; o número exato aparece na dica. O maior, o menor e
+ * o último preço ficam escritos na linha.
  */
 export function GraficoHistorico({ pontos, previsao, altura }: {
   pontos: PontoHistorico[];
@@ -80,26 +80,43 @@ export function GraficoHistorico({ pontos, previsao, altura }: {
 
   return (
     <div>
-      {futuro && (
         <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] text-suave" aria-label={t("Legenda do gráfico", "Chart legend")}>
           <span className="inline-flex items-center gap-2">
             <span className="w-5 border-t-2 border-destaque" aria-hidden="true" />{t("Histórico", "History")}
           </span>
+          {futuro && (
+            <span className="inline-flex items-center gap-2">
+              <span className="w-5 border-t-2 border-dashed border-destaque" aria-hidden="true" />{t("Previsão", "Forecast")}
+            </span>
+          )}
           <span className="inline-flex items-center gap-2">
-            <span className="w-5 border-t-2 border-dashed border-destaque" aria-hidden="true" />{t("Previsão", "Forecast")}
+            <span className="h-2.5 w-1.5 rounded-t-sm bg-destaque/35" aria-hidden="true" />{t("Vendas por dia", "Sales per day")}
           </span>
-          {futuro.previsao.desatualizada && <span className="text-apagado">{t("Previsão desatualizada", "Outdated forecast")}</span>}
-          {futuro.intervalo && (
+          {futuro?.previsao.desatualizada && <span className="text-apagado">{t("Previsão desatualizada", "Outdated forecast")}</span>}
+          {futuro?.intervalo && (
             <span className="inline-flex items-center gap-2">
               <span className="h-2.5 w-5 rounded-sm bg-destaque/15 ring-1 ring-destaque/40" aria-hidden="true" />{t("Intervalo de confiança (80%)", "Confidence interval (80%)")}
             </span>
           )}
         </div>
-      )}
       <ResponsiveContainer width="100%" height={altura ?? 300}>
-        <LineChart data={dados} syncId="historico" margin={{ top: 22, right: 0, bottom: 4, left: 0 }}>
+        <ComposedChart data={dados} margin={{ top: 22, right: 0, bottom: 0, left: 0 }} barCategoryGap={1}>
           <CartesianGrid vertical={false} stroke="var(--color-borda)" />
-          <XAxis dataKey="instante" type="number" scale="time" domain={dominioX} hide />
+          <XAxis
+            dataKey="instante"
+            type="number"
+            scale="time"
+            domain={dominioX}
+            tickFormatter={dataDoEixo}
+            tick={EIXO}
+            tickLine={false}
+            axisLine={false}
+            minTickGap={48}
+            tickMargin={10}
+          />
+          {/* Escala das vendas, escondida: o topo fica 5 vezes acima do maior dia, então as barras usam só o quinto de baixo. */}
+          <YAxis yAxisId="vendas" hide domain={[0, (maximo: number) => Math.max(maximo, 1) * 5]} />
+          <Bar yAxisId="vendas" dataKey="volume" fill="var(--color-destaque)" fillOpacity={0.22} radius={[2, 2, 0, 0]} isAnimationActive={false} />
           <YAxis
             orientation="right"
             domain={["auto", "auto"]}
@@ -178,38 +195,9 @@ export function GraficoHistorico({ pontos, previsao, altura }: {
           {ultimo && ultimo !== maior && ultimo !== menor && (
             <ReferenceDot x={ultimo.instante} y={ultimo.preco} r={3} fill="var(--color-destaque)" stroke="var(--color-fundo)" strokeWidth={2} label={{ ...ROTULO_PONTO, value: formatarPreco(ultimo.preco), position: "top" }} />
           )}
-        </LineChart>
+        </ComposedChart>
       </ResponsiveContainer>
 
-      {/* Vendas por dia, alinhadas às datas do preço: mesmo domínio e mesma largura de eixo à direita. */}
-      <p className="mt-3 font-mono text-[11px] text-apagado">{t("Vendas por dia", "Sales per day")}</p>
-      <ResponsiveContainer width="100%" height={84}>
-        <BarChart data={dados} syncId="historico" margin={{ top: 4, right: 0, bottom: 0, left: 0 }} barCategoryGap={1}>
-          <XAxis
-            dataKey="instante"
-            type="number"
-            scale="time"
-            domain={dominioX}
-            tickFormatter={dataDoEixo}
-            tick={EIXO}
-            tickLine={false}
-            axisLine={false}
-            minTickGap={48}
-            tickMargin={8}
-          />
-          <YAxis
-            orientation="right"
-            tickFormatter={(valor: number) => formatarInteiro(valor)}
-            tick={EIXO}
-            tickLine={false}
-            axisLine={false}
-            width={64}
-            tickCount={2}
-          />
-          <Tooltip content={(props) => <Dica {...props} previsao={futuro?.previsao} />} cursor={{ fill: "var(--color-painel-alto)" }} />
-          <Bar dataKey="volume" fill="var(--color-suave)" fillOpacity={0.45} radius={[2, 2, 0, 0]} isAnimationActive={false} />
-        </BarChart>
-      </ResponsiveContainer>
       {!futuro && previsao?.disponivel && (
         <p className="mt-3 text-xs text-suave">{t("Esperando a previsão de hoje.", "Waiting for today's forecast.")}</p>
       )}
