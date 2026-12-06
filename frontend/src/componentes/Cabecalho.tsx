@@ -16,9 +16,8 @@ import { BotaoComoUsar } from "./tutorial/Tutorial";
  */
 export function Cabecalho({ landing = false }: { landing?: boolean }) {
   return (
-    <header className="sticky top-0 z-50 h-32 border-b border-borda/60 bg-fundo/55 backdrop-blur-[3px]">
-      {/* O conteúdo fica na faixa de cima; a de baixo é só o fundo translúcido. */}
-      <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+    <header className="sticky top-0 z-50 h-20 border-b border-borda/60 bg-fundo/55 backdrop-blur-[3px]">
+      <div className="flex h-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
         <Logo grande />
         <div className="flex items-center gap-2">
           <BotaoComoUsar />

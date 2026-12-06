@@ -18,7 +18,7 @@ export function PreviaDaPlataforma() {
   const card = useRef<HTMLDivElement>(null);
 
   return (
-    <section id="plataforma" data-tv={t("Prévia", "Preview")} data-tv-chave="previa" className="scroll-mt-32 py-14 sm:py-28">
+    <section id="plataforma" data-tv={t("Prévia", "Preview")} data-tv-chave="previa" className="scroll-mt-24 py-14 sm:py-28">
       <Container className="space-y-10">
         <CabecalhoSecao
           titulo={
