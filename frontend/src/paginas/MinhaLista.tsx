@@ -10,6 +10,7 @@ import { nomeDaCategoria } from "../componentes/chaveiro/temas";
 import { analiseDaMinhaLista } from "../componentes/mascote/analise";
 import { MascotesFixos } from "../componentes/mascote/MascotesFixos";
 import { t, useIdioma } from "../lib/idioma";
+import { corDaRaridade } from "../lib/raridade";
 import { diasAntes, formatarDiaMes, formatarPreco, formatarVariacao } from "../lib/formato";
 import { jogoDoItem } from "../lib/jogos";
 import { Tendencia } from "./ExplorarItens";
@@ -101,7 +102,7 @@ function Destaque({ item, rotulo }: { item: ItemAcompanhado & { variacao_desde_i
         className="group grid min-w-0 overflow-hidden rounded-2xl border border-borda bg-painel transition-colors hover:border-destaque/50 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
       >
         <div className="relative aspect-[16/10] select-none overflow-hidden bg-[radial-gradient(ellipse_at_60%_40%,#1b2119,var(--color-fundo)_70%)] sm:aspect-auto sm:min-h-56">
-          <div className="absolute top-1/4 left-1/2 size-40 -translate-x-1/2 rounded-full bg-violet-500/20 blur-3xl" aria-hidden />
+          <div className="absolute top-1/4 left-1/2 size-48 -translate-x-1/2 rounded-full opacity-30 blur-3xl" style={{ background: corDaRaridade(item) }} aria-hidden />
           {item.icon_url ? (
             <img
               src={`${item.icon_url}/256fx256f`}

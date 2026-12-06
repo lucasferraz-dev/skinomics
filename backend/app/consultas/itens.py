@@ -62,6 +62,7 @@ def resumo_dos_itens() -> Subquery:
             Item.nome,
             Item.tipo,
             Item.icon_url,
+            Item.raridade,
             Item.ativo,
             ultimo.c.preco.label("preco_atual"),
             ultimo.c.data.label("data_preco"),

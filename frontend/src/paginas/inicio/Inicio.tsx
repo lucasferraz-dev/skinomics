@@ -1,4 +1,5 @@
 import { t, useIdioma } from "../../lib/idioma";
+import { corDaRaridade } from "../../lib/raridade";
 import { useRef } from "react";
 import { Link } from "react-router";
 
@@ -97,6 +98,9 @@ function VitrineHero() {
     <div>
       <div data-tour="vitrine-area" className="relative">
         <div ref={card} data-poleiro data-tour="vitrine" className="relative aspect-[5/4] select-none overflow-hidden rounded-2xl border border-borda bg-[radial-gradient(ellipse_at_60%_40%,#1b2119,var(--color-fundo)_70%)]">
+          {item && (
+            <div key={`brilho-${item.id}`} className="absolute top-[10%] left-1/2 size-60 -translate-x-1/2 rounded-full opacity-30 blur-3xl transition-opacity duration-500 starting:opacity-0" style={{ background: corDaRaridade(item) }} aria-hidden />
+          )}
           {item?.icon_url && (
             <ItemGiravel
               key={`imagem-${item.id}`}

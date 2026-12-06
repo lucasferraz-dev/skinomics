@@ -1,4 +1,5 @@
 import { t } from "../lib/idioma";
+import { corDaRaridade } from "../lib/raridade";
 import { Link } from "react-router";
 
 import { type ItemResumo, useHistorico, usePrevisao } from "../api/itens";
@@ -23,6 +24,7 @@ export function CardItem({ item, medalha }: { item: ItemResumo; medalha?: TipoMe
   const { data: pontos } = useHistorico(item.id, inicio, item.data_preco !== null);
   const categoria = categoriaDoItem(item);
   const { data: previsao } = usePrevisao(item.id, 7);
+  const cor = corDaRaridade(item);
   const tipo = (categoria ? nomeDoTema(categoria.nome) : undefined) ?? item.tipo ?? jogoDoItem(item.appid)?.nome;
 
   return (
@@ -32,8 +34,10 @@ export function CardItem({ item, medalha }: { item: ItemResumo; medalha?: TipoMe
         <div className="relative h-40 overflow-hidden rounded-xl bg-[radial-gradient(ellipse_at_50%_45%,#1b2119,var(--color-painel)_75%)] transition-shadow duration-300 group-hover:shadow-[inset_0_0_0_1px_rgba(198,243,107,0.35)]">
           <div
             aria-hidden
-            className="absolute top-1/2 left-1/2 size-28 -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-500/15 blur-2xl transition-[background-color] duration-500 group-hover:bg-violet-500/25"
+            className="absolute top-1/2 left-1/2 size-32 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25 blur-2xl transition-opacity duration-500 group-hover:opacity-45"
+            style={{ background: cor }}
           />
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 opacity-80" style={{ background: cor }} />
           {item.icon_url ? (
             <img
               src={`${item.icon_url}/192fx192f`}

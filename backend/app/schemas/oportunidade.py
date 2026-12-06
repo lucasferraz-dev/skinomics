@@ -14,6 +14,7 @@ class Oportunidade(BaseModel):
     nome: str
     tipo: str | None
     icon_url: str | None
+    raridade: str | None = Field(None, description="Cor da raridade em hex (só CS2)")
     preco_atual: float = Field(description="Preço disponível na data-base, que pode ser histórica.")
     preco_previsto: float
     margem_estimada: float = Field(description="Margem bruta como fração: 0.10 = 10%; sem taxas.")
