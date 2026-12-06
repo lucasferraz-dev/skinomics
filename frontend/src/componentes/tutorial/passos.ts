@@ -205,7 +205,7 @@ const EXPLORAR: Passo[] = [
       return t("Filtros", "Filters");
     },
     get texto() {
-      return t("Jogo (TF2 ou CS2), categoria (a mesma dos chaveiros), faixa de preço e ordem. Clique de novo num chip para tirar o filtro. Tudo fica no link, dá para compartilhar.", "Game (TF2 or CS2), category (the same as the keychains), price range and order. Click a chip again to remove it. Everything goes in the link, so you can share it.");
+      return t("O jogo fica nas abas; categoria (a mesma dos chaveiros), preço e ordem, nos menus. Para tirar um filtro, clique no × dele. Tudo fica no link, dá para compartilhar.", "The game is in the tabs; category (the same as the keychains), price and order are in the menus. To remove a filter, click its ×. Everything goes in the link, so you can share it.");
     },
   },
   {
@@ -463,7 +463,7 @@ const FALAS: [string, { corvo: [string, string]; coruja: [string, string] }][] =
     coruja: ["Parte do nome basta.", "Part of the name is enough."],
   }],
   ["'filtros'", {
-    corvo: ["Chip! Chip! Clica em todos! Não, clica num só. Ou em três!", "Chips! Chips! Click them all! No, just one. Or three!"],
+    corvo: ["Menu! Menu! Abre todos! Não, abre um só. Ou três!", "Menus! Menus! Open them all! No, just one. Or three!"],
     coruja: ["Filtre por faixa de preço antes de comparar variação.", "Filter by price range before comparing changes."],
   }],
   ["'visao'", {
