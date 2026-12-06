@@ -129,3 +129,9 @@ html[data-tv-ocioso] * {
   12% { opacity: 0.9; }
   100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(var(--s)); }
 }
+
+/* Barra de rolagem fina e escura, sem as setas e o trilho cinza do sistema. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}

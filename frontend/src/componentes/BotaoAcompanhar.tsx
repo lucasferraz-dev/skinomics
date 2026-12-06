@@ -6,7 +6,7 @@ import { ErroApi } from "../api/cliente";
 import { useAlternarAcompanhamento, useMinhaLista } from "../api/minhaLista";
 
 const base =
-  "inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm whitespace-nowrap transition-colors disabled:opacity-60";
+  "inline-flex cursor-pointer items-center gap-2 py-2 text-sm whitespace-nowrap transition-colors disabled:opacity-60";
 
 function IconeMarcador({ cheio }: { cheio: boolean }) {
   return (
@@ -25,7 +25,7 @@ export function BotaoAcompanhar({ itemId }: { itemId: number }) {
   if (carregandoUsuario) return null;
   if (!usuario) {
     return (
-      <Link to="/entrar" className={`${base} border-borda text-suave hover:border-suave hover:text-texto`}>
+      <Link to="/entrar" className={`${base} text-suave hover:text-texto`}>
         <IconeMarcador cheio={false} />
         {t("Acompanhar", "Follow")}
       </Link>
@@ -45,8 +45,8 @@ export function BotaoAcompanhar({ itemId }: { itemId: number }) {
         onClick={() => alternar.mutate({ itemId, acompanhar: !acompanhando })}
         className={`${base} ${
           acompanhando
-            ? "border-destaque/30 bg-destaque-fundo text-destaque"
-            : "border-borda text-suave enabled:hover:border-suave enabled:hover:text-texto"
+            ? "font-medium text-destaque"
+            : "text-suave enabled:hover:text-texto"
         }`}
       >
         <IconeMarcador cheio={acompanhando} />

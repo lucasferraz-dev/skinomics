@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router";
 
 import type { HorizontePrevisao } from "../api/itens";
 import { type Oportunidade, type RankingOportunidades, useOportunidades } from "../api/oportunidades";
-import { Carregando, IconeItem, MensagemErro, Painel, Rotulo } from "../componentes/Basicos";
+import { Carregando, IconeItem, MensagemErro, Rotulo } from "../componentes/Basicos";
 import { ChaveirosDoItem } from "../componentes/chaveiro/Chaveiro";
 import { categoriaDoItem, nomeDoTema } from "../componentes/chaveiro/temas";
 import { analiseDasOportunidades, margemDepoisDaTaxa } from "../componentes/mascote/analise";
@@ -11,18 +11,18 @@ import { MascotesFixos } from "../componentes/mascote/MascotesFixos";
 import { t, useIdioma } from "../lib/idioma";
 import { formatarData, formatarDiaMes, formatarInteiro, formatarPreco, formatarVariacao } from "../lib/formato";
 import { TAXA_STEAM } from "../lib/sinal";
-import { ADESIVOS, CardIndicador, type Indicador } from "./inicio/CardIndicador";
+import { LinhaIndicadores, type Indicador } from "./inicio/CardIndicador";
 import { Medalha } from "./inicio/Medalha";
-import { CabecalhoSecao } from "./inicio/ui";
+import { Abas, CabecalhoSecao } from "./inicio/ui";
 
 const HORIZONTES: HorizontePrevisao[] = [7, 15, 30];
 const NO_PODIO = 3;
 
 type NivelRisco = Oportunidade["risco"];
 const RISCOS: Record<NivelRisco, { nome: () => string; barras: number; classe: string; cor: string }> = {
-  baixo: { nome: () => t("Risco baixo", "Low risk"), barras: 1, classe: "border-destaque/30 text-destaque", cor: "var(--color-destaque)" },
-  moderado: { nome: () => t("Risco moderado", "Moderate risk"), barras: 2, classe: "border-amber-300/30 text-amber-300", cor: "rgb(252 211 77)" },
-  alto: { nome: () => t("Risco alto", "High risk"), barras: 3, classe: "border-queda/40 text-queda", cor: "var(--color-queda)" },
+  baixo: { nome: () => t("Risco baixo", "Low risk"), barras: 1, classe: "text-destaque", cor: "var(--color-destaque)" },
+  moderado: { nome: () => t("Risco moderado", "Moderate risk"), barras: 2, classe: "text-amber-300", cor: "rgb(252 211 77)" },
+  alto: { nome: () => t("Risco alto", "High risk"), barras: 3, classe: "text-queda", cor: "var(--color-queda)" },
 };
 
 export function Oportunidades() {
@@ -50,66 +50,52 @@ export function Oportunidades() {
       <section data-tv={t("Oportunidades", "Opportunities")} className="space-y-8">
         <CabecalhoSecao
           nivel={1}
-          rotulo={t("Ranking do modelo", "Model ranking")}
           titulo={t("Oportunidades", "Opportunities")}
           texto={t(
-            "Itens negociados abaixo do preço médio que o modelo prevê, da maior margem para a menor. Olhe o risco antes da margem.",
-            "Items trading below the average price the model predicts, from the biggest margin to the smallest. Check the risk before the margin.",
+            "Itens à venda abaixo do preço previsto.",
+            "Items on sale below the forecast price.",
           )}
         />
 
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="text-sm text-suave">{t("Cenário", "Scenario")}</span>
-          <div data-tour="oport-cenario" className="flex gap-1 rounded-full border border-borda bg-painel p-1" role="group" aria-label={t("Horizonte da previsão", "Forecast horizon")}>
-            {HORIZONTES.map((h) => (
-              <button
-                key={h}
-                type="button"
-                aria-pressed={h === horizonte}
-                onClick={() => mudar(h)}
-                className={`rounded-full px-3.5 py-1.5 font-mono text-xs transition-colors ${
-                  h === horizonte ? "bg-destaque text-fundo" : "text-suave hover:text-texto"
-                }`}
-              >
-                {t(`${h} dias`, `${h} days`)}
-              </button>
-            ))}
-          </div>
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="text-sm text-suave">{t("Daqui a", "In")}</span>
+          <Abas
+            data-tour="oport-cenario"
+            rotulo={t("Horizonte da previsão", "Forecast horizon")}
+            valor={horizonte}
+            aoMudar={(h) => mudar(h)}
+            opcoes={HORIZONTES.map((h) => ({ valor: h, rotulo: t(`${h} dias`, `${h} days`) }))}
+          />
         </div>
 
         {data && itens.length > 0 && <Numeros ranking={data} horizonte={horizonte} pagina={pagina} />}
       </section>
 
       {isPending ? (
-        <Painel className="rounded-2xl">
-          <Carregando texto={t("Buscando oportunidades…", "Looking for opportunities…")} />
-        </Painel>
+        <Carregando texto={t("Buscando oportunidades…", "Looking for opportunities…")} />
       ) : isError ? (
-        <Painel className="rounded-2xl pb-6 text-center">
+        <div className="pb-6 text-center">
           <MensagemErro titulo={t("Não foi possível carregar o ranking.", "Couldn't load the ranking.")} />
           <button type="button" onClick={() => void refetch()} className="text-sm text-destaque hover:underline">
             {t("Tentar novamente", "Try again")}
           </button>
-        </Painel>
+        </div>
       ) : itens.length === 0 ? (
         <EstadoVazio data={data} voltar={() => mudar(horizonte)} />
       ) : (
         <>
           {data.itens_desatualizados > 0 && (
-            <p role="status" className="rounded-xl border border-borda bg-painel px-4 py-3 text-xs leading-relaxed text-suave">
+            <p role="status" className="text-xs text-suave">
               {t(
-                `${formatarInteiro(data.itens_desatualizados)} oportunidades usam preços de mais de uma semana atrás. Confira a data-base de cada uma.`,
-                `${formatarInteiro(data.itens_desatualizados)} opportunities use prices older than a week. Check each one's base date.`,
+                `${formatarInteiro(data.itens_desatualizados)} usam preço de mais de uma semana atrás.`,
+                `${formatarInteiro(data.itens_desatualizados)} use a price older than a week.`,
               )}
             </p>
           )}
 
           {podio.length > 0 && (
             <section data-tv={t("Pódio", "Podium")} className="space-y-6">
-              <div className="space-y-3">
-                <Rotulo destaque>{t(`Cenário de ${horizonte} dias`, `${horizonte}-day scenario`)}</Rotulo>
-                <h2 className="text-3xl leading-tight titulo sm:text-4xl">{t("As maiores margens", "The biggest margins")}</h2>
-              </div>
+              <CabecalhoSecao titulo={t("As maiores margens", "The biggest margins")} extra={t(`em ${horizonte} dias`, `in ${horizonte} days`)} />
               {/* md:pb: espaço para os chaveiros que pendem embaixo das vitrines (só com as três lado a lado). */}
               <div data-tour="oport-podio" className="grid gap-4 md:grid-cols-3 md:items-end md:pb-24">
                 {podio.map((item) => (
@@ -121,32 +107,23 @@ export function Oportunidades() {
 
           {resto.length > 0 && (
             <section data-tv={t("Ranking", "Ranking")} className="space-y-6">
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <div className="space-y-3">
-                  <Rotulo destaque>{t("Ranking completo", "Full ranking")}</Rotulo>
-                  <h2 className="text-3xl leading-tight titulo sm:text-4xl">
-                    {pagina === 1 ? t("E as próximas", "And the next ones") : t(`Página ${pagina}`, `Page ${pagina}`)}
-                  </h2>
-                </div>
-                <span className="font-mono text-xs text-apagado" aria-live="polite">
-                  {t(`${formatarInteiro(data.total)} no total`, `${formatarInteiro(data.total)} in total`)}
-                </span>
-              </div>
+              <CabecalhoSecao
+                titulo={pagina === 1 ? t("Ranking", "Ranking") : t(`Ranking, página ${pagina}`, `Ranking, page ${pagina}`)}
+                extra={<span aria-live="polite">{t(`${formatarInteiro(data.total)} itens`, `${formatarInteiro(data.total)} items`)}</span>}
+              />
               <ListaRanking itens={resto} horizonte={horizonte} />
             </section>
           )}
 
           {data.total > data.por_pagina && (
-            <nav aria-label={t("Páginas do ranking", "Ranking pages")} className="flex items-center justify-between gap-4 font-mono text-xs text-suave">
-              <span>{t(`Página ${pagina} de ${Math.ceil(data.total / data.por_pagina)}`, `Page ${pagina} of ${Math.ceil(data.total / data.por_pagina)}`)}</span>
-              <div className="flex gap-2">
-                <button type="button" disabled={pagina <= 1} onClick={() => mudar(horizonte, pagina - 1)} className="rounded-full border border-borda px-4 py-2 transition-colors enabled:hover:border-destaque/60 enabled:hover:text-texto disabled:opacity-40">
-                  ← {t("Anterior", "Previous")}
-                </button>
-                <button type="button" disabled={pagina * data.por_pagina >= data.total} onClick={() => mudar(horizonte, pagina + 1)} className="rounded-full border border-borda px-4 py-2 transition-colors enabled:hover:border-destaque/60 enabled:hover:text-texto disabled:opacity-40">
-                  {t("Próxima", "Next")} →
-                </button>
-              </div>
+            <nav aria-label={t("Páginas do ranking", "Ranking pages")} className="flex items-center justify-between border-t border-borda pt-4 font-mono text-xs text-suave">
+              <button type="button" disabled={pagina <= 1} onClick={() => mudar(horizonte, pagina - 1)} className="transition-colors enabled:hover:text-destaque disabled:opacity-30">
+                ← {t("Anterior", "Previous")}
+              </button>
+              <span className="text-apagado">{pagina} / {Math.ceil(data.total / data.por_pagina)}</span>
+              <button type="button" disabled={pagina * data.por_pagina >= data.total} onClick={() => mudar(horizonte, pagina + 1)} className="transition-colors enabled:hover:text-destaque disabled:opacity-30">
+                {t("Próxima", "Next")} →
+              </button>
             </nav>
           )}
         </>
@@ -198,12 +175,7 @@ function Numeros({ ranking, horizonte, pagina }: { ranking: RankingOportunidades
   ];
 
   return (
-    // overflow-x-clip: a camada da aba dobrada dos adesivos é maior que eles e não pode alargar a página.
-    <div data-tour="oport-numeros" className="grid grid-cols-1 gap-3 overflow-x-clip py-1 sm:grid-cols-2 lg:grid-cols-4">
-      {indicadores.map((indicador, i) => (
-        <CardIndicador key={indicador.rotulo} {...indicador} adesivo={ADESIVOS[i % ADESIVOS.length]!} />
-      ))}
-    </div>
+    <LinhaIndicadores data-tour="oport-numeros" indicadores={indicadores} />
   );
 }
 
@@ -251,7 +223,7 @@ function VitrineOportunidade({ item, horizonte }: { item: Oportunidade; horizont
           )}
           {primeiro && <Medalha tipo="margem" className="absolute top-2 left-4 z-10 -rotate-[8deg]" />}
           {categoria && (
-            <span className="absolute top-3 right-3 rounded-md border border-borda bg-painel/80 px-2 py-1 font-mono text-[11px] text-suave backdrop-blur">
+            <span className="absolute top-3 right-4 font-mono text-[11px] text-suave">
               {nomeDoTema(categoria.nome)}
             </span>
           )}
@@ -286,11 +258,11 @@ function VitrineOportunidade({ item, horizonte }: { item: Oportunidade; horizont
   );
 }
 
-/** Selo do risco com um medidor de três barras, nas cores do site (verde, âmbar e coral). */
+/** O risco em texto colorido com um medidor de três barras, nas cores do site (verde, âmbar e coral). */
 function SeloRisco({ risco, titulo }: { risco: NivelRisco; titulo?: string }) {
   const { nome, barras, classe, cor } = RISCOS[risco];
   return (
-    <span title={titulo} className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs whitespace-nowrap ${classe}`}>
+    <span title={titulo} className={`inline-flex items-center gap-2 text-xs whitespace-nowrap ${classe}`}>
       <span className="flex items-end gap-0.5" aria-hidden>
         {[1, 2, 3].map((barra) => (
           <span
@@ -308,8 +280,8 @@ function SeloRisco({ risco, titulo }: { risco: NivelRisco; titulo?: string }) {
 /** Do quarto lugar em diante (ou a página toda, depois da primeira), no estilo da lista do Explorar. */
 function ListaRanking({ itens, horizonte }: { itens: Oportunidade[]; horizonte: HorizontePrevisao }) {
   return (
-    <Painel data-tour="oport-ranking" className="overflow-hidden rounded-2xl">
-      <div className="hidden grid-cols-[3rem_minmax(0,1fr)_7rem_7rem_7rem_10rem] items-center gap-4 border-b border-borda px-4 py-3 md:grid">
+    <div data-tour="oport-ranking">
+      <div className="hidden grid-cols-[3rem_minmax(0,1fr)_7rem_7rem_7rem_10rem] items-center gap-4 border-b border-borda px-4 pb-3 md:grid">
         <Rotulo>#</Rotulo>
         <Rotulo>{t("Item", "Item")}</Rotulo>
         <span className="text-right"><Rotulo>{t("Hoje", "Today")}</Rotulo></span>
@@ -322,7 +294,7 @@ function ListaRanking({ itens, horizonte }: { itens: Oportunidade[]; horizonte: 
           <LinhaRanking key={item.item_id} item={item} horizonte={horizonte} />
         ))}
       </ol>
-    </Painel>
+    </div>
   );
 }
 
@@ -373,11 +345,11 @@ function LinhaRanking({ item, horizonte }: { item: Oportunidade; horizonte: Hori
 
 function MotivosRisco({ item }: { item: Oportunidade }) {
   return (
-    <details className="text-xs [&[open]>summary]:border-suave/40">
-      <summary className="w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden" aria-label={t(`${RISCOS[item.risco].nome()} em ${item.nome}: ver motivos`, `${RISCOS[item.risco].nome()} on ${item.nome}: see reasons`)}>
+    <details className="text-xs">
+      <summary className="w-fit cursor-pointer list-none underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden" aria-label={t(`${RISCOS[item.risco].nome()} em ${item.nome}: ver motivos`, `${RISCOS[item.risco].nome()} on ${item.nome}: see reasons`)}>
         <SeloRisco risco={item.risco} />
       </summary>
-      <div className="mt-2 space-y-1.5 rounded-lg border border-borda bg-painel-alto p-3 text-suave">
+      <div className="mt-2 space-y-1.5 border-l border-borda pl-3 text-suave">
         {item.motivos_risco.map((motivo) => <p key={motivo}>{motivo}</p>)}
         <p className="font-mono text-[11px] text-apagado">
           {t("Vendas por dia", "Sales per day")}: {item.volume_medio_7d === null ? "—" : formatarInteiro(Math.round(item.volume_medio_7d))}
@@ -389,52 +361,48 @@ function MotivosRisco({ item }: { item: Oportunidade }) {
   );
 }
 
-/** Como ler o ranking, em cartões no estilo da seção Transparência da landing. */
+/** Como ler o ranking: os três termos em texto corrido, sem cartão em volta. */
 function ComoLer({ ranking }: { ranking: RankingOportunidades | undefined }) {
-  const cartoes = [
+  const termos = [
     {
-      titulo: t("Margem", "Margin"),
+      termo: t("Margem", "Margin"),
       texto: t(
-        `Quanto a média prevista fica acima do preço de hoje: preço previsto ÷ preço de hoje − 1, em US$. Não desconta a taxa da Steam (uns ${Math.round(TAXA_STEAM * 100)}% entre o que o comprador paga e o vendedor recebe), por isso cada vitrine mostra também o que sobra depois dela.`,
-        `How far the predicted average sits above today's price: predicted ÷ today − 1, in US$. It doesn't take out the Steam fee (about ${Math.round(TAXA_STEAM * 100)}% between what the buyer pays and the seller gets), so each showcase also shows what's left after it.`,
+        `Quanto o preço previsto passa do preço de hoje. A taxa de uns ${Math.round(TAXA_STEAM * 100)}% da Steam não está descontada; o número depois da taxa aparece embaixo de cada margem do pódio.`,
+        `How far the predicted price is above today's. Steam's fee of about ${Math.round(TAXA_STEAM * 100)}% isn't taken out; the after-fee number shows under each podium margin.`,
       ),
     },
     {
-      titulo: t("Risco", "Risk"),
+      termo: t("Risco", "Risk"),
       texto: t(
-        "Junta a liquidez (vendas por dia nos últimos 7 dias), a oscilação diária dos últimos 30 dias e a largura da faixa da previsão. Menos de 10 vendas por dia ou oscilação a partir de 10% é risco alto; abaixo de 100 vendas ou a partir de 5%, moderado. Clique no risco de um item para ver os motivos.",
-        "Combines liquidity (sales per day over the last 7 days), daily swings over the last 30 days and the width of the forecast range. Under 10 sales a day or swings from 10% up is high risk; under 100 sales or from 5% up, moderate. Click an item's risk to see the reasons.",
+        "Alto com menos de 10 vendas por dia ou oscilação diária a partir de 10%. Moderado com menos de 100 vendas ou a partir de 5%. A largura da faixa da previsão também conta.",
+        "High under 10 sales a day or a daily swing from 10% up. Moderate under 100 sales or from 5% up. The width of the forecast range counts too.",
       ),
     },
     {
-      titulo: t("Janela", "Window"),
+      termo: t("Previsão", "Forecast"),
       texto: ranking?.data_base
         ? t(
-            `Os preços são de ${formatarData(ranking.data_base)}. A previsão é a média de uma janela de dias em torno do horizonte, não o preço de um dia exato. É uma estimativa, não um retorno garantido nem recomendação de investimento.`,
-            `Prices are from ${formatarData(ranking.data_base)}. The forecast is the average over a window of days around the horizon, not one exact day's price. It's an estimate, not a guaranteed return or investment advice.`,
+            `Média de uma janela de dias em volta do horizonte, com preços de ${formatarData(ranking.data_base)}. É estimativa, não recomendação de investimento.`,
+            `Average over a window of days around the horizon, with prices from ${formatarData(ranking.data_base)}. It's an estimate, not investment advice.`,
           )
         : t(
-            "A previsão é a média de uma janela de dias em torno do horizonte, não o preço de um dia exato. É uma estimativa, não um retorno garantido nem recomendação de investimento.",
-            "The forecast is the average over a window of days around the horizon, not one exact day's price. It's an estimate, not a guaranteed return or investment advice.",
+            "Média de uma janela de dias em volta do horizonte. É estimativa, não recomendação de investimento.",
+            "Average over a window of days around the horizon. It's an estimate, not investment advice.",
           ),
     },
   ];
 
   return (
-    <section data-tv={t("Como ler", "How to read it")} className="space-y-8 pt-4">
-      <CabecalhoSecao
-        rotulo={t("Transparência", "Transparency")}
-        titulo={t("Como ler o ranking.", "How to read the ranking.")}
-        texto={t("O que entra na margem, de onde sai o risco e o que a previsão não promete.", "What goes into the margin, where the risk comes from and what the forecast doesn't promise.")}
-      />
-      <div className="grid gap-4 md:grid-cols-3">
-        {cartoes.map(({ titulo, texto }) => (
-          <div key={titulo} data-poleiro className="space-y-3 rounded-2xl border border-borda bg-painel p-6">
-            <h3 className="text-lg">{titulo}</h3>
-            <p className="text-sm leading-relaxed text-suave">{texto}</p>
+    <section data-tv={t("Como ler", "How to read it")} className="space-y-6 pt-4">
+      <h2 className="text-2xl titulo">{t("Como ler o ranking", "How to read the ranking")}</h2>
+      <dl className="grid gap-x-10 gap-y-5 border-t border-borda pt-6 md:grid-cols-3">
+        {termos.map(({ termo, texto }) => (
+          <div key={termo} data-poleiro className="space-y-1.5">
+            <dt className="text-sm text-texto">{termo}</dt>
+            <dd className="text-sm leading-relaxed text-suave">{texto}</dd>
           </div>
         ))}
-      </div>
+      </dl>
     </section>
   );
 }
@@ -443,7 +411,7 @@ function EstadoVazio({ data, voltar }: { data: RankingOportunidades; voltar: () 
   const mensagens = {
     sem_modelo_ativo: [
       t("Previsão ainda indisponível para este horizonte.", "Forecast not available for this horizon yet."),
-      t("O ranking aparece quando houver um modelo ativo com previsões.", "The ranking shows up once there's an active model with forecasts."),
+      t("Não há modelo ativo com previsões agora.", "There's no active model with forecasts right now."),
     ],
     aguardando_previsoes: [
       t("Aguardando previsões para os preços de hoje.", "Waiting for forecasts for today's prices."),
@@ -451,20 +419,20 @@ function EstadoVazio({ data, voltar }: { data: RankingOportunidades; voltar: () 
     ],
     sem_margem_positiva: [
       t("Nenhuma oportunidade neste cenário.", "No opportunities in this scenario."),
-      t("Nenhum item com previsão fica acima do preço de hoje neste horizonte. Tente outro.", "No item with a forecast ends above today's price in this horizon. Try another."),
+      t("Tente outro horizonte.", "Try another horizon."),
     ],
   } as const;
   const [titulo, detalhe] = data.motivo
     ? mensagens[data.motivo]
     : [t("Nenhum item nesta página.", "No items on this page."), t("Volte ao início do ranking.", "Go back to the start of the ranking.")];
   return (
-    <Painel className="flex flex-col items-center rounded-2xl pb-8">
+    <div className="flex flex-col items-center pb-8">
       <MensagemErro titulo={titulo} detalhe={detalhe} />
       {data.motivo ? (
         <Link to="/itens" className="text-sm text-destaque hover:underline">{t("Explorar itens →", "Explore items →")}</Link>
       ) : (
         <button type="button" onClick={voltar} className="text-sm text-destaque hover:underline">{t("Primeira página", "First page")}</button>
       )}
-    </Painel>
+    </div>
   );
 }

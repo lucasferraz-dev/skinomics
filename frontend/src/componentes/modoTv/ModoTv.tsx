@@ -23,7 +23,7 @@ type Fase = "indo" | "topo" | "descendo" | "fim";
 type Estacao = { el: HTMLElement; nome: string };
 
 export const classeBotaoRedondo =
-  "grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border border-borda bg-painel/60 text-destaque transition-colors duration-300 hover:border-destaque/60";
+  "grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-destaque transition-colors duration-300 hover:text-texto";
 
 export const icone = (d: string, tamanho = 18) => (
   <svg width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

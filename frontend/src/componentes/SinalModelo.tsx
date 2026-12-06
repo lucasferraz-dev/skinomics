@@ -168,31 +168,23 @@ export function MedidorSinal({ sinal, horizonte, dataBase, carregando }: { sinal
           ? t(`Leitura de ${formatarData(dataBase)}, aguardando previsão nova. `, `Reading from ${formatarData(dataBase)}, awaiting a new forecast. `)
           : ""}
         {t(
-          `É o que o modelo lê na faixa de 80%, não uma recomendação de investimento. A Steam fica com parte de cada venda: para lucrar, a alta precisa passar de uns ${Math.round(TAXA_STEAM * 100)}%.`,
-          `It's what the model reads from the 80% range, not investment advice. Steam keeps part of every sale: to profit, the rise must beat about ${Math.round(TAXA_STEAM * 100)}%.`,
+          `Para dar lucro, a alta precisa passar dos ${Math.round(TAXA_STEAM * 100)}% que a Steam cobra na venda.`,
+          `To turn a profit, the rise has to beat the ${Math.round(TAXA_STEAM * 100)}% Steam takes on the sale.`,
         )}
       </p>
     </Painel>
   );
 }
 
-/** Selo pequeno da leitura, para os cards. Nos níveis fortes, preenchido; sem leitura, não aparece. */
+/** A leitura em texto colorido com o touro ou o urso, para os cards. Sem leitura, não aparece. */
 export function SeloSinal({ sinal }: { sinal: Sinal }) {
   if (sinal.tipo !== "leitura") return null;
   const { nivel } = sinal;
-  const classe =
-    nivel === "alta_forte"
-      ? "border-destaque bg-destaque text-fundo"
-      : nivel === "baixa_forte"
-        ? "border-queda bg-queda text-fundo"
-        : nivel === "alta"
-          ? "border-destaque/40 text-destaque"
-          : nivel === "baixa"
-            ? "border-queda/40 text-queda"
-            : "border-borda text-suave";
+  const forte = nivel.endsWith("forte");
+  const cor = nivel.startsWith("alta") ? "text-destaque" : nivel.startsWith("baixa") ? "text-queda" : "text-suave";
   const titulo = `${t("Leitura do modelo em 7 dias", "7-day model reading")}: ${rotuloDoNivel(nivel)}${sinal.desatualizado ? t(" (previsão desatualizada)", " (outdated forecast)") : ""}`;
   return (
-    <span title={titulo} className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ${classe} ${sinal.desatualizado ? "opacity-70" : ""}`}>
+    <span title={titulo} className={`inline-flex shrink-0 items-center gap-1 text-[11px] whitespace-nowrap ${cor} ${forte ? "font-semibold" : ""} ${sinal.desatualizado ? "opacity-60" : ""}`}>
       {nivel.startsWith("alta") ? <IconeTouro tamanho={13} /> : nivel.startsWith("baixa") ? <IconeUrso tamanho={13} /> : null}
       {rotuloDoNivel(nivel)}
     </span>

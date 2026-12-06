@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { useUsuario } from "../api/auth";
 import { useHistorico } from "../api/itens";
 import { type ItemAcompanhado, useAlternarAcompanhamento, useMinhaLista } from "../api/minhaLista";
-import { Carregando, IconeItem, MensagemErro, Painel, Rotulo, Variacao } from "../componentes/Basicos";
+import { Carregando, IconeItem, MensagemErro, Rotulo, Variacao } from "../componentes/Basicos";
 import { ChaveirosDoItem } from "../componentes/chaveiro/Chaveiro";
 import { nomeDaCategoria } from "../componentes/chaveiro/temas";
 import { analiseDaMinhaLista } from "../componentes/mascote/analise";
@@ -33,15 +33,7 @@ export function MinhaLista() {
     // pb: o fim da página não fica escondido atrás dos mascotes de plantão no canto.
     <div className="mx-auto max-w-6xl space-y-14 pb-44">
       <section data-tv={t("Minha lista", "My list")}>
-        <CabecalhoSecao
-          nivel={1}
-          rotulo={t("Acompanhamento", "Following")}
-          titulo={t("Minha lista", "My list")}
-          texto={t(
-            "Os itens que você está de olho, com quanto cada um mudou desde que entrou na lista. Para pôr um item aqui, abra ele e use Acompanhar.",
-            "The items you're keeping an eye on, with how much each one changed since it joined the list. To add one, open it and use Follow.",
-          )}
-        />
+        <CabecalhoSecao nivel={1} titulo={t("Minha lista", "My list")} />
       </section>
 
       {carregandoUsuario ? (
@@ -49,7 +41,7 @@ export function MinhaLista() {
       ) : !usuario ? (
         <Vazio
           titulo={t("Entre para montar sua lista.", "Sign in to build your list.")}
-          texto={t("A lista fica guardada na sua conta Steam: você vê os mesmos itens em qualquer aparelho.", "The list is saved to your Steam account: you see the same items on any device.")}
+          texto={t("A lista fica na sua conta Steam.", "The list is saved to your Steam account.")}
           acao={
             <Link to="/entrar" className="inline-flex rounded-lg bg-destaque px-4 py-2.5 text-sm font-medium text-fundo transition-opacity hover:opacity-90">
               {t("Entrar com a Steam", "Sign in with Steam")}
@@ -57,20 +49,20 @@ export function MinhaLista() {
           }
         />
       ) : consulta.isPending ? (
-        <Painel className="rounded-2xl"><Carregando texto={t("Carregando sua lista…", "Loading your list…")} /></Painel>
+        <Carregando texto={t("Carregando sua lista…", "Loading your list…")} />
       ) : consulta.isError ? (
-        <Painel className="rounded-2xl"><MensagemErro titulo={t("Não foi possível carregar sua lista.", "Couldn't load your list.")} /></Painel>
+        <MensagemErro titulo={t("Não foi possível carregar sua lista.", "Couldn't load your list.")} />
       ) : itens!.length === 0 ? (
         <Vazio
           titulo={t("Sua lista está vazia.", "Your list is empty.")}
-          texto={t('Abra um item e use "Acompanhar" para ver aqui como o preço dele anda desde então.', 'Open an item and use "Follow" to see here how its price moves from then on.')}
+          texto={t('Use "Acompanhar" na página de um item.', 'Use "Follow" on an item\'s page.')}
           acao={<Link to="/itens" className="text-sm text-destaque hover:underline">{t("Explorar itens →", "Explore items →")}</Link>}
         />
       ) : (
         <>
           {melhor && (
             <section data-tv={t("Desde que entraram", "Since they joined")} className="space-y-6">
-              <Titulo rotulo={t("Desde que entraram na lista", "Since they joined the list")} titulo={pior ? t("Quem foi melhor e pior", "Best and worst") : t("Seu item", "Your item")} />
+              <CabecalhoSecao titulo={pior ? t("Melhor e pior", "Best and worst") : t("Seu item", "Your item")} extra={t("desde que entraram", "since they joined")} />
               {/* md:pb: espaço para os chaveiros que pendem embaixo das vitrines. */}
               <div data-tour="lista-destaques" className="grid gap-4 md:grid-cols-2 md:pb-24">
                 <Destaque item={melhor} rotulo={pior ? t("Mais subiu", "Rose the most") : t("Desde que entrou", "Since it joined")} />
@@ -80,8 +72,7 @@ export function MinhaLista() {
           )}
 
           <section data-tv={t("Todos os itens", "All items")} className="space-y-6">
-            <Titulo
-              rotulo={t("De olho", "Watching")}
+            <CabecalhoSecao
               titulo={t("Todos os itens", "All items")}
               extra={t(`${itens!.length} ${itens!.length === 1 ? "item" : "itens"}`, `${itens!.length} ${itens!.length === 1 ? "item" : "items"}`)}
             />
@@ -91,18 +82,6 @@ export function MinhaLista() {
       )}
 
       <MascotesFixos falas={falas} />
-    </div>
-  );
-}
-
-function Titulo({ rotulo, titulo, extra }: { rotulo: string; titulo: string; extra?: string }) {
-  return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <div className="space-y-3">
-        <Rotulo destaque>{rotulo}</Rotulo>
-        <h2 className="text-3xl leading-tight titulo sm:text-4xl">{titulo}</h2>
-      </div>
-      {extra && <span className="font-mono text-xs text-apagado">{extra}</span>}
     </div>
   );
 }
@@ -159,7 +138,7 @@ function Tabela({ itens }: { itens: ItemAcompanhado[] }) {
   const escala = Math.max(0.05, ...itens.map((item) => Math.abs(item.variacao_desde_inclusao ?? 0)));
 
   return (
-    <Painel data-tour="lista-tabela" className="overflow-x-auto rounded-2xl">
+    <div data-tour="lista-tabela" className="overflow-x-auto">
       <table className="w-full min-w-[860px] text-left">
         <thead className="whitespace-nowrap">
           <tr className="border-b border-borda">
@@ -177,7 +156,7 @@ function Tabela({ itens }: { itens: ItemAcompanhado[] }) {
           ))}
         </tbody>
       </table>
-    </Painel>
+    </div>
   );
 }
 
@@ -253,13 +232,13 @@ function BarraDesde({ valor, escala }: { valor: number | null; escala: number })
 
 function Vazio({ titulo, texto, acao }: { titulo: string; texto: string; acao: ReactNode }) {
   return (
-    <Painel data-tour="lista-vazia" className="flex flex-col items-center gap-3 rounded-2xl px-6 py-14 text-center">
+    <div data-tour="lista-vazia" className="flex flex-col items-center gap-3 px-6 py-14 text-center">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-apagado)" strokeWidth="1.5" strokeLinejoin="round" aria-hidden>
         <path d="M6 3h12v18l-6-4-6 4z" />
       </svg>
       <p className="text-texto">{titulo}</p>
       <p className="max-w-sm text-sm text-suave">{texto}</p>
       <div className="mt-2">{acao}</div>
-    </Painel>
+    </div>
   );
 }

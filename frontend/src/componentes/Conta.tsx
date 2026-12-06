@@ -37,7 +37,7 @@ export function MenuConta({ redondo = false }: { redondo?: boolean }) {
         to="/entrar"
         aria-label={t("Entrar com a Steam", "Sign in with Steam")}
         title={t("Entrar", "Sign in")}
-        className="grid size-8 place-items-center rounded-full border border-borda bg-painel/60 text-destaque transition-colors duration-300 hover:border-destaque/60"
+        className="grid size-8 place-items-center rounded-full text-destaque transition-colors duration-300 hover:text-texto"
       >
         <IconeConta />
       </Link>
@@ -47,7 +47,7 @@ export function MenuConta({ redondo = false }: { redondo?: boolean }) {
     return (
       <Link
         to="/entrar"
-        className="rounded-lg border border-borda px-3 py-1.5 text-sm transition-colors hover:border-suave"
+        className="rounded-[3px] bg-destaque px-3 py-1.5 text-sm font-semibold text-fundo transition-colors hover:bg-texto"
       >
         {t("Entrar", "Sign in")}
       </Link>
@@ -86,7 +86,7 @@ function MenuUsuario({ usuario, redondo }: { usuario: UsuarioAtual; redondo: boo
         aria-haspopup="menu"
         title={redondo ? nomeDoUsuario(usuario) : undefined}
         className={redondo
-          ? "grid size-8 cursor-pointer place-items-center rounded-full border border-borda bg-painel/60 transition-colors duration-300 hover:border-destaque/60"
+          ? "grid size-8 cursor-pointer place-items-center rounded-full transition-colors duration-300 hover:text-texto"
           : "flex items-center gap-2.5 rounded-lg py-1 pr-2 pl-1 transition-colors hover:bg-painel-alto"}
       >
         <AvatarSteam usuario={usuario} tamanho={redondo ? 24 : 28} redondo={redondo} />

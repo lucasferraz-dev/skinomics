@@ -4,6 +4,9 @@
 
 ### Alterado
 
+- Site inteiro com menos texto e menos caixa: saíram os parágrafos que explicavam como usar cada página e os sobretítulos verdes repetidos; pílulas (horizonte, risco, leitura do modelo, filtros ativos, ações dos alertas) viraram texto colorido ou abas com traço; os cartões de "Como ler" e "Como funciona" viraram texto corrido; os cards de item perderam a borda e as faixas; os ícones do topo perderam o aro.
+- Botões novos: o principal é um bloco verde de canto reto, sem brilho nem faixa de luz; os secundários têm borda e texto cinza que clareiam no hover. A barra de rolagem (como a da lista de filtros) ficou fina e escura no site todo. Os números do item e das Oportunidades viraram uma linha sem adesivo (os adesivos ficam só na landing). A frase das Oportunidades encurtou e foi para baixo do título.
+- A imagem do item (na página dele e no destaque da landing) vira em 3D: segue o mouse, gira quando arrastada, ganha espessura e um reflexo que acompanha o cursor, e volta ao lugar com mola. Saiu o brilho roxo atrás. A variação de 7 dias na linha de números ganhou cor, e o Compro ou espero saiu da caixa.
 - Filtros do Explorar itens mais limpos: um botão Filtros abre jogo, categoria, preço e ordem num painel; fechado, fica só a busca. Os filtros ativos aparecem como etiquetas com ×.
 - A coleta do CS2 tira a imagem de item novo do CSGO-API antes de pedir à Steam: só a que faltar custa um pedido.
 - Previsão e oportunidade só contam como desatualizadas com data-base de mais de 7 dias (antes, qualquer coisa antes de ontem), já que a coleta não roda todo dia.
@@ -126,7 +129,6 @@
 
 ### Alterado
 
-- Filtros do Explorar itens mais limpos: um botão Filtros abre jogo, categoria, preço e ordem num painel; fechado, fica só a busca. Os filtros ativos aparecem como etiquetas com ×.
 - Aba Alertas no visual do resto do site: "Novo alerta" em dois terminais (busca à esquerda, o item
   escolhido numa vitrine com o formulário à direita), os alertas vigiando em cards de terminal com
   a pista até o alvo e os disparados com o item na vitrine e a medalha do movimento. O balão
@@ -257,7 +259,6 @@
 
 ### Alterado
 
-- Filtros do Explorar itens mais limpos: um botão Filtros abre jogo, categoria, preço e ordem num painel; fechado, fica só a busca. Os filtros ativos aparecem como etiquetas com ×.
 - Backend, frontend e ferramentas ML atualizados para 0.3.0; contrato OpenAPI regenerado.
 - Proxy de desenvolvimento do frontend aceita `SKINOMICS_API_PROXY`, preservando a porta padrão.
 - Ranking aceita dados históricos para testes, com aviso, data-base e janela originais;
@@ -280,7 +281,6 @@
 
 ### Alterado
 
-- Filtros do Explorar itens mais limpos: um botão Filtros abre jogo, categoria, preço e ordem num painel; fechado, fica só a busca. Os filtros ativos aparecem como etiquetas com ×.
 - O treino mantém o modelo avaliado, sem retreino sobre calibração/teste.
 - Modelos antigos mantêm previsão pontual e informam intervalo indisponível.
 - A API aceita exatamente 7, 15 e 30 dias. A preparação operacional está em

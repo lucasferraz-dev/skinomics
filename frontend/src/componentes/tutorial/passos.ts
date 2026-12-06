@@ -224,7 +224,7 @@ const EXPLORAR: Passo[] = [
       return t("Itens", "Items");
     },
     get texto() {
-      return t("Preço, variação da semana, tendência e vendas. As medalhas marcam os destaques da semana, e o selo de touro ou urso é a leitura do modelo para 7 dias (cheio quando é forte). Clique num item para ver o histórico e a previsão.", "Price, weekly change, trend and sales. Medals mark the week's highlights, and the bull or bear badge is the model's 7-day reading (solid when strong). Click an item to see its history and forecast.");
+      return t("Preço, variação da semana, tendência e vendas. As medalhas marcam os destaques da semana, e o selo de touro ou urso é a leitura do modelo para 7 dias (em negrito quando é forte). Clique num item para ver o histórico e a previsão.", "Price, weekly change, trend and sales. Medals mark the week's highlights, and the bull or bear badge is the model's 7-day reading (bold when strong). Click an item to see its history and forecast.");
     },
   },
   ...FINAL,
@@ -255,7 +255,7 @@ const DETALHE: Passo[] = [
       return t("Números do item", "Item numbers");
     },
     get texto() {
-      return t("Preço, variação, previsão de 7 dias e vendas. Puxe a ponta de um adesivo para ver o detalhe no verso, como a faixa de 80% da previsão.", "Price, change, 7-day forecast and sales. Pull a sticker's corner to see the detail on the back, like the forecast's 80% range.");
+      return t("Preço, variação, previsão de 7 dias e vendas da semana.", "Price, change, 7-day forecast and sales this week.");
     },
   },
   {
@@ -328,7 +328,7 @@ const OPORTUNIDADES: Passo[] = [
       return t("Números do cenário", "Scenario numbers");
     },
     get texto() {
-      return t("Quantas oportunidades há, a maior margem, quantas têm risco baixo e de quando são os preços. Puxe a ponta de um adesivo para ver o verso.", "How many opportunities there are, the biggest margin, how many are low risk and how old the prices are. Pull a sticker's corner to see the back.");
+      return t("Quantas oportunidades há, a maior margem, quantas têm risco baixo e de quando são os preços.", "How many opportunities there are, the biggest margin, how many are low risk and how old the prices are.");
     },
   },
   {

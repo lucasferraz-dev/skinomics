@@ -11,6 +11,7 @@ import { ChaveirosDoItem } from "../../componentes/chaveiro/Chaveiro";
 import { Mascote } from "../../componentes/mascote/Mascote";
 import { Sparkline } from "../../componentes/Sparkline";
 import { formatarDataNumerica, formatarInteiro, formatarPreco, formatarVariacao } from "../../lib/formato";
+import { ItemGiravel } from "../../componentes/ItemGiravel";
 import { ADESIVOS, CardIndicador, type Indicador } from "./CardIndicador";
 import { Medalha } from "./Medalha";
 import { useItemVitrine } from "./dados";
@@ -63,7 +64,7 @@ function Hero() {
             )}
           </p>
           <div className="flex flex-wrap gap-3">
-            <BotaoPrimario para="/itens">{t("Explorar a plataforma", "Explore the platform")}</BotaoPrimario>
+            <BotaoPrimario para="/itens">{t("Ver os itens", "Browse items")}</BotaoPrimario>
             <BotaoSecundario
               href="#plataforma"
               icone={
@@ -96,15 +97,12 @@ function VitrineHero() {
     <div>
       <div data-tour="vitrine-area" className="relative">
         <div ref={card} data-poleiro data-tour="vitrine" className="relative aspect-[5/4] select-none overflow-hidden rounded-2xl border border-borda bg-[radial-gradient(ellipse_at_60%_40%,#1b2119,var(--color-fundo)_70%)]">
-          {/* Brilho roxo atrás do item, como a fumaça "unusual" do design. */}
-          <div className="absolute top-1/4 left-1/2 size-56 -translate-x-1/2 rounded-full bg-violet-500/20 blur-3xl" aria-hidden />
           {item?.icon_url && (
-            <img
+            <ItemGiravel
               key={`imagem-${item.id}`}
               src={`${item.icon_url}/360fx360f`}
               alt={item.nome}
-              draggable={false}
-              className="absolute top-[12%] left-1/2 w-[58%] -translate-x-1/2 -rotate-12 drop-shadow-[0_24px_40px_rgba(0,0,0,0.7)] transition duration-500 starting:scale-90 starting:opacity-0"
+              className="absolute inset-x-[20%] top-[12%] bottom-[30%] transition duration-500 starting:scale-90 starting:opacity-0"
             />
           )}
 
@@ -117,7 +115,7 @@ function VitrineHero() {
             <BotaoSecundario
               aoClicar={trocar}
               tamanho="sm"
-              className="ml-auto bg-painel/80 text-suave backdrop-blur"
+              className="ml-auto bg-black/40"
               icone={
                 <svg
                   width="14"
@@ -129,7 +127,7 @@ function VitrineHero() {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   aria-hidden
-                  className="transition-transform duration-500 group-hover/botao:rotate-180"
+                  className="transition-transform duration-300 group-hover/botao:rotate-180"
                 >
                   <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
                 </svg>
@@ -146,7 +144,7 @@ function VitrineHero() {
                   {item.nome}
                 </Link>
               ) : (
-                <span>Carregando…</span>
+                <span>{t("Carregando…", "Loading…")}</span>
               )}
               <span className="font-mono text-[11px] text-apagado">{jogoDoItem(item?.appid)?.sigla}</span>
             </div>
@@ -154,7 +152,7 @@ function VitrineHero() {
               <div>
                 <p className="font-mono text-2xl">{item?.preco_atual != null ? formatarPreco(item.preco_atual) : "—"}</p>
                 <p className="mt-1 font-mono text-[11px] text-apagado">
-                  <Variacao valor={item?.variacao_7d} /> nos últimos 7 dias
+                  <Variacao valor={item?.variacao_7d} /> {t("em 7 dias", "in 7 days")}
                 </p>
               </div>
               <Sparkline valores={pontos?.map((ponto) => ponto.preco) ?? []} largura={96} altura={36} />
@@ -196,7 +194,7 @@ function Destaques() {
     {
       rotulo: t("Última cotação", "Last quote"),
       valor: dataCotacao ? formatarDataNumerica(dataCotacao) : "—",
-      detalhe: t("Atualizada a cada coleta", "Updated every collection"),
+      detalhe: t("um preço por item por dia", "one price per item per day"),
       icone: "calendario",
       verso: { rotulo: t("Subiram na semana", "Rose this week"), valor: todos.length ? t(`${subiram} de ${todos.length} itens`, `${subiram} of ${todos.length} items`) : "—" },
     },

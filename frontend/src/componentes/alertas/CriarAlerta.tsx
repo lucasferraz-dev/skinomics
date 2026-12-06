@@ -65,19 +65,19 @@ export function FormAlerta({ item, faixa, aoCriar }: {
     criar.mutate({ item_id: item.id, condicao, preco_alvo: alvo }, { onSuccess: () => aoCriar?.() });
   }
 
-  const atalho = "rounded-full border border-borda px-2.5 py-1 font-mono text-[11px] text-suave transition-colors hover:border-destaque/50 hover:text-texto";
+  const atalho = "font-mono text-[11px] text-suave underline-offset-4 transition-colors hover:text-destaque hover:underline";
 
   return (
     <form onSubmit={enviar} className="space-y-4">
-      <div className="grid grid-cols-2 gap-1 rounded-full border border-borda bg-fundo p-1" role="group" aria-label={t("Condição do alerta", "Alert condition")}>
+      <div className="flex gap-5" role="group" aria-label={t("Condição do alerta", "Alert condition")}>
         {(["abaixo", "acima"] as const).map((opcao) => (
           <button
             key={opcao}
             type="button"
             aria-pressed={condicao === opcao}
             onClick={() => trocar(opcao)}
-            className={`rounded-full px-3 py-1.5 text-xs transition-colors ${
-              condicao === opcao ? (opcao === "abaixo" ? "bg-destaque text-fundo" : "bg-texto text-fundo") : "text-suave hover:text-texto"
+            className={`border-b py-1 text-sm transition-colors ${
+              condicao === opcao ? (opcao === "abaixo" ? "border-destaque text-destaque" : "border-texto text-texto") : "border-transparent text-apagado hover:text-texto"
             }`}
           >
             {opcao === "abaixo" ? t("Cair até", "Drop to") : t("Subir até", "Rise to")}
@@ -87,11 +87,9 @@ export function FormAlerta({ item, faixa, aoCriar }: {
 
       <div className="space-y-2">
         <label htmlFor={id} className="block text-xs text-suave">
-          {condicao === "abaixo"
-            ? t("Me avise quando o preço ficar em ou abaixo de", "Notify me when the price is at or below")
-            : t("Me avise quando o preço ficar em ou acima de", "Notify me when the price is at or above")}
+          {t("Preço-alvo", "Target price")}
         </label>
-        <div className="flex items-center gap-2 rounded-lg border border-borda bg-fundo px-3 focus-within:border-destaque/60">
+        <div className="flex items-center gap-2 border-b border-borda focus-within:border-destaque/60">
           <span className="font-mono text-sm text-apagado">US$</span>
           <input
             id={id}
@@ -117,7 +115,7 @@ export function FormAlerta({ item, faixa, aoCriar }: {
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-x-4 gap-y-1.5">
         {ATALHOS[condicao].map((fracao) => (
           <button key={fracao} type="button" className={atalho} onClick={() => setTexto(paraCampo(arredondar(hoje * (1 + fracao))))}>
             {formatarVariacao(fracao)}
@@ -147,7 +145,8 @@ export function FormAlerta({ item, faixa, aoCriar }: {
   );
 }
 
-const base = "inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm whitespace-nowrap transition-colors";
+const base =
+  "inline-flex cursor-pointer items-center gap-2 py-2 text-sm whitespace-nowrap transition-colors";
 
 /** Botão "Criar alerta" do detalhe do item, ao lado de Acompanhar. Abre o formulário num balão. */
 export function BotaoCriarAlerta({ item, faixa }: { item: ItemResumo; faixa?: { inferior: number; superior: number } }) {
@@ -174,7 +173,7 @@ export function BotaoCriarAlerta({ item, faixa }: { item: ItemResumo; faixa?: { 
   if (isPending) return null;
   if (!usuario) {
     return (
-      <Link to="/entrar" className={`${base} border-borda text-suave hover:border-suave hover:text-texto`}>
+      <Link to="/entrar" className={`${base} text-suave hover:text-texto`}>
         <IconeSino />
         {t("Criar alerta", "Create alert")}
       </Link>
@@ -192,7 +191,7 @@ export function BotaoCriarAlerta({ item, faixa }: { item: ItemResumo; faixa?: { 
           setAberto(!aberto);
           setCriado(false);
         }}
-        className={`${base} ${doItem ? "border-destaque/30 bg-destaque-fundo text-destaque" : "border-borda text-suave hover:border-suave hover:text-texto"}`}
+        className={`${base} ${doItem ? "font-medium text-destaque" : "text-suave hover:text-texto"}`}
       >
         <IconeSino cheio={doItem > 0} />
         {doItem ? t(`${doItem} ${doItem === 1 ? "alerta" : "alertas"}`, `${doItem} ${doItem === 1 ? "alert" : "alerts"}`) : t("Criar alerta", "Create alert")}

@@ -212,9 +212,7 @@ export function DestaquesDaSemana() {
     <section data-tv={t("Destaques da semana", "Weekly highlights")} data-tv-chave="destaques" className="py-14 sm:py-28">
       <Container className="space-y-10">
         <CabecalhoSecao
-          rotulo={t("Destaques da semana", "Weekly highlights")}
           titulo={t("Quem mais se mexeu nos últimos 7 dias.", "What moved most in the last 7 days.")}
-          texto={t("Atualizado a cada coleta, com os preços do Mercado da Steam. Clique num terminal para abrir o item.", "Updated every collection, with Steam Market prices. Click a terminal to open the item.")}
         />
         <TerminaisDestaque tour="destaques" />
       </Container>

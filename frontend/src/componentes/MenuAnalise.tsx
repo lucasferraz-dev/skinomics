@@ -43,7 +43,7 @@ function LinkMenu({ item }: { item: ItemMenu }) {
   }
   return (
     <NavLink to={item.para} className={({ isActive }) =>
-      `${base} ${isActive ? "border border-destaque/25 bg-destaque-fundo text-destaque" : inativo}`
+      `${base} ${isActive ? "bg-painel-alto text-destaque" : inativo}`
     }>
       {item.icone}{item.rotulo}
     </NavLink>
@@ -76,8 +76,8 @@ export function AcessoAnalise({ hamburguer = false, redondo = false }: { hamburg
       }
     }}>
       <summary aria-label={t("Menu Área de análise", "Analysis menu")} title={t("Área de análise", "Analysis")} className={redondo
-        ? "grid size-8 cursor-pointer list-none place-items-center rounded-full border border-borda bg-painel/60 text-destaque transition-colors duration-300 hover:border-destaque/60 [&::-webkit-details-marker]:hidden"
-        : `cursor-pointer whitespace-nowrap rounded-lg border border-borda text-xs text-suave transition-colors hover:border-suave hover:text-texto sm:text-sm ${hamburguer ? "list-none p-2.5 [&::-webkit-details-marker]:hidden" : "px-3 py-2"}`}>
+        ? "grid size-8 cursor-pointer list-none place-items-center rounded-full text-destaque transition-colors duration-300 hover:text-texto [&::-webkit-details-marker]:hidden"
+        : `cursor-pointer whitespace-nowrap text-xs text-suave transition-colors hover:text-texto sm:text-sm ${hamburguer ? "list-none p-2.5 [&::-webkit-details-marker]:hidden" : "px-3 py-2"}`}>
         {redondo ? <IconeMenu /> : hamburguer ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M4 6h16M4 12h16M4 18h16" /></svg> : t("Área de análise", "Analysis")}
       </summary>
       <nav aria-label={t("Área de análise", "Analysis")} className="absolute right-0 top-full z-30 mt-2 w-56 rounded-xl border border-borda bg-painel p-2 shadow-xl" onClick={() => {

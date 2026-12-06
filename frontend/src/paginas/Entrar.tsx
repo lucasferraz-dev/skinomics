@@ -1,7 +1,7 @@
 import { Navigate, useSearchParams } from "react-router";
 
 import { URL_LOGIN_STEAM, useUsuario } from "../api/auth";
-import { Carregando, Rotulo } from "../componentes/Basicos";
+import { Carregando } from "../componentes/Basicos";
 import { Logo } from "../componentes/Logo";
 import { AcessoAnalise } from "../componentes/MenuAnalise";
 import { t, useIdioma } from "../lib/idioma";
@@ -32,7 +32,6 @@ export function Entrar() {
       <main className="grid flex-1 place-items-center px-4 pb-16">
         {isPending ? <Carregando /> : <div className="w-full max-w-md space-y-8">
           <div className="space-y-4">
-            <Rotulo destaque>{t("Acesso à plataforma", "Platform access")}</Rotulo>
             <h1 className="text-4xl leading-[1.05] titulo sm:text-5xl">
               {t("Entre com a", "Sign in with")} <span className="text-destaque">Steam.</span>
             </h1>
@@ -40,7 +39,7 @@ export function Entrar() {
           </div>
 
           {falhou && (
-            <p role="alert" className="rounded-lg border border-queda/30 bg-queda/10 px-4 py-3 text-sm text-queda">
+            <p role="alert" className="text-sm text-queda">
               {t("Não foi possível entrar com a Steam. Tente de novo em instantes.", "Couldn't sign in with Steam. Try again in a moment.")}
             </p>
           )}
@@ -53,10 +52,10 @@ export function Entrar() {
             {t("Continuar na Steam", "Continue on Steam")} <span aria-hidden>↗</span>
           </a>
 
-          <dl className="divide-y divide-borda rounded-xl border border-borda bg-painel">
+          <dl className="divide-y divide-borda border-y border-borda">
             {O_QUE_LEMOS().map(([titulo, texto]) => (
-              <div key={titulo} className="grid grid-cols-[6rem_1fr] gap-4 px-4 py-3 text-sm">
-                <dt className="font-rotulo font-semibold tracking-[0.06em] text-suave">{titulo}</dt>
+              <div key={titulo} className="grid grid-cols-[6rem_1fr] gap-4 py-3 text-sm">
+                <dt className="text-texto">{titulo}</dt>
                 <dd className="text-suave">{texto}</dd>
               </div>
             ))}

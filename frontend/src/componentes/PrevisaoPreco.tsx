@@ -3,6 +3,7 @@ import { formatarData, formatarInstante, formatarPreco } from "../lib/formato";
 import { t } from "../lib/idioma";
 import { Carregando, Painel, Rotulo, Variacao } from "./Basicos";
 import { ConfiancaPrevisao } from "./ConfiancaPrevisao";
+import { Abas } from "../paginas/inicio/ui";
 
 export function PrevisaoPreco({ consulta, horizonte, aoMudarHorizonte }: {
   consulta: ReturnType<typeof usePrevisao>;
@@ -14,18 +15,14 @@ export function PrevisaoPreco({ consulta, horizonte, aoMudarHorizonte }: {
 
   return (
     <Painel className="p-5">
-      <Rotulo>{t(`Cenário / ${horizonte} dias`, `Scenario / ${horizonte} days`)}</Rotulo>
-      <div className="mt-3 flex gap-1" role="group" aria-label={t("Horizonte da previsão", "Forecast horizon")}>
-        {([7, 15, 30] as const).map((opcao) => (
-          <button
-            key={opcao} type="button" aria-pressed={opcao === horizonte}
-            onClick={() => aoMudarHorizonte(opcao)}
-            className={`rounded-md px-2.5 py-1 font-mono text-xs transition-colors ${
-              opcao === horizonte ? "bg-painel-alto text-texto ring-1 ring-borda" : "text-apagado hover:text-texto"
-            }`}
-          >{t(`${opcao} dias`, `${opcao} days`)}</button>
-        ))}
-      </div>
+      <Rotulo>{t("Previsão", "Forecast")}</Rotulo>
+      <Abas
+        className="mt-2"
+        rotulo={t("Horizonte da previsão", "Forecast horizon")}
+        valor={horizonte}
+        aoMudar={aoMudarHorizonte}
+        opcoes={([7, 15, 30] as const).map((opcao) => ({ valor: opcao, rotulo: t(`${opcao} dias`, `${opcao} days`) }))}
+      />
       <div className="mt-3 space-y-3">
         {isPending ? <Carregando texto={t("Carregando previsão…", "Loading forecast…")} /> : isError ? (
           <div role="alert" className="mt-3 text-sm text-suave">
@@ -37,8 +34,8 @@ export function PrevisaoPreco({ consulta, horizonte, aoMudarHorizonte }: {
         ) : !data?.disponivel || data.preco_previsto == null ? (
           <p className="mt-3 text-sm text-suave">
             {data?.motivo === "sem_modelo_ativo"
-              ? t("A previsão para este horizonte ainda não está disponível.", "The forecast for this horizon isn't available yet.")
-              : t("Aguardando uma previsão atualizada para este item.", "Waiting for an updated forecast for this item.")}
+              ? t("Sem previsão para este horizonte.", "No forecast for this horizon.")
+              : t("Esperando a previsão de hoje.", "Waiting for today's forecast.")}
           </p>
         ) : (
           <>
@@ -73,39 +70,16 @@ export function PrevisaoPreco({ consulta, horizonte, aoMudarHorizonte }: {
               </p>
             )}
             {data.data_base && data.preco_base != null && (
-              <p className="text-xs text-suave">
-                {t(
-                  `Variação em relação ao preço-base de ${formatarPreco(data.preco_base)}.`,
-                  `Change relative to the base price of ${formatarPreco(data.preco_base)}.`,
-                )}
-              </p>
+              <p className="text-xs text-suave">{t(`Sobre ${formatarPreco(data.preco_base)}.`, `From ${formatarPreco(data.preco_base)}.`)}</p>
             )}
             {data.desatualizada && (
-              <p role="status" className="rounded-md border border-borda p-3 text-sm">
-                {t(
-                  "Previsão desatualizada. Aguarde a atualização dos dados e da estimativa.",
-                  "Outdated forecast. Wait for the data and the estimate to update.",
-                )}
-              </p>
+              <p role="status" className="text-sm text-queda">{t("Previsão desatualizada.", "Outdated forecast.")}</p>
             )}
             {data.historico_curto && (
-              <p className="rounded-md border border-borda p-3 text-sm">
-                {t(
-                  "Histórico curto: há poucos dados para avaliar esta estimativa.",
-                  "Short history: there's little data to judge this estimate.",
-                )}
-              </p>
+              <p className="text-sm text-suave">{t("Pouco histórico para confiar nesta estimativa.", "Too little history to trust this estimate.")}</p>
             )}
             {data.incerteza_elevada && (
-              <p role="status" className="rounded-md border border-borda p-3 text-sm">
-                <span className="text-destaque">{t("Incerteza elevada", "High uncertainty")}</span>
-                <span className="mt-1 block text-xs text-suave">
-                  {t(
-                    "A faixa é ampla ou o histórico é curto. Considere essa incerteza ao avaliar a estimativa.",
-                    "The range is wide or the history is short. Keep that uncertainty in mind when reading the estimate.",
-                  )}
-                </span>
-              </p>
+              <p role="status" className="text-sm text-amber-300">{t("Faixa larga: incerteza alta.", "Wide range: high uncertainty.")}</p>
             )}
             <details className="text-xs text-apagado">
               <summary className="cursor-pointer">{t("Sobre esta previsão", "About this forecast")}</summary>

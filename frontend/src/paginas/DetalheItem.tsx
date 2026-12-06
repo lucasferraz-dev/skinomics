@@ -12,6 +12,7 @@ import { ChaveirosDoItem } from "../componentes/chaveiro/Chaveiro";
 import { IconeTema } from "../componentes/chaveiro/IconeTema";
 import { categoriaDoItem, nomeDoTema, temasDoItem } from "../componentes/chaveiro/temas";
 import { GraficoHistorico } from "../componentes/GraficoHistorico";
+import { ItemGiravel } from "../componentes/ItemGiravel";
 import { analiseDoItem } from "../componentes/mascote/analise";
 import { MascotesFixos } from "../componentes/mascote/MascotesFixos";
 import { PrevisaoPreco } from "../componentes/PrevisaoPreco";
@@ -21,10 +22,10 @@ import { diasAntes, formatarData, formatarInteiro, formatarPreco, formatarVariac
 import { emReais, useCambio } from "../lib/cambio";
 import { jogoDoItem } from "../lib/jogos";
 import { sinalDoModelo } from "../lib/sinal";
-import { ADESIVOS, CardIndicador, type Indicador } from "./inicio/CardIndicador";
+import { LinhaIndicadores, type Indicador } from "./inicio/CardIndicador";
 import { useDestaquesDaSemana } from "./inicio/Destaques";
 import { Medalha } from "./inicio/Medalha";
-import { BotaoSecundario } from "./inicio/ui";
+import { Abas, BotaoSecundario } from "./inicio/ui";
 
 const PERIODOS = { "7d": 7, "30d": 30, "90d": 90, "1a": 365, tudo: null } as const;
 type Periodo = keyof typeof PERIODOS;
@@ -119,24 +120,16 @@ function Conteudo({ item }: { item: ItemResumo }) {
         {/* flex-col: o gráfico cresce até a altura da coluna do lado, sem vão embaixo. */}
         <Painel data-tour="item-grafico" className="flex flex-col rounded-2xl p-4 sm:p-6">
           <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-            <div className="space-y-1">
-              <Rotulo destaque>{t("Histórico de preço", "Price history")}</Rotulo>
-            </div>
-            <div className="flex gap-1" role="group" aria-label={t("Período do gráfico", "Chart period")}>
-              {(Object.keys(PERIODOS) as Periodo[]).map((opcao) => (
-                <button
-                  key={opcao}
-                  type="button"
-                  aria-pressed={opcao === periodo}
-                  onClick={() => alterarParametro("periodo", opcao)}
-                  className={`rounded-md px-2.5 py-1 font-mono text-xs transition-colors ${
-                    opcao === periodo ? "bg-painel-alto text-destaque ring-1 ring-borda" : "text-apagado hover:text-texto"
-                  }`}
-                >
-                  {opcao === "1a" ? t("1a", "1y") : opcao === "tudo" ? t("tudo", "all") : opcao}
-                </button>
-              ))}
-            </div>
+            <Rotulo destaque>{t("Histórico de preço", "Price history")}</Rotulo>
+            <Abas
+              rotulo={t("Período do gráfico", "Chart period")}
+              valor={periodo}
+              aoMudar={(opcao) => alterarParametro("periodo", opcao)}
+              opcoes={(Object.keys(PERIODOS) as Periodo[]).map((opcao) => ({
+                valor: opcao,
+                rotulo: opcao === "1a" ? t("1a", "1y") : opcao === "tudo" ? t("tudo", "all") : opcao,
+              }))}
+            />
           </div>
 
           <div className="flex min-h-80 flex-1 flex-col">
@@ -168,10 +161,7 @@ function Conteudo({ item }: { item: ItemResumo }) {
       {categoria && parecidos.length > 0 && (
         <section data-tour="item-parecidos" data-tv={t("Itens parecidos", "Similar items")} className="space-y-6 pt-4">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-3">
-              <Rotulo destaque>{t("Mesma categoria", "Same category")}</Rotulo>
-              <h2 className="text-3xl leading-tight titulo sm:text-4xl">{t("Itens parecidos", "Similar items")}</h2>
-            </div>
+            <h2 className="text-3xl leading-tight titulo sm:text-4xl">{t("Itens parecidos", "Similar items")}</h2>
             <Link
               to={`/itens?categoria=${encodeURIComponent(categoria.nome)}`}
               className="group/botao inline-flex items-center gap-1.5 text-sm text-destaque"
@@ -192,8 +182,8 @@ function Conteudo({ item }: { item: ItemResumo }) {
 
       <p className="text-xs text-apagado">
         {t(
-          "Preços em dólar (US$) do Mercado da Comunidade Steam, um ponto por dia. Dias sem negociação repetem o último preço. Previsões são estimativas, não recomendação de investimento.",
-          "Prices in US dollars from the Steam Community Market, one point per day. Days without trades repeat the last price. Forecasts are estimates, not investment advice.",
+          "Preços em US$ do Mercado da Steam, um por dia. Dia sem venda repete o último preço. Previsão não é recomendação de investimento.",
+          "Prices in US$ from the Steam Market, one a day. A day with no sales repeats the last price. Forecasts aren't investment advice.",
         )}
       </p>
 
@@ -232,13 +222,9 @@ function Hero({ item, medalha }: { item: ItemResumo; medalha?: Parameters<typeof
             {item.nome}
           </h1>
           {selos.length > 0 && (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-x-4 gap-y-2">
               {selos.map((tema) => (
-                <span
-                  key={tema.nome}
-                  className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs"
-                  style={{ borderColor: `${tema.cor}55`, color: tema.cor }}
-                >
+                <span key={tema.nome} className="inline-flex items-center gap-1.5 text-xs" style={{ color: tema.cor }}>
                   <IconeTema tema={tema} tamanho={13} />
                   {nomeDoTema(tema.nome)}
                 </span>
@@ -277,15 +263,12 @@ function Hero({ item, medalha }: { item: ItemResumo; medalha?: Parameters<typeof
             data-poleiro
             className="relative aspect-[5/4] select-none overflow-hidden rounded-2xl border border-borda bg-[radial-gradient(ellipse_at_60%_40%,#1b2119,var(--color-fundo)_70%)]"
           >
-            {/* Brilho roxo atrás do item, como a fumaça "unusual" do design. */}
-            <div className="absolute top-1/4 left-1/2 size-56 -translate-x-1/2 rounded-full bg-violet-500/20 blur-3xl" aria-hidden />
             {item.icon_url ? (
-              <img
+              <ItemGiravel
                 key={item.id}
                 src={`${item.icon_url}/360fx360f`}
                 alt={item.nome}
-                draggable={false}
-                className="absolute top-[14%] left-1/2 w-[56%] -translate-x-1/2 -rotate-12 drop-shadow-[0_24px_40px_rgba(0,0,0,0.7)] transition duration-500 starting:scale-90 starting:opacity-0"
+                className="absolute inset-x-[20%] top-[12%] bottom-[16%] transition duration-500 starting:scale-90 starting:opacity-0"
               />
             ) : (
               <span className="absolute inset-0 grid place-items-center font-mono text-5xl text-apagado">
@@ -294,7 +277,7 @@ function Hero({ item, medalha }: { item: ItemResumo; medalha?: Parameters<typeof
             )}
             {medalha && <Medalha key={`medalha-${item.id}`} tipo={medalha} className="absolute top-3 left-4 z-10 -rotate-[8deg] sm:left-6" />}
             {jogo && (
-              <span className="absolute top-4 right-4 rounded-md border border-borda bg-painel/80 px-2 py-1 font-mono text-[11px] text-suave backdrop-blur">
+              <span className="absolute top-4 right-5 font-mono text-[11px] text-suave">
                 {jogo.sigla}
               </span>
             )}
@@ -322,7 +305,14 @@ function Indicadores({ item }: { item: ItemResumo }) {
     },
     {
       rotulo: t("Variação em 7 dias", "7-day change"),
-      valor: item.variacao_7d !== null ? formatarVariacao(item.variacao_7d) : "—",
+      valor:
+        item.variacao_7d !== null ? (
+          <span className={item.variacao_7d < 0 ? "text-queda" : item.variacao_7d > 0 ? "text-destaque" : undefined}>
+            {formatarVariacao(item.variacao_7d)}
+          </span>
+        ) : (
+          "—"
+        ),
       detalhe: t("contra o preço de uma semana atrás", "against the price a week ago"),
       icone: "variacao",
       verso: { rotulo: t("Conta só dias com preço", "Counts only days with a price"), valor: t("7 dias", "7 days") },
@@ -355,12 +345,7 @@ function Indicadores({ item }: { item: ItemResumo }) {
   ];
 
   return (
-    // overflow-x-clip: a camada da aba dobrada dos adesivos é maior que eles e não pode alargar a página.
-    <section data-tour="item-numeros" data-tv={t("Números", "Numbers")} className="grid grid-cols-1 gap-3 overflow-x-clip py-1 sm:grid-cols-2 lg:grid-cols-4">
-      {indicadores.map((indicador, i) => (
-        <CardIndicador key={indicador.rotulo} {...indicador} adesivo={ADESIVOS[i % ADESIVOS.length]!} />
-      ))}
-    </section>
+    <LinhaIndicadores data-tour="item-numeros" data-tv={t("Números", "Numbers")} indicadores={indicadores} />
   );
 }
 

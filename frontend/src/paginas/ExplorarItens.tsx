@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
 import { type FiltrosItens, type ItemResumo, type PontoHistorico, useCatalogo, useHistorico, useItens, usePrevisoes } from "../api/itens";
-import { Carregando, IconeItem, MensagemErro, Painel, Rotulo, Variacao } from "../componentes/Basicos";
+import { Carregando, IconeItem, MensagemErro, Rotulo, Variacao } from "../componentes/Basicos";
 import { CardItem, CardItemCarregando } from "../componentes/CardItem";
 import { ChaveirosDoItem } from "../componentes/chaveiro/Chaveiro";
 import { IconeTema } from "../componentes/chaveiro/IconeTema";
@@ -16,7 +16,7 @@ import { JOGOS, jogoDoItem } from "../lib/jogos";
 import { sinalDoModelo } from "../lib/sinal";
 import { TerminaisDestaque, useDestaquesDaSemana } from "./inicio/Destaques";
 import { Medalha, type TipoMedalha } from "./inicio/Medalha";
-import { CabecalhoSecao } from "./inicio/ui";
+import { Abas, CabecalhoSecao } from "./inicio/ui";
 
 type Ordenacao = NonNullable<FiltrosItens["ordenar"]>;
 type Direcao = NonNullable<FiltrosItens["direcao"]>;
@@ -146,15 +146,7 @@ export function ExplorarItens() {
   return (
     // pb: o fim da página não fica escondido atrás dos mascotes de plantão no canto.
     <div className="mx-auto max-w-6xl space-y-10 pb-44">
-      <CabecalhoSecao
-        nivel={1}
-        rotulo={t("Mercado da Steam", "Steam Market")}
-        titulo={t("Explorar itens", "Explore items")}
-        texto={t(
-          "Compare preço, movimento da semana e liquidez. Filtre por jogo, categoria e faixa de preço, e clique num item para ver o histórico e a previsão.",
-          "Compare price, weekly movement and liquidity. Filter by game, category and price range, and click an item to see its history and forecast.",
-        )}
-      />
+      <CabecalhoSecao nivel={1} titulo={t("Explorar itens", "Explore items")} />
 
       {/* Sem filtro, a página abre com o que mais se mexeu na semana, como na landing. */}
       {!filtrando && filtros.pagina === 1 && (
@@ -184,23 +176,19 @@ export function ExplorarItens() {
               ))}
             </GradeItens>
           ) : (
-            <Painel>
-              <Carregando texto={t("Carregando itens…", "Loading items…")} />
-            </Painel>
+            <Carregando texto={t("Carregando itens…", "Loading items…")} />
           )
         ) : isError ? (
-          <Painel>
-            <MensagemErro titulo={t("Não foi possível carregar os itens.", "Couldn't load the items.")} detalhe={t("Confira se a API está no ar.", "Check that the API is up.")} />
-          </Painel>
+          <MensagemErro titulo={t("Não foi possível carregar os itens.", "Couldn't load the items.")} />
         ) : !itens || itens.length === 0 ? (
-          <Painel className="flex flex-col items-center pb-8">
-            <MensagemErro titulo={t("Nenhum item encontrado.", "No items found.")} detalhe={t("Tente outro termo ou tire algum filtro.", "Try another term or remove a filter.")} />
+          <div className="flex flex-col items-center pb-8">
+            <MensagemErro titulo={t("Nenhum item encontrado.", "No items found.")} />
             {filtrando && (
               <button type="button" onClick={limpar} className="text-sm text-destaque underline-offset-4 hover:underline">
                 {t("Limpar filtros", "Clear filters")}
               </button>
             )}
-          </Painel>
+          </div>
         ) : (
           <div data-tour="resultados" className={`transition-opacity ${isPlaceholderData ? "opacity-60" : ""}`}>
             {filtros.visao === "grade" ? (
@@ -222,8 +210,8 @@ export function ExplorarItens() {
 
       <p className="text-xs text-apagado">
         {t(
-          "Preços em dólar (US$) do Mercado da Comunidade Steam, um ponto por dia. Variação e volume contam os últimos 7 dias com preço de cada item. As medalhas marcam os destaques da semana.",
-          "Prices in US dollars from the Steam Community Market, one point per day. Change and volume count each item's last 7 days with a price. Medals mark the week's highlights.",
+          "Preços em US$ do Mercado da Steam. Variação e volume são dos últimos 7 dias.",
+          "Prices in US$ from the Steam Market. Change and volume cover the last 7 days.",
         )}
       </p>
 
@@ -275,23 +263,22 @@ function BarraFiltros({
   const ativos = [filtros.jogo, filtros.categoria, filtros.faixa].filter(Boolean).length;
 
   return (
-    <Painel>
-      <div className="flex flex-wrap items-center gap-2 p-3 sm:p-4">
+    <div>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-borda pb-3">
         <CampoBusca key={limpezas} valorInicial={filtros.busca ?? ""} aoBuscar={(busca) => atualizar({ busca })} />
         <button
           type="button"
           data-tour="filtros"
           onClick={() => setAberto(!aberto)}
           aria-expanded={aberto}
-          className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors ${
-            aberto || ativos ? "border-destaque/60 text-destaque" : "border-borda text-suave hover:border-destaque/40 hover:text-texto"
-          }`}
+          className={`inline-flex items-center gap-2 text-sm transition-colors ${aberto || ativos ? "text-destaque" : "text-suave hover:text-texto"}`}
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
             <path d="M4 6h16M7 12h10M10 18h4" />
           </svg>
           {t("Filtros", "Filters")}
-          {ativos > 0 && <span className="grid size-5 place-items-center rounded-full bg-destaque font-mono text-[11px] text-fundo">{ativos}</span>}
+          {ativos > 0 && <span className="font-mono text-xs">{ativos}</span>}
+          <span aria-hidden className={`text-[10px] transition-transform duration-300 ${aberto ? "rotate-180" : ""}`}>▾</span>
         </button>
         <AlternarVisao visao={filtros.visao} aoMudar={(visao) => atualizar({ visao: visao === "grade" ? "" : visao })} />
       </div>
@@ -299,7 +286,7 @@ function BarraFiltros({
       {/* Abre e fecha deslizando: a linha da grade vai de 0fr a 1fr. */}
       <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${aberto ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
         <div className="overflow-hidden">
-          <div className="grid gap-6 border-t border-borda p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
+          <div className="grid gap-6 border-b border-borda py-5 sm:grid-cols-2 lg:grid-cols-4">
             <ColunaOpcoes
               rotulo={t("Jogo", "Game")}
               opcoes={[
@@ -351,8 +338,8 @@ function BarraFiltros({
         </div>
       </div>
 
-      <div className="flex min-h-11 flex-wrap items-center gap-2 border-t border-borda/60 px-3 py-2 sm:px-4">
-        <span className="mr-1 font-mono text-xs text-suave">{total !== undefined ? t(`${formatarInteiro(total)} itens`, `${formatarInteiro(total)} items`) : " "}</span>
+      <div className="flex min-h-10 flex-wrap items-center gap-x-4 gap-y-2 pt-3">
+        <span className="font-mono text-xs text-apagado">{total !== undefined ? t(`${formatarInteiro(total)} itens`, `${formatarInteiro(total)} items`) : " "}</span>
         {jogoAtivo && <EtiquetaFiltro aoTirar={() => atualizar({ jogo: "", categoria: "" })}>{jogoAtivo.nome}</EtiquetaFiltro>}
         {temaAtivo && <EtiquetaFiltro aoTirar={() => atualizar({ categoria: "" })}>{nomeDoTema(temaAtivo.nome)}</EtiquetaFiltro>}
         {filtros.faixa && <EtiquetaFiltro aoTirar={() => atualizar({ faixa: "" })}>{FAIXAS[filtros.faixa].rotulo()}</EtiquetaFiltro>}
@@ -362,7 +349,7 @@ function BarraFiltros({
           </button>
         )}
       </div>
-    </Painel>
+    </div>
   );
 }
 
@@ -395,46 +382,34 @@ function ColunaOpcoes({ rotulo, opcoes }: { rotulo: string; opcoes: Opcao[] }) {
   );
 }
 
-/** Filtro ativo, com o × para tirar. */
+/** Filtro ativo em texto verde, com o × para tirar. */
 function EtiquetaFiltro({ aoTirar, children }: { aoTirar: () => void; children: ReactNode }) {
   return (
-    <button
-      type="button"
-      onClick={aoTirar}
-      title={t("Tirar filtro", "Remove filter")}
-      className="inline-flex items-center gap-1.5 rounded-full border border-destaque/40 bg-destaque/10 px-2.5 py-1 text-xs text-destaque transition-colors hover:bg-destaque/20"
-    >
-      {children}
-      <span aria-hidden>×</span>
+    <button type="button" onClick={aoTirar} title={t("Tirar filtro", "Remove filter")} className="group inline-flex items-center gap-1 text-xs text-destaque">
+      <span className="group-hover:line-through">{children}</span>
+      <span aria-hidden className="text-apagado group-hover:text-destaque">×</span>
     </button>
   );
 }
 
 function AlternarVisao({ visao, aoMudar }: { visao: Visao; aoMudar: (visao: Visao) => void }) {
-  const opcoes: { valor: Visao; rotulo: string; icone: string }[] = [
-    { valor: "grade", rotulo: t("Grade", "Grid"), icone: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" },
-    { valor: "lista", rotulo: t("Lista", "List"), icone: "M4 6h16M4 12h16M4 18h16" },
-  ];
+  const icone = (d: string) => (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={d} />
+    </svg>
+  );
   return (
-    <div data-tour="visao" className="ml-auto flex rounded-lg border border-borda p-0.5" role="group" aria-label={t("Modo de exibição", "View mode")}>
-      {opcoes.map((opcao) => (
-        <button
-          key={opcao.valor}
-          type="button"
-          aria-pressed={visao === opcao.valor}
-          onClick={() => aoMudar(opcao.valor)}
-          title={opcao.rotulo}
-          className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs transition-colors ${
-            visao === opcao.valor ? "bg-painel-alto text-destaque" : "text-apagado hover:text-texto"
-          }`}
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d={opcao.icone} />
-          </svg>
-          <span className="hidden sm:inline">{opcao.rotulo}</span>
-        </button>
-      ))}
-    </div>
+    <Abas
+      data-tour="visao"
+      className="ml-auto"
+      rotulo={t("Modo de exibição", "View mode")}
+      valor={visao}
+      aoMudar={aoMudar}
+      opcoes={[
+        { valor: "grade", titulo: t("Grade", "Grid"), rotulo: icone("M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z") },
+        { valor: "lista", titulo: t("Lista", "List"), rotulo: icone("M4 6h16M4 12h16M4 18h16") },
+      ]}
+    />
   );
 }
 
@@ -451,8 +426,8 @@ function CampoBusca({ valorInicial, aoBuscar }: { valorInicial: string; aoBuscar
   }, [texto, valorInicial]);
 
   return (
-    <label data-tour="busca" className="flex w-full items-center gap-2 rounded-lg border border-borda bg-fundo px-3 py-2 transition-colors focus-within:border-destaque/50 sm:w-80">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-apagado" aria-hidden>
+    <label data-tour="busca" className="flex w-full items-center gap-2 py-1.5 text-apagado transition-colors focus-within:text-destaque sm:w-72">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
         <circle cx="11" cy="11" r="7" />
         <path d="m20 20-3.5-3.5" />
       </svg>
@@ -462,7 +437,7 @@ function CampoBusca({ valorInicial, aoBuscar }: { valorInicial: string; aoBuscar
         onChange={(evento) => setTexto(evento.target.value)}
         placeholder={t("Buscar item…", "Search item…")}
         aria-label={t("Buscar item", "Search item")}
-        className="w-full bg-transparent text-sm outline-none placeholder:text-apagado"
+        className="w-full bg-transparent text-sm text-texto outline-none placeholder:text-apagado"
       />
     </label>
   );
@@ -480,7 +455,7 @@ function TabelaItens({
   medalhas: Map<number, TipoMedalha>;
 }) {
   return (
-    <Painel className="overflow-x-auto">
+    <div className="overflow-x-auto">
       <table className="w-full min-w-[800px] text-left">
         <thead className="whitespace-nowrap">
           <tr className="border-b border-borda">
@@ -498,7 +473,7 @@ function TabelaItens({
           ))}
         </tbody>
       </table>
-    </Painel>
+    </div>
   );
 }
 
@@ -601,23 +576,18 @@ export function Tendencia({ pontos }: { pontos: PontoHistorico[] | undefined }) 
 
 function Paginacao({ pagina, total, aoMudar }: { pagina: number; total: number; aoMudar: (pagina: number) => void }) {
   const ultima = Math.ceil(total / POR_PAGINA);
-  const botao = "rounded-md border border-borda px-3 py-1.5 font-mono text-xs transition-colors enabled:hover:border-destaque/60 enabled:hover:text-destaque disabled:opacity-40";
+  const botao = "transition-colors enabled:hover:text-destaque disabled:opacity-30";
   return (
-    <div className="flex items-center justify-between rounded-xl border border-borda bg-painel p-3 sm:px-4">
-      <span className="font-mono text-xs text-suave">
-        {(pagina - 1) * POR_PAGINA + 1}–{Math.min(pagina * POR_PAGINA, total)} {t("de", "of")} {total}
+    <nav aria-label={t("Páginas", "Pages")} className="flex items-center justify-between border-t border-borda pt-4 font-mono text-xs text-suave">
+      <button type="button" className={botao} disabled={pagina <= 1} onClick={() => aoMudar(pagina - 1)}>
+        ← {t("Anterior", "Previous")}
+      </button>
+      <span className="text-apagado">
+        {pagina} / {ultima}
       </span>
-      <div className="flex items-center gap-2">
-        <span className="hidden font-mono text-xs text-apagado sm:inline">
-          {t(`página ${pagina} de ${ultima}`, `page ${pagina} of ${ultima}`)}
-        </span>
-        <button type="button" className={botao} disabled={pagina <= 1} onClick={() => aoMudar(pagina - 1)}>
-          {t("Anterior", "Previous")}
-        </button>
-        <button type="button" className={botao} disabled={pagina >= ultima} onClick={() => aoMudar(pagina + 1)}>
-          {t("Próxima", "Next")}
-        </button>
-      </div>
-    </div>
+      <button type="button" className={botao} disabled={pagina >= ultima} onClick={() => aoMudar(pagina + 1)}>
+        {t("Próxima", "Next")} →
+      </button>
+    </nav>
   );
 }
