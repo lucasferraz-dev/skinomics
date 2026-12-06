@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router";
 
 import { ErroApi } from "../api/cliente";
 import { type HorizontePrevisao, type ItemResumo, type PontoHistorico, useHistorico, useItem, usePrevisao } from "../api/itens";
-import { Carregando, MensagemErro, Painel, Rotulo, Variacao } from "../componentes/Basicos";
+import { Carregando, LuzBotao, MensagemErro, Painel, Rotulo, Variacao } from "../componentes/Basicos";
 import { BotaoCriarAlerta } from "../componentes/alertas/CriarAlerta";
 import { BotaoAcompanhar } from "../componentes/BotaoAcompanhar";
 import { CardItem } from "../componentes/CardItem";
@@ -28,7 +28,7 @@ import { LinhaIndicadores, type Indicador } from "./inicio/CardIndicador";
 import { motivoDaVitrine } from "./inicio/dados";
 import { useDestaquesDaSemana } from "./inicio/Destaques";
 import { Medalha } from "./inicio/Medalha";
-import { Abas, BotaoSecundario } from "./inicio/ui";
+import { Abas } from "./inicio/ui";
 
 const PERIODOS = { "7d": 7, "30d": 30, "90d": 90, "1a": 365, tudo: null } as const;
 type Periodo = keyof typeof PERIODOS;
@@ -252,9 +252,16 @@ function Hero({ item, medalha }: { item: ItemResumo; medalha?: Parameters<typeof
         <div data-tour="item-acompanhar" className="flex flex-wrap items-start gap-3">
           <BotaoAcompanhar itemId={item.id} />
           <BotaoCriarAlerta item={item} faixa={faixa} />
-          <BotaoSecundario href={urlSteam} icone={<span aria-hidden>↗</span>}>
+          <a
+            href={urlSteam}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group/botao relative inline-flex items-center gap-2 overflow-hidden rounded-md bg-destaque px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-fundo active:translate-y-px"
+          >
+            <LuzBotao forte />
             {t("Ver no Mercado da Steam", "View on the Steam Market")}
-          </BotaoSecundario>
+            <span aria-hidden>↗</span>
+          </a>
         </div>
       </div>
 
@@ -370,7 +377,7 @@ function ResumoPeriodo({ pontos }: { pontos: PontoHistorico[] }) {
 
   // Faixa no rodapé do gráfico: os números mudam junto com o período escolhido em cima dele.
   return (
-    <div className="mt-6 border-t border-borda pt-4">
+    <div className="mt-6">
       <p className="font-mono text-[11px] text-apagado">
         {t(`No período: ${formatarData(primeiro.data)} a ${formatarData(ultimo.data)}`, `In the period: ${formatarData(primeiro.data)} to ${formatarData(ultimo.data)}`)}
       </p>

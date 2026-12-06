@@ -16,7 +16,7 @@ export function ConfiancaPrevisao({ previsao, carregando = false, erro = false }
     <section
       aria-label={t("Confiança da previsão", "Forecast confidence")}
       aria-busy={carregando}
-      className="flex flex-wrap items-baseline justify-between gap-2 border-t border-borda pt-3"
+      className="flex flex-wrap items-baseline justify-between gap-2 pt-1"
     >
       <span className="text-sm text-suave">{t("Confiança nominal", "Nominal confidence")}</span>
       <span className={`font-mono ${confianca ? "text-lg text-destaque" : "text-xs text-suave"}`}>

@@ -112,7 +112,7 @@ export function CompraOuEspera({ item }: { item: ItemResumo }) {
         </div>
       </dl>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-borda pt-4 lg:col-span-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 lg:col-span-2">
         <p className="text-sm text-suave">
           {t("No Discord: ", "On Discord: ")}
           <span className="font-mono text-texto">{t("/preco", "/price")}</span>

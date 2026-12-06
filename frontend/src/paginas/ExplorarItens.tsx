@@ -264,7 +264,7 @@ function BarraFiltros({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-borda pb-3">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pb-3">
         <CampoBusca key={limpezas} valorInicial={filtros.busca ?? ""} aoBuscar={(busca) => atualizar({ busca })} />
         <button
           type="button"
@@ -286,7 +286,7 @@ function BarraFiltros({
       {/* Abre e fecha deslizando: a linha da grade vai de 0fr a 1fr. */}
       <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${aberto ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
         <div className="overflow-hidden">
-          <div className="grid gap-6 border-b border-borda py-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-6 py-5 sm:grid-cols-2 lg:grid-cols-4">
             <ColunaOpcoes
               rotulo={t("Jogo", "Game")}
               opcoes={[
@@ -578,7 +578,7 @@ function Paginacao({ pagina, total, aoMudar }: { pagina: number; total: number; 
   const ultima = Math.ceil(total / POR_PAGINA);
   const botao = "transition-colors enabled:hover:text-destaque disabled:opacity-30";
   return (
-    <nav aria-label={t("Páginas", "Pages")} className="flex items-center justify-between border-t border-borda pt-4 font-mono text-xs text-suave">
+    <nav aria-label={t("Páginas", "Pages")} className="flex items-center justify-between pt-4 font-mono text-xs text-suave">
       <button type="button" className={botao} disabled={pagina <= 1} onClick={() => aoMudar(pagina - 1)}>
         ← {t("Anterior", "Previous")}
       </button>

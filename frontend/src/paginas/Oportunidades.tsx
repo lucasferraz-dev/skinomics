@@ -118,7 +118,7 @@ export function Oportunidades() {
           )}
 
           {data.total > data.por_pagina && (
-            <nav aria-label={t("Páginas do ranking", "Ranking pages")} className="flex items-center justify-between border-t border-borda pt-4 font-mono text-xs text-suave">
+            <nav aria-label={t("Páginas do ranking", "Ranking pages")} className="flex items-center justify-between pt-4 font-mono text-xs text-suave">
               <button type="button" disabled={pagina <= 1} onClick={() => mudar(horizonte, pagina - 1)} className="transition-colors enabled:hover:text-destaque disabled:opacity-30">
                 ← {t("Anterior", "Previous")}
               </button>
@@ -248,7 +248,7 @@ function VitrineOportunidade({ item, horizonte }: { item: Oportunidade; horizont
             <span className="text-destaque">{formatarPreco(item.preco_previsto)}</span>
             <span className="sr-only">{t("preço de hoje e média prevista", "today's price and predicted average")}</span>
           </div>
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-borda pt-3">
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
             <SeloRisco risco={item.risco} titulo={item.motivos_risco.join(" ")} />
             <span className="font-mono text-[11px] text-apagado">
               {formatarDiaMes(item.janela_inicio)} a {formatarDiaMes(item.janela_fim)}
@@ -352,7 +352,7 @@ function MotivosRisco({ item }: { item: Oportunidade }) {
       <summary className="w-fit cursor-pointer list-none underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden" aria-label={t(`${RISCOS[item.risco].nome()} em ${item.nome}: ver motivos`, `${RISCOS[item.risco].nome()} on ${item.nome}: see reasons`)}>
         <SeloRisco risco={item.risco} />
       </summary>
-      <div className="mt-2 space-y-1.5 border-l border-borda pl-3 text-suave">
+      <div className="mt-2 space-y-1.5 text-suave">
         {item.motivos_risco.map((motivo) => <p key={motivo}>{motivo}</p>)}
         <p className="font-mono text-[11px] text-apagado">
           {t("Vendas por dia", "Sales per day")}: {item.volume_medio_7d === null ? "—" : formatarInteiro(Math.round(item.volume_medio_7d))}
@@ -398,7 +398,7 @@ function ComoLer({ ranking }: { ranking: RankingOportunidades | undefined }) {
   return (
     <section data-tv={t("Como ler", "How to read it")} className="space-y-6 pt-4">
       <h2 className="text-2xl titulo">{t("Como ler o ranking", "How to read the ranking")}</h2>
-      <dl className="grid gap-x-10 gap-y-5 border-t border-borda pt-6 md:grid-cols-3">
+      <dl className="grid gap-x-10 gap-y-5 pt-2 md:grid-cols-3">
         {termos.map(({ termo, texto }) => (
           <div key={termo} data-poleiro className="space-y-1.5">
             <dt className="text-sm text-texto">{termo}</dt>

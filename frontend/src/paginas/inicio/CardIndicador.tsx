@@ -90,11 +90,11 @@ export function CardIndicador({ rotulo, valor, detalhe, icone, para, verso, ades
  */
 export function LinhaIndicadores({ indicadores, ...resto }: { indicadores: Indicador[]; "data-tour"?: string; "data-tv"?: string }) {
   return (
-    <dl className="grid grid-cols-2 gap-y-6 border-y border-borda py-5 lg:grid-cols-4" {...resto}>
+    <dl className="grid grid-cols-2 gap-y-6 py-2 lg:grid-cols-4" {...resto}>
       {indicadores.map(({ rotulo, valor, detalhe, para }) => {
         const numero = <span className="titulo text-2xl leading-tight text-texto sm:text-3xl">{valor}</span>;
         return (
-          <div key={rotulo} className="min-w-0 border-borda px-5 first:pl-0 lg:border-l lg:first:border-l-0">
+          <div key={rotulo} className="min-w-0 pr-5">
             <dt className="text-xs text-apagado">{rotulo}</dt>
             <dd className="mt-1">
               {para ? (

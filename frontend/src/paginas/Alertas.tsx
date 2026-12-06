@@ -329,7 +329,7 @@ function CardVigiando({ alerta }: { alerta: Alerta }) {
           </div>
         </div>
 
-        <div className="mt-auto -ml-2 flex flex-wrap items-center gap-1 border-t border-borda pt-3">
+        <div className="mt-auto -ml-2 flex flex-wrap items-center gap-1 pt-1">
           {editando ? (
             <EditorAlvo alerta={alerta} aoFechar={() => setEditando(false)} />
           ) : (
@@ -384,7 +384,7 @@ function CardDisparado({ alerta }: { alerta: Alerta }) {
             {alerta.item.preco_atual !== null && t(`, hoje ${formatarPreco(alerta.item.preco_atual)}`, `, today ${formatarPreco(alerta.item.preco_atual)}`)}
           </p>
         </div>
-        <div className="mt-auto -ml-2 flex flex-wrap items-center gap-1 border-t border-borda pt-3">
+        <div className="mt-auto -ml-2 flex flex-wrap items-center gap-1 pt-1">
           {editando ? (
             <EditorAlvo alerta={alerta} aoFechar={() => setEditando(false)} />
           ) : (
@@ -464,7 +464,7 @@ function Acao({ children, onClick, disabled, perigo = false, tipo = "button" }: 
 /** O que não dá para adivinhar olhando a página: quando confere, quantas vezes avisa e onde. */
 function ComoFunciona() {
   return (
-    <p data-tv={t("Como funciona", "How it works")} className="max-w-2xl border-t border-borda pt-6 text-sm leading-relaxed text-suave">
+    <p data-tv={t("Como funciona", "How it works")} className="max-w-2xl pt-2 text-sm leading-relaxed text-suave">
       {t(
         "A Steam fecha um preço por dia, e os alertas são conferidos logo depois, de madrugada. Cada alerta avisa uma vez, no sino do topo, e para de vigiar. Não tem e-mail.",
         "Steam settles one price a day, and alerts are checked right after, overnight. Each alert notifies once, on the bell up top, and stops watching. There's no e-mail.",

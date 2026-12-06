@@ -145,7 +145,7 @@ export function MedidorSinal({ sinal, horizonte, dataBase, carregando }: { sinal
       </div>
 
       {leitura && (
-        <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-borda pt-3 text-center">
+        <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
           {(
             [
               [t("Pior caso", "Worst case"), leitura.piso],

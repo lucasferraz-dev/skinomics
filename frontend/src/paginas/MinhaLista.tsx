@@ -117,11 +117,11 @@ function Destaque({ item, rotulo }: { item: ItemAcompanhado & { variacao_desde_i
           )}
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4 border-t border-borda p-5 sm:border-t-0 sm:border-l">
+        <div className="flex min-w-0 flex-col gap-4 p-5">
           <Rotulo destaque>{rotulo}</Rotulo>
           <p className="line-clamp-2 text-base leading-snug group-hover:text-destaque">{item.nome}</p>
           <p className={`font-mono text-5xl leading-none ${subiu ? "text-destaque" : "text-queda"}`}>{formatarVariacao(item.variacao_desde_inclusao)}</p>
-          <div className="mt-auto space-y-1 border-t border-borda pt-3 font-mono text-xs text-suave">
+          <div className="mt-auto space-y-1 pt-1 font-mono text-xs text-suave">
             <p>
               {item.preco_inclusao !== null && formatarPreco(item.preco_inclusao)}
               <span className="px-2 text-apagado" aria-hidden>→</span>

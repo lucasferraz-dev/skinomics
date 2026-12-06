@@ -126,9 +126,9 @@ export function Transparencia() {
         <CabecalhoSecao
           titulo={t("De onde vêm os números.", "Where the numbers come from.")}
         />
-        <dl data-tour="transparencia" className="border-b border-borda">
+        <dl data-tour="transparencia">
           {COMPROMISSOS.map(({ titulo, texto }) => (
-            <div key={titulo} data-poleiro className="grid gap-2 border-t border-borda py-6 md:grid-cols-[16rem_1fr] md:gap-10">
+            <div key={titulo} data-poleiro className="grid gap-2 py-5 md:grid-cols-[16rem_1fr] md:gap-10">
               <dt className="text-lg text-texto">{titulo}</dt>
               <dd className="max-w-2xl text-suave">{texto || <TextoQualidade />}</dd>
             </div>
@@ -179,7 +179,7 @@ export function Faq() {
     <section id="faq" data-tv={t("Perguntas frequentes", "Frequently asked questions")} data-tv-chave="faq" className="scroll-mt-32 py-14 sm:py-28">
       <Container className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
         <h2 data-poleiro="texto" className="text-4xl titulo sm:text-5xl">{t("Perguntas frequentes", "Frequently asked questions")}</h2>
-        <div data-poleiro className="divide-y divide-borda border-y border-borda">
+        <div data-poleiro className="space-y-1">
           {PERGUNTAS.map(({ pergunta, resposta }) => (
             <details key={pergunta} className="group py-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg">

@@ -67,7 +67,7 @@ function TerminalItem({
         <div className="font-mono text-xs">{detalhe}</div>
       </div>
       <Sparkline valores={pontos?.map((ponto) => ponto.preco) ?? []} largura={220} altura={44} />
-      <p className="border-t border-borda pt-3 font-mono text-[11px] text-apagado">{rodape}</p>
+      <p className="pt-1 font-mono text-[11px] text-apagado">{rodape}</p>
     </div>
   ) : semDados ? (
     <p className="p-4 text-sm text-suave">{semDados}</p>
