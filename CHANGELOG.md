@@ -4,6 +4,7 @@
 
 ### Adicionado
 
+- Diagnóstico do último período de validação do CS2 (choque da atualização de trocas de out/2025) e novo teste dos itens irmãos com 531 itens, descartado (`docs/ml-integracao.md`).
 - Dois experimentos do CS2 na tabela de `docs/ml-integracao.md`: treinar junto com o TF2 (descartado) e
   ampliar de 208 para 531 itens de treino (melhora o 7 dias, piora o 15 dias).
 - Workflow `manter-api-acordada`: acessa o `/health` da API a cada 10 minutos, para o Render Free
