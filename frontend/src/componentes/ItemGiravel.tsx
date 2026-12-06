@@ -1,7 +1,5 @@
 import { type CSSProperties, useEffect, useRef } from "react";
 
-import { t } from "../lib/idioma";
-
 // Quanto o item vira, em graus, com o mouse em cima e quando é arrastado.
 const MAX_HOVER = { x: 14, y: 24 };
 const MAX_ARRASTO = 40;
@@ -18,6 +16,10 @@ export function ItemGiravel({ src, alt, className = "" }: { src: string; alt: st
   useEffect(() => {
     const el = caixa.current;
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // O mouse conta no card inteiro em volta do item, não só no quadrado da imagem.
+    const area = el.parentElement ?? el;
+    area.style.cursor = "grab";
+    area.style.touchAction = "pan-y";
 
     const alvo = { x: 0, y: 0, gx: 50, gy: 30, brilho: 0 };
     const atual = { ...alvo };
@@ -44,11 +46,13 @@ export function ItemGiravel({ src, alt, className = "" }: { src: string; alt: st
     };
 
     const mover = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect();
+      const r = area.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width;
       const py = (e.clientY - r.top) / r.height;
-      alvo.gx = px * 100;
-      alvo.gy = py * 100;
+      // O reflexo fica na imagem, então a posição dele é medida no quadrado dela.
+      const ri = el.getBoundingClientRect();
+      alvo.gx = ((e.clientX - ri.left) / ri.width) * 100;
+      alvo.gy = ((e.clientY - ri.top) / ri.height) * 100;
       alvo.brilho = 1;
       if (arrasto) {
         alvo.y = Math.max(-MAX_ARRASTO, Math.min(MAX_ARRASTO, arrasto.ry0 + (e.clientX - arrasto.x0) * 0.35));
@@ -60,7 +64,7 @@ export function ItemGiravel({ src, alt, className = "" }: { src: string; alt: st
     };
     const soltar = () => {
       arrasto = null;
-      el.style.cursor = "";
+      area.style.cursor = "grab";
     };
     const sair = () => {
       soltar();
@@ -68,9 +72,11 @@ export function ItemGiravel({ src, alt, className = "" }: { src: string; alt: st
       animar();
     };
     const apertar = (e: PointerEvent) => {
+      // Botões e links do card (como "Outro item") continuam só clicáveis.
+      if ((e.target as Element).closest("a, button")) return;
       arrasto = { x0: e.clientX, ry0: alvo.y };
-      el.style.cursor = "grabbing";
-      el.setPointerCapture(e.pointerId);
+      area.style.cursor = "grabbing";
+      area.setPointerCapture(e.pointerId);
     };
     const levantar = (e: PointerEvent) => {
       soltar();
@@ -78,18 +84,18 @@ export function ItemGiravel({ src, alt, className = "" }: { src: string; alt: st
       if (e.pointerType !== "mouse") sair();
     };
 
-    el.addEventListener("pointermove", mover);
-    el.addEventListener("pointerdown", apertar);
-    el.addEventListener("pointerup", levantar);
-    el.addEventListener("pointercancel", sair);
-    el.addEventListener("pointerleave", sair);
+    area.addEventListener("pointermove", mover);
+    area.addEventListener("pointerdown", apertar);
+    area.addEventListener("pointerup", levantar);
+    area.addEventListener("pointercancel", sair);
+    area.addEventListener("pointerleave", sair);
     return () => {
       cancelAnimationFrame(quadro);
-      el.removeEventListener("pointermove", mover);
-      el.removeEventListener("pointerdown", apertar);
-      el.removeEventListener("pointerup", levantar);
-      el.removeEventListener("pointercancel", sair);
-      el.removeEventListener("pointerleave", sair);
+      area.removeEventListener("pointermove", mover);
+      area.removeEventListener("pointerdown", apertar);
+      area.removeEventListener("pointerup", levantar);
+      area.removeEventListener("pointercancel", sair);
+      area.removeEventListener("pointerleave", sair);
     };
   }, []);
 
@@ -103,8 +109,7 @@ export function ItemGiravel({ src, alt, className = "" }: { src: string; alt: st
   return (
     <div
       ref={caixa}
-      title={t("Arraste para girar", "Drag to turn")}
-      className={`group/giro cursor-grab touch-pan-y [perspective:900px] ${className}`}
+      className={`pointer-events-none [perspective:900px] ${className}`}
     >
       {/* Sombra no chão: anda para o lado oposto ao giro. */}
       <div
