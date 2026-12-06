@@ -75,7 +75,7 @@ export function LuzBotao({ forte = false }: { forte?: boolean }) {
   return (
     <span
       aria-hidden
-      className={`pointer-events-none absolute inset-y-0 left-0 w-2/5 -translate-x-full -skew-x-12 bg-linear-to-r from-transparent to-transparent transition-none group-hover/botao:translate-x-[300%] group-hover/botao:transition-transform group-hover/botao:duration-700 group-hover/botao:ease-out ${
+      className={`pointer-events-none absolute inset-y-0 left-0 w-1/2 -translate-x-full -skew-x-12 bg-linear-to-r from-transparent to-transparent transition-none group-hover/botao:translate-x-[300%] group-hover/botao:transition-transform group-hover/botao:duration-[1400ms] group-hover/botao:ease-in-out ${
         forte ? "via-white/50" : "via-white/15"
       }`}
     />
