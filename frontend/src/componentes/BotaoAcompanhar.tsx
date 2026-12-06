@@ -1,12 +1,13 @@
 import { t } from "../lib/idioma";
 import { Link } from "react-router";
 
+import { LuzBotao } from "./Basicos";
 import { useUsuario } from "../api/auth";
 import { ErroApi } from "../api/cliente";
 import { useAlternarAcompanhamento, useMinhaLista } from "../api/minhaLista";
 
 const base =
-  "inline-flex cursor-pointer items-center gap-2 py-2 text-sm whitespace-nowrap transition-colors disabled:opacity-60";
+  "group/botao relative inline-flex cursor-pointer items-center gap-2 overflow-hidden rounded-md border px-4 py-2.5 text-sm whitespace-nowrap transition-colors active:translate-y-px disabled:opacity-60";
 
 function IconeMarcador({ cheio }: { cheio: boolean }) {
   return (
@@ -25,7 +26,8 @@ export function BotaoAcompanhar({ itemId }: { itemId: number }) {
   if (carregandoUsuario) return null;
   if (!usuario) {
     return (
-      <Link to="/entrar" className={`${base} text-suave hover:text-texto`}>
+      <Link to="/entrar" className={`${base} border-white/20 text-suave`}>
+        <LuzBotao />
         <IconeMarcador cheio={false} />
         {t("Acompanhar", "Follow")}
       </Link>
@@ -45,10 +47,11 @@ export function BotaoAcompanhar({ itemId }: { itemId: number }) {
         onClick={() => alternar.mutate({ itemId, acompanhar: !acompanhando })}
         className={`${base} ${
           acompanhando
-            ? "font-medium text-destaque"
-            : "text-suave enabled:hover:text-texto"
+            ? "border-destaque/50 text-destaque"
+            : "border-white/20 text-suave"
         }`}
       >
+        <LuzBotao />
         <IconeMarcador cheio={acompanhando} />
         {acompanhando ? t("Acompanhando", "Following") : t("Acompanhar", "Follow")}
       </button>

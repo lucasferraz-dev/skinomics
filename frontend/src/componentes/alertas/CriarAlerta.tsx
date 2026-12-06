@@ -6,7 +6,7 @@ import { useUsuario } from "../../api/auth";
 import type { ItemResumo } from "../../api/itens";
 import { t } from "../../lib/idioma";
 import { formatarPreco, formatarVariacao } from "../../lib/formato";
-import { Rotulo } from "../Basicos";
+import { LuzBotao, Rotulo } from "../Basicos";
 
 export function IconeSino({ tamanho = 15, cheio = false }: { tamanho?: number; cheio?: boolean }) {
   return (
@@ -146,7 +146,7 @@ export function FormAlerta({ item, faixa, aoCriar }: {
 }
 
 const base =
-  "inline-flex cursor-pointer items-center gap-2 py-2 text-sm whitespace-nowrap transition-colors";
+  "group/botao relative inline-flex cursor-pointer items-center gap-2 overflow-hidden rounded-md border px-4 py-2.5 text-sm whitespace-nowrap transition-colors active:translate-y-px";
 
 /** Botão "Criar alerta" do detalhe do item, ao lado de Acompanhar. Abre o formulário num balão. */
 export function BotaoCriarAlerta({ item, faixa }: { item: ItemResumo; faixa?: { inferior: number; superior: number } }) {
@@ -173,7 +173,8 @@ export function BotaoCriarAlerta({ item, faixa }: { item: ItemResumo; faixa?: { 
   if (isPending) return null;
   if (!usuario) {
     return (
-      <Link to="/entrar" className={`${base} text-suave hover:text-texto`}>
+      <Link to="/entrar" className={`${base} border-white/20 text-suave`}>
+        <LuzBotao />
         <IconeSino />
         {t("Criar alerta", "Create alert")}
       </Link>
@@ -191,8 +192,9 @@ export function BotaoCriarAlerta({ item, faixa }: { item: ItemResumo; faixa?: { 
           setAberto(!aberto);
           setCriado(false);
         }}
-        className={`${base} ${doItem ? "font-medium text-destaque" : "text-suave hover:text-texto"}`}
+        className={`${base} ${doItem ? "border-destaque/50 text-destaque" : "border-white/20 text-suave"}`}
       >
+        <LuzBotao />
         <IconeSino cheio={doItem > 0} />
         {doItem ? t(`${doItem} ${doItem === 1 ? "alerta" : "alertas"}`, `${doItem} ${doItem === 1 ? "alert" : "alerts"}`) : t("Criar alerta", "Create alert")}
       </button>

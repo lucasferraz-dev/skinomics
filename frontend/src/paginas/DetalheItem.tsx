@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router";
 
 import { ErroApi } from "../api/cliente";
 import { type HorizontePrevisao, type ItemResumo, type PontoHistorico, useHistorico, useItem, usePrevisao } from "../api/itens";
-import { Carregando, MensagemErro, Painel, Rotulo, Variacao } from "../componentes/Basicos";
+import { Carregando, LuzBotao, MensagemErro, Rotulo, Variacao } from "../componentes/Basicos";
 import { BotaoCriarAlerta } from "../componentes/alertas/CriarAlerta";
 import { BotaoAcompanhar } from "../componentes/BotaoAcompanhar";
 import { CardItem } from "../componentes/CardItem";
@@ -28,7 +28,7 @@ import { LinhaIndicadores, type Indicador } from "./inicio/CardIndicador";
 import { motivoDaVitrine } from "./inicio/dados";
 import { useDestaquesDaSemana } from "./inicio/Destaques";
 import { Medalha } from "./inicio/Medalha";
-import { Abas, BotaoSecundario } from "./inicio/ui";
+import { Abas } from "./inicio/ui";
 
 const PERIODOS = { "7d": 7, "30d": 30, "90d": 90, "1a": 365, tudo: null } as const;
 type Periodo = keyof typeof PERIODOS;
@@ -119,9 +119,8 @@ function Conteudo({ item }: { item: ItemResumo }) {
 
       <CompraOuEspera item={item} />
 
-      <div data-tv={t("Gráfico e previsão", "Chart and forecast")} className="grid gap-4 lg:grid-cols-[1fr_300px]">
-        {/* flex-col: o gráfico cresce até a altura da coluna do lado, sem vão embaixo. */}
-        <Painel data-tour="item-grafico" className="flex flex-col rounded-2xl p-4 sm:p-6">
+      <div data-tv={t("Gráfico e previsão", "Chart and forecast")} className="grid gap-12 lg:grid-cols-[1fr_300px] lg:items-start lg:gap-14">
+        <section data-tour="item-grafico">
           <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
             <Rotulo destaque>{t("Histórico de preço", "Price history")}</Rotulo>
             <Abas
@@ -135,7 +134,7 @@ function Conteudo({ item }: { item: ItemResumo }) {
             />
           </div>
 
-          <div className="flex min-h-80 flex-1 flex-col">
+          <div className="min-h-80">
             {item.data_preco === null ? (
               <MensagemErro titulo={t("Este item ainda não tem preços coletados.", "This item has no collected prices yet.")} />
             ) : historico.isPending ? (
@@ -143,14 +142,14 @@ function Conteudo({ item }: { item: ItemResumo }) {
             ) : historico.isError ? (
               <MensagemErro titulo={t("Não foi possível carregar o histórico.", "Couldn't load the history.")} />
             ) : (
-              <GraficoHistorico pontos={historico.data} previsao={previsao.data} />
+              <GraficoHistorico pontos={historico.data} previsao={previsao.data} altura={500} />
             )}
           </div>
 
           {historico.data && historico.data.length > 0 && <ResumoPeriodo pontos={historico.data} />}
-        </Painel>
+        </section>
 
-        <aside className="space-y-4">
+        <aside className="space-y-12">
           <MedidorSinal sinal={sinal} horizonte={horizonte} dataBase={previsao.data?.data_base} carregando={previsao.isPending} />
           <div data-tour="item-previsao">
             <PrevisaoPreco
@@ -252,9 +251,16 @@ function Hero({ item, medalha }: { item: ItemResumo; medalha?: Parameters<typeof
         <div data-tour="item-acompanhar" className="flex flex-wrap items-start gap-3">
           <BotaoAcompanhar itemId={item.id} />
           <BotaoCriarAlerta item={item} faixa={faixa} />
-          <BotaoSecundario href={urlSteam} icone={<span aria-hidden>↗</span>}>
+          <a
+            href={urlSteam}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group/botao relative inline-flex items-center gap-2 overflow-hidden rounded-md bg-destaque px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-fundo active:translate-y-px"
+          >
+            <LuzBotao forte />
             {t("Ver no Mercado da Steam", "View on the Steam Market")}
-          </BotaoSecundario>
+            <span aria-hidden>↗</span>
+          </a>
         </div>
       </div>
 
@@ -356,21 +362,20 @@ function Indicadores({ item }: { item: ItemResumo }) {
 }
 
 function ResumoPeriodo({ pontos }: { pontos: PontoHistorico[] }) {
-  const precos = pontos.map((ponto) => ponto.preco);
   const primeiro = pontos[0]!;
   const ultimo = pontos.at(-1)!;
   const volumeTotal = pontos.reduce((soma, ponto) => soma + ponto.volume, 0);
 
   const linhas: [string, ReactNode][] = [
     [t("Variação", "Change"), <Variacao valor={ultimo.preco / primeiro.preco - 1} />],
-    [t("Mínimo", "Low"), formatarPreco(Math.min(...precos))],
-    [t("Máximo", "High"), formatarPreco(Math.max(...precos))],
-    [t("Volume médio / dia", "Avg. volume / day"), formatarInteiro(Math.round(volumeTotal / pontos.length))],
+    [t("Vendas no período", "Sales in the period"), formatarInteiro(volumeTotal)],
+    [t("Média por dia", "Daily average"), formatarInteiro(Math.round(volumeTotal / pontos.length))],
+    [t("Dias sem venda", "Days without sales"), formatarInteiro(pontos.filter((ponto) => ponto.preenchido).length)],
   ];
 
-  // Faixa no rodapé do gráfico: os números mudam junto com o período escolhido em cima dele.
+  // Embaixo do gráfico: o mínimo e o máximo já estão escritos na linha; aqui vai o que ela não mostra.
   return (
-    <div className="mt-6 border-t border-borda pt-4">
+    <div className="mt-6">
       <p className="font-mono text-[11px] text-apagado">
         {t(`No período: ${formatarData(primeiro.data)} a ${formatarData(ultimo.data)}`, `In the period: ${formatarData(primeiro.data)} to ${formatarData(ultimo.data)}`)}
       </p>

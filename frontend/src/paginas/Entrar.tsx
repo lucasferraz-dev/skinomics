@@ -52,7 +52,7 @@ export function Entrar() {
             {t("Continuar na Steam", "Continue on Steam")} <span aria-hidden>↗</span>
           </a>
 
-          <dl className="divide-y divide-borda border-y border-borda">
+          <dl className="space-y-1">
             {O_QUE_LEMOS().map(([titulo, texto]) => (
               <div key={titulo} className="grid grid-cols-[6rem_1fr] gap-4 py-3 text-sm">
                 <dt className="text-texto">{titulo}</dt>

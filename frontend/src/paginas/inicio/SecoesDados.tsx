@@ -73,7 +73,7 @@ export function PreviaDaPlataforma() {
               <PrevisaoVitrine itemId={item?.id} />
             </div>
 
-            <p className="border-t border-borda px-4 py-3 text-xs text-apagado sm:px-6">
+            <p className="px-4 py-3 text-xs text-apagado sm:px-6">
               {t("Dados reais do Mercado da Comunidade Steam", "Real data from the Steam Community Market")}
               {item?.data_preco ? t(`, atualizados até ${formatarData(item.data_preco)}`, `, updated through ${formatarData(item.data_preco)}`) : ""}{t(". Preços em dólar (US$).", ". Prices in US dollars.")}
             </p>
@@ -109,7 +109,7 @@ function PrevisaoVitrine({ itemId }: { itemId: number | undefined }) {
       : [];
 
   return (
-    <aside className="space-y-4 border-t border-borda pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+    <aside className="space-y-4 pt-5 lg:pt-0 lg:pl-6">
       <Rotulo>{t("Previsão para 7 dias", "7-day forecast")}</Rotulo>
       {!previsao ? (
         <Carregando />
@@ -121,7 +121,7 @@ function PrevisaoVitrine({ itemId }: { itemId: number | undefined }) {
               <Variacao valor={previsao.variacao_prevista} /> <span className="text-apagado">{t("em relação a hoje", "vs. today")}</span>
             </p>
           </div>
-          <dl className="space-y-2 border-t border-borda pt-4 text-sm">
+          <dl className="space-y-2 pt-2 text-sm">
             {linhas.map(([rotulo, valor]) => (
               <div key={rotulo} className="flex justify-between gap-3">
                 <dt className="whitespace-nowrap text-suave">{rotulo}</dt>
