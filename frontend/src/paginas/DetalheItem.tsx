@@ -119,9 +119,8 @@ function Conteudo({ item }: { item: ItemResumo }) {
 
       <CompraOuEspera item={item} />
 
-      <div data-tv={t("Gráfico e previsão", "Chart and forecast")} className="grid gap-12 lg:grid-cols-[1fr_300px] lg:gap-14">
-        {/* flex-col: o gráfico cresce até a altura da coluna do lado, sem vão embaixo. */}
-        <section data-tour="item-grafico" className="flex flex-col">
+      <div data-tv={t("Gráfico e previsão", "Chart and forecast")} className="grid gap-12 lg:grid-cols-[1fr_300px] lg:items-start lg:gap-14">
+        <section data-tour="item-grafico">
           <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
             <Rotulo destaque>{t("Histórico de preço", "Price history")}</Rotulo>
             <Abas
@@ -135,7 +134,7 @@ function Conteudo({ item }: { item: ItemResumo }) {
             />
           </div>
 
-          <div className="flex min-h-80 flex-1 flex-col">
+          <div className="min-h-80">
             {item.data_preco === null ? (
               <MensagemErro titulo={t("Este item ainda não tem preços coletados.", "This item has no collected prices yet.")} />
             ) : historico.isPending ? (
@@ -363,19 +362,18 @@ function Indicadores({ item }: { item: ItemResumo }) {
 }
 
 function ResumoPeriodo({ pontos }: { pontos: PontoHistorico[] }) {
-  const precos = pontos.map((ponto) => ponto.preco);
   const primeiro = pontos[0]!;
   const ultimo = pontos.at(-1)!;
   const volumeTotal = pontos.reduce((soma, ponto) => soma + ponto.volume, 0);
 
   const linhas: [string, ReactNode][] = [
     [t("Variação", "Change"), <Variacao valor={ultimo.preco / primeiro.preco - 1} />],
-    [t("Mínimo", "Low"), formatarPreco(Math.min(...precos))],
-    [t("Máximo", "High"), formatarPreco(Math.max(...precos))],
-    [t("Volume médio / dia", "Avg. volume / day"), formatarInteiro(Math.round(volumeTotal / pontos.length))],
+    [t("Vendas no período", "Sales in the period"), formatarInteiro(volumeTotal)],
+    [t("Vendas por dia, em média", "Sales per day, on average"), formatarInteiro(Math.round(volumeTotal / pontos.length))],
+    [t("Dias sem venda", "Days without sales"), formatarInteiro(pontos.filter((ponto) => ponto.preenchido).length)],
   ];
 
-  // Faixa no rodapé do gráfico: os números mudam junto com o período escolhido em cima dele.
+  // Embaixo do gráfico: o mínimo e o máximo já estão escritos na linha; aqui vai o que ela não mostra.
   return (
     <div className="mt-6">
       <p className="font-mono text-[11px] text-apagado">
