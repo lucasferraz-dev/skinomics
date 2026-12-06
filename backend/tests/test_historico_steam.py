@@ -246,12 +246,16 @@ def test_imagem_do_cs2_sai_do_csgo_api_e_so_a_que_falta_vai_a_steam(sessao: Sess
         [faca, luva],
         appid=CS2,
         imagens_cs2=lambda: {faca: "https://img/faca"},
+        cores_cs2=lambda: {faca: "#eb4b4b"},
     )
 
     icones = dict(sessao.execute(select(Item.market_hash_name, Item.icon_url)).all())
     assert icones[faca] == "https://img/faca"
     assert icones[luva] == "https://community.cloudflare.steamstatic.com/economy/image/da-steam"
     assert len(paginas) == 1 and "Sport%20Gloves" in paginas[0]
+    cores = dict(sessao.execute(select(Item.market_hash_name, Item.raridade)).all())
+    assert cores[faca] == "#eb4b4b"
+    assert cores[luva] is None
 
 
 def test_csgo_api_fora_do_ar_cai_na_steam(sessao: Session) -> None:
