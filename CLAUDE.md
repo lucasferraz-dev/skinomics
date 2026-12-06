@@ -187,10 +187,10 @@ do item, tipo de item, calendário por mês, calendário de eventos (`ml/eventos
 (mesma skin em outro desgaste/StatTrak) foram **descartados**.
 
 Ideias ainda não feitas, da mais promissora para a menos:
-1. **Ampliação para 547 itens de treino** (`itens_cs2_treino.txt`, com Minimal Wear, StatTrak e cápsulas
-   de adesivo). **Em andamento:** a coleta começou em 29/11 e continua com `--pendentes` (comando em
-   [docs/coleta-diaria.md](docs/coleta-diaria.md)). Depois, comparar 208 contra 547 itens e, se ganhar,
-   testar de novo os itens irmãos, que agora vão existir para quase toda skin.
+1. ~~Ampliação para 531 itens de treino~~ **feita em 05/12/2026** (adotada no 7 dias; o 15 dias ficou
+   com 208). Os itens irmãos foram testados de novo com 79% das linhas tendo irmão e **empataram outra
+   vez** (descartados). O último período de validação baixo (~4%) é o choque da atualização de trocas de
+   out/2025, não defeito do modelo (diagnóstico em docs/ml-integracao.md).
 2. **Preço em mercados de fora** (Buff163, CSFloat, Skinport): o preço da Steam costuma seguir esses
    mercados com atraso, então é a ideia com mais chance de dar um salto grande. **Coleta começou em
    04/12/2026** (`app.coleta.precos_externos`, tabela `preco_externo`, ver docs/coleta-diaria.md); a fonte
@@ -198,7 +198,7 @@ Ideias ainda não feitas, da mais promissora para a menos:
    A API da Skinport direto fica atrás de um desafio do Cloudflare; não tentar contornar.
 3. **Ofertas abertas no mercado da Steam** (quantidade de ordens de compra e venda): antecipa movimento,
    mas hoje não é coletado e gasta mais um pedido por item, pesando no limite de 429.
-4. **Média do HGB com o LightGBM:** barato de testar; costuma tirar só uns décimos de erro.
+4. ~~Média do HGB com o LightGBM~~ **testada em 05/12/2026 e descartada**: o modelo de produção sozinho ganha.
 5. **Jogadores ativos do CS2 por dia** como termômetro do mercado: precisa de uma fonte de histórico.
 6. **Features por hora** (pico de poucas horas, volume do último dia): a coleta guarda os pontos por
    hora do último mês desde 04/12/2026 em `%LOCALAPPDATA%\Skinomics\horas` (`app/coleta/horas.py`).
