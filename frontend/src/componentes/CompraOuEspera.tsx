@@ -1,6 +1,6 @@
 import { type HorizontePrevisao, type ItemResumo, useHistorico, usePrevisao } from "../api/itens";
 import { type Decisao, decidir, type MotivoSemLeitura, type Veredito } from "../lib/decisao";
-import { diasAntes, formatarPreco, formatarVariacao } from "../lib/formato";
+import { diasAntes } from "../lib/formato";
 import { t } from "../lib/idioma";
 import { sinalDoModelo, TAXA_STEAM } from "../lib/sinal";
 import { Rotulo } from "./Basicos";
@@ -25,27 +25,24 @@ const SEM_LEITURA: Record<MotivoSemLeitura, () => string> = {
   incerteza_alta: () => t("A previsão está incerta demais para uma resposta.", "The forecast is too uncertain for an answer."),
 };
 
+// Uma frase só: o motivo principal da resposta. Os números ficam embaixo, para quem quiser conferir.
 function explicacao(decisao: Decisao): string {
   if (decisao.veredito === "sem_leitura") return SEM_LEITURA[decisao.motivo ?? "sem_previsao"]();
-  const barato = (decisao.maisBaratoQue ?? 0) >= 0.7;
-  const caro = (decisao.maisBaratoQue ?? 1) <= 0.3;
-  const sobe = (decisao.chanceSubir ?? 0) >= 0.5;
-  const preco = barato ? t("Está barato perto dos últimos 90 dias", "It's cheap compared to the last 90 days")
-    : caro ? t("Está caro perto dos últimos 90 dias", "It's expensive compared to the last 90 days")
-    : t("Está num preço comum para os últimos 90 dias", "It's at a typical price for the last 90 days");
-  const rumo = sobe ? t("e o modelo vê mais chance de subir do que de cair.", "and the model sees more chance of rising than falling.")
-    : t("e o modelo não vê alta pela frente.", "and the model doesn't see a rise ahead.");
-  // Quase sempre a alta de uma semana não paga a taxa: a resposta vale para quem quer o item, não para revender.
-  const revenda = (decisao.chanceLucro ?? 0) < 0.1
-    ? t(" Para usar ou guardar, vale a leitura; para revender em uma semana, a taxa da Steam come o ganho.", " To use or hold, the reading stands; to resell within a week, the Steam fee eats the gain.")
-    : "";
-  return `${preco} ${rumo}${revenda}`;
+  if (decisao.veredito === "comprar") return t("Está barato perto dos últimos 90 dias e o modelo espera alta.", "It's cheap compared to the last 90 days and the model expects a rise.");
+  if (decisao.veredito === "esperar") {
+    return (decisao.maisBaratoQue ?? 1) <= 0.3
+      ? t("Está caro perto dos últimos 90 dias.", "It's expensive compared to the last 90 days.")
+      : t("O modelo vê pouca chance de subir nesta semana.", "The model sees little chance of a rise this week.");
+  }
+  return t("Nada indica que o preço vá mudar muito nesta semana.", "Nothing suggests the price will move much this week.");
 }
 
-function Barra({ fracao, cor }: { fracao: number; cor: string }) {
+function Numero({ valor, rotulo }: { valor: string; rotulo: string }) {
   return (
-    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-painel-alto" aria-hidden>
-      <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${Math.round(fracao * 100)}%`, background: cor }} />
+    // dt antes do dd no HTML (leitor de tela lê o nome primeiro); na tela o número vem em cima.
+    <div className="flex flex-col-reverse justify-end gap-1.5">
+      <dt className="text-sm text-suave">{rotulo}</dt>
+      <dd className="titulo text-3xl leading-none">{valor}</dd>
     </div>
   );
 }
@@ -70,62 +67,37 @@ export function CompraOuEspera({ item }: { item: ItemResumo }) {
     TAXA_STEAM,
   );
   const visual = VEREDITO[decisao.veredito];
-  const lucroEm = previsao.data?.preco_base != null ? previsao.data.preco_base * (1 + TAXA_STEAM) : null;
+  const comNumeros = !carregando && decisao.veredito !== "sem_leitura";
 
   return (
-    <section data-tour="item-decisao" data-tv={t("Compro ou espero?", "Buy or wait?")} className="grid gap-6 lg:grid-cols-[1fr_1.4fr] lg:items-center">
+    <section data-tour="item-decisao" data-tv={t("Compro ou espero?", "Buy or wait?")} className="grid gap-8 lg:grid-cols-2 lg:items-end">
       <div className="space-y-2">
         <Rotulo destaque>{t("Compro agora ou espero?", "Buy now or wait?")}</Rotulo>
-        <p className="text-3xl leading-tight titulo" style={{ color: carregando ? "var(--color-apagado)" : visual.cor }}>
+        <p className="text-4xl leading-tight titulo" style={{ color: carregando ? "var(--color-apagado)" : visual.cor }}>
           {carregando ? t("Pensando…", "Thinking…") : visual.titulo()}
         </p>
-        <p className="text-sm leading-relaxed text-suave">{carregando ? " " : explicacao(decisao)}</p>
+        <p className="max-w-md text-suave">{carregando ? " " : explicacao(decisao)}</p>
       </div>
 
-      <dl className="grid gap-4 sm:grid-cols-3">
-        <div>
-          <dt className="text-xs text-suave">{t("Comparado aos últimos 90 dias", "Against the last 90 days")}</dt>
-          <dd className="mt-1 font-mono text-lg">
-            {decisao.maisBaratoQue != null ? t(`mais barato que ${porcento(decisao.maisBaratoQue)} dos dias`, `cheaper than ${porcento(decisao.maisBaratoQue)} of days`) : "—"}
-          </dd>
-          {decisao.maisBaratoQue != null && <Barra fracao={decisao.maisBaratoQue} cor="var(--color-destaque)" />}
-          {decisao.distanciaMediana != null && (
-            <p className="mt-1.5 font-mono text-[11px] text-apagado">
-              {t(`${formatarVariacao(decisao.distanciaMediana)} da mediana`, `${formatarVariacao(decisao.distanciaMediana)} vs. median`)}
-            </p>
+      {comNumeros && (
+        <dl className="grid grid-cols-2 gap-6">
+          {decisao.maisBaratoQue != null && (
+            <Numero valor={porcento(decisao.maisBaratoQue)} rotulo={t("dos últimos 90 dias foram mais caros", "of the last 90 days were pricier")} />
           )}
-        </div>
-        <div>
-          <dt className="text-xs text-suave">{t("Chance de subir em 7 dias", "Chance of rising in 7 days")}</dt>
-          <dd className="mt-1 font-mono text-lg">{decisao.chanceSubir != null ? porcento(decisao.chanceSubir) : "—"}</dd>
-          {decisao.chanceSubir != null && <Barra fracao={decisao.chanceSubir} cor="var(--color-texto)" />}
-        </div>
-        <div>
-          <dt className="text-xs text-suave">{t("Chance de lucro revendendo", "Chance of profit reselling")}</dt>
-          <dd className="mt-1 font-mono text-lg">{decisao.chanceLucro != null ? porcento(decisao.chanceLucro) : "—"}</dd>
-          {decisao.chanceLucro != null && <Barra fracao={decisao.chanceLucro} cor="var(--color-destaque)" />}
-          {decisao.chanceLucro != null && lucroEm != null && (
-            <p className="mt-1.5 font-mono text-[11px] text-apagado">
-              {t(`precisa passar de ${formatarPreco(lucroEm)} (taxa da Steam)`, `needs to beat ${formatarPreco(lucroEm)} (Steam fee)`)}
-            </p>
+          {decisao.chanceSubir != null && (
+            <Numero valor={porcento(decisao.chanceSubir)} rotulo={t("de chance de subir em 7 dias", "chance of rising in 7 days")} />
           )}
-        </div>
-      </dl>
+        </dl>
+      )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 lg:col-span-2">
-        <p className="text-sm text-suave">
-          {t("No Discord: ", "On Discord: ")}
-          <span className="font-mono text-texto">{t("/preco", "/price")}</span>
-        </p>
-        <a
-          href={LINK_DISCORD}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-sm text-destaque underline-offset-4 hover:underline"
-        >
+      <p className="text-xs text-apagado lg:col-span-2">
+        {t("Pergunte também no Discord com ", "Ask on Discord too with ")}
+        <span className="font-mono text-suave">{t("/preco", "/price")}</span>
+        {". "}
+        <a href={LINK_DISCORD} target="_blank" rel="noopener noreferrer" className="text-destaque underline-offset-4 hover:underline">
           {t("Adicionar o bot", "Add the bot")} ↗
         </a>
-      </div>
+      </p>
     </section>
   );
 }

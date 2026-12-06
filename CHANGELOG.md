@@ -5,6 +5,7 @@
 ### Alterado
 
 - Saíram as linhas que só separavam blocos (números do item, Compro ou espero, confiança da previsão, filtros, paginação, Transparência, cards de alerta e de oportunidade); ficaram as de tabela, campo de texto e aba ativa. Na página do item, Acompanhar e Criar alerta viraram botões com borda e Ver no Mercado da Steam virou o botão verde.
+- Compro ou espero mais enxuto: a resposta, uma frase com o motivo e dois números (quantos dos últimos 90 dias foram mais caros e a chance de subir em 7 dias). Saíram as barras, a chance de lucro revendendo, a distância da mediana e a nota da taxa.
 - Botões com canto de 6px. No hover a cor não muda mais: só uma faixa de luz atravessa o botão da esquerda para a direita.
 - Site inteiro com menos texto e menos caixa: saíram os parágrafos que explicavam como usar cada página e os sobretítulos verdes repetidos; pílulas (horizonte, risco, leitura do modelo, filtros ativos, ações dos alertas) viraram texto colorido ou abas com traço; os cartões de "Como ler" e "Como funciona" viraram texto corrido; os cards de item perderam a borda e as faixas; os ícones do topo perderam o aro.
 - Botões novos: o principal é um bloco verde de canto reto, sem brilho nem faixa de luz; os secundários têm borda e texto cinza que clareiam no hover. A barra de rolagem (como a da lista de filtros) ficou fina e escura no site todo. Os números do item e das Oportunidades viraram uma linha sem adesivo (os adesivos ficam só na landing). A frase das Oportunidades encurtou e foi para baixo do título.
