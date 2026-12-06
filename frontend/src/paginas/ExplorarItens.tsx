@@ -268,115 +268,144 @@ function BarraFiltros({
   }
   const categorias = [...contagem.values()].sort((a, b) => b.quantos - a.quantos);
 
+  const [aberto, setAberto] = useState(false);
+  const temaAtivo = categorias.find(({ tema }) => tema.nome === filtros.categoria)?.tema;
+  const ordemAtual = ORDENS.find((ordem) => ordem.ordenar === filtros.ordenar && ordem.direcao === filtros.direcao);
+  const jogoAtivo = filtros.jogo ? JOGOS[filtros.jogo] : undefined;
+  const ativos = [filtros.jogo, filtros.categoria, filtros.faixa].filter(Boolean).length;
+
   return (
-    <Painel className="divide-y divide-borda">
-      <div className="flex flex-wrap items-center gap-3 p-3 sm:p-4">
+    <Painel>
+      <div className="flex flex-wrap items-center gap-2 p-3 sm:p-4">
         <CampoBusca key={limpezas} valorInicial={filtros.busca ?? ""} aoBuscar={(busca) => atualizar({ busca })} />
-        <span className="font-mono text-xs text-suave">{total !== undefined ? t(`${formatarInteiro(total)} itens`, `${formatarInteiro(total)} items`) : " "}</span>
-        {filtrando && (
-          <button type="button" onClick={aoLimpar} className="font-mono text-xs text-apagado transition-colors hover:text-destaque">
-            × {t("Limpar filtros", "Clear filters")}
-          </button>
-        )}
+        <button
+          type="button"
+          data-tour="filtros"
+          onClick={() => setAberto(!aberto)}
+          aria-expanded={aberto}
+          className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors ${
+            aberto || ativos ? "border-destaque/60 text-destaque" : "border-borda text-suave hover:border-destaque/40 hover:text-texto"
+          }`}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+            <path d="M4 6h16M7 12h10M10 18h4" />
+          </svg>
+          {t("Filtros", "Filters")}
+          {ativos > 0 && <span className="grid size-5 place-items-center rounded-full bg-destaque font-mono text-[11px] text-fundo">{ativos}</span>}
+        </button>
         <AlternarVisao visao={filtros.visao} aoMudar={(visao) => atualizar({ visao: visao === "grade" ? "" : visao })} />
       </div>
 
-      <div data-tour="filtros" className="space-y-3 p-3 sm:p-4">
-        <GrupoFiltro rotulo={t("Jogo", "Game")}>
-          {[...jogos.entries()].map(([appid, quantos]) => {
-            const dados = JOGOS[appid];
-            if (!dados) return null;
-            const ativo = filtros.jogo === appid;
-            return (
-              // As categorias mudam de um jogo para o outro: trocar de jogo tira a categoria.
-              <Chip key={appid} ativo={ativo} aoClicar={() => atualizar({ jogo: ativo ? "" : dados.sigla.toLowerCase(), categoria: "" })}>
-                <SeloJogo sigla={dados.sigla} cor={ativo ? "currentColor" : dados.cor} />
-                {dados.nome}
-                <span className={`font-mono text-[10px] ${ativo ? "opacity-70" : "text-apagado"}`}>{quantos}</span>
-              </Chip>
-            );
-          })}
-        </GrupoFiltro>
-        <GrupoFiltro rotulo={t("Categoria", "Category")}>
-          {categorias.map(({ tema, quantos }) => {
-            const ativo = filtros.categoria === tema.nome;
-            return (
-              <Chip key={tema.nome} ativo={ativo} aoClicar={() => atualizar({ categoria: ativo ? "" : tema.nome })}>
-                <IconeTema tema={tema} cor={ativo ? "currentColor" : undefined} />
-                {nomeDoTema(tema.nome)}
-                <span className={`font-mono text-[10px] ${ativo ? "opacity-70" : "text-apagado"}`}>{quantos}</span>
-              </Chip>
-            );
-          })}
-        </GrupoFiltro>
-        <GrupoFiltro rotulo={t("Preço", "Price")}>
-          {(Object.keys(FAIXAS) as Faixa[]).map((chave) => {
-            const ativo = filtros.faixa === chave;
-            return (
-              <Chip key={chave} ativo={ativo} aoClicar={() => atualizar({ faixa: ativo ? "" : chave })}>
-                {FAIXAS[chave].rotulo()}
-              </Chip>
-            );
-          })}
-        </GrupoFiltro>
-        <GrupoFiltro rotulo={t("Ordenar", "Sort")}>
-          {ORDENS.map((ordem) => (
-            <Chip
-              key={ordem.chave}
-              ativo={filtros.ordenar === ordem.ordenar && filtros.direcao === ordem.direcao}
-              aoClicar={() => atualizar({ ordenar: ordem.ordenar, direcao: ordem.direcao })}
-            >
-              {ordem.rotulo()}
-            </Chip>
-          ))}
-        </GrupoFiltro>
+      {/* Abre e fecha deslizando: a linha da grade vai de 0fr a 1fr. */}
+      <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${aberto ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+        <div className="overflow-hidden">
+          <div className="grid gap-6 border-t border-borda p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
+            <ColunaOpcoes
+              rotulo={t("Jogo", "Game")}
+              opcoes={[
+                { chave: "", rotulo: t("Todos", "All"), quantos: catalogo.length, ativa: !filtros.jogo, aoEscolher: () => atualizar({ jogo: "", categoria: "" }) },
+                ...[...jogos.entries()].flatMap(([appid, quantos]) => {
+                  const dados = JOGOS[appid];
+                  if (!dados) return [];
+                  // As categorias mudam de um jogo para o outro: trocar de jogo tira a categoria.
+                  return [{ chave: dados.sigla, rotulo: dados.nome, quantos, ativa: filtros.jogo === appid, aoEscolher: () => atualizar({ jogo: dados.sigla.toLowerCase(), categoria: "" }) }];
+                }),
+              ]}
+            />
+            <ColunaOpcoes
+              rotulo={t("Categoria", "Category")}
+              opcoes={[
+                { chave: "", rotulo: t("Todas", "All"), ativa: !filtros.categoria, aoEscolher: () => atualizar({ categoria: "" }) },
+                ...categorias.map(({ tema, quantos }) => ({
+                  chave: tema.nome,
+                  rotulo: nomeDoTema(tema.nome),
+                  icone: <IconeTema tema={tema} />,
+                  quantos,
+                  ativa: filtros.categoria === tema.nome,
+                  aoEscolher: () => atualizar({ categoria: tema.nome }),
+                })),
+              ]}
+            />
+            <ColunaOpcoes
+              rotulo={t("Preço", "Price")}
+              opcoes={[
+                { chave: "", rotulo: t("Qualquer preço", "Any price"), ativa: !filtros.faixa, aoEscolher: () => atualizar({ faixa: "" }) },
+                ...(Object.keys(FAIXAS) as Faixa[]).map((chave) => ({
+                  chave,
+                  rotulo: FAIXAS[chave].rotulo(),
+                  ativa: filtros.faixa === chave,
+                  aoEscolher: () => atualizar({ faixa: chave }),
+                })),
+              ]}
+            />
+            <ColunaOpcoes
+              rotulo={t("Ordenar", "Sort")}
+              opcoes={ORDENS.map((ordem) => ({
+                chave: ordem.chave,
+                rotulo: ordem.rotulo(),
+                ativa: ordem === ordemAtual,
+                aoEscolher: () => atualizar({ ordenar: ordem.ordenar, direcao: ordem.direcao }),
+              }))}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="flex min-h-11 flex-wrap items-center gap-2 border-t border-borda/60 px-3 py-2 sm:px-4">
+        <span className="mr-1 font-mono text-xs text-suave">{total !== undefined ? t(`${formatarInteiro(total)} itens`, `${formatarInteiro(total)} items`) : " "}</span>
+        {jogoAtivo && <EtiquetaFiltro aoTirar={() => atualizar({ jogo: "", categoria: "" })}>{jogoAtivo.nome}</EtiquetaFiltro>}
+        {temaAtivo && <EtiquetaFiltro aoTirar={() => atualizar({ categoria: "" })}>{nomeDoTema(temaAtivo.nome)}</EtiquetaFiltro>}
+        {filtros.faixa && <EtiquetaFiltro aoTirar={() => atualizar({ faixa: "" })}>{FAIXAS[filtros.faixa].rotulo()}</EtiquetaFiltro>}
+        {filtrando && (
+          <button type="button" onClick={aoLimpar} className="ml-auto text-xs text-apagado transition-colors hover:text-destaque">
+            {t("Limpar filtros", "Clear filters")}
+          </button>
+        )}
       </div>
     </Painel>
   );
 }
 
-/** A sigla do jogo numa bolinha com o contorno na cor dele, como o chaveiro do jogo. */
-function SeloJogo({ sigla, cor }: { sigla: string; cor: string }) {
-  return (
-    <span
-      className="grid size-[18px] place-items-center rounded-full border font-mono text-[7px] leading-none font-semibold"
-      style={{ borderColor: cor, color: cor }}
-    >
-      {sigla}
-    </span>
-  );
-}
+type Opcao = { chave: string; rotulo: string; icone?: ReactNode; quantos?: number; ativa: boolean; aoEscolher: () => void };
 
-function GrupoFiltro({ rotulo, children }: { rotulo: string; children: ReactNode }) {
+/** Um grupo do painel de filtros: lista de opções em texto, a escolhida em verde com ✓. */
+function ColunaOpcoes({ rotulo, opcoes }: { rotulo: string; opcoes: Opcao[] }) {
   return (
-    <div className="grid gap-2 sm:grid-cols-[6rem_1fr] sm:items-center">
+    <div className="space-y-2">
       <Rotulo>{rotulo}</Rotulo>
-      {/* No celular, uma faixa que rola de lado em vez de várias linhas de chips. */}
-      <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-        {children}
+      <div className="max-h-64 space-y-0.5 overflow-y-auto pr-1">
+        {opcoes.map((opcao) => (
+          <button
+            key={opcao.chave}
+            type="button"
+            aria-pressed={opcao.ativa}
+            onClick={opcao.aoEscolher}
+            className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-painel-alto ${
+              opcao.ativa ? "text-destaque" : "text-suave hover:text-texto"
+            }`}
+          >
+            {opcao.icone}
+            <span className="flex-1">{opcao.rotulo}</span>
+            {opcao.quantos !== undefined && <span className="font-mono text-[11px] text-apagado">{opcao.quantos}</span>}
+            <span aria-hidden className={`w-3 text-xs ${opcao.ativa ? "" : "invisible"}`}>✓</span>
+          </button>
+        ))}
       </div>
     </div>
   );
 }
 
-/** Chip de filtro: contorno que se preenche de verde no hover (como o botão secundário); ativo, verde-limão. */
-function Chip({ ativo, aoClicar, children }: { ativo: boolean; aoClicar: () => void; children: ReactNode }) {
+/** Filtro ativo, com o × para tirar. */
+function EtiquetaFiltro({ aoTirar, children }: { aoTirar: () => void; children: ReactNode }) {
   return (
     <button
       type="button"
-      aria-pressed={ativo}
-      onClick={aoClicar}
-      className={`group/botao relative inline-flex shrink-0 items-center overflow-hidden rounded-full border px-3 py-1.5 text-xs whitespace-nowrap transition-[color,border-color,background-color] duration-300 active:scale-[0.97] ${
-        ativo ? "border-destaque bg-destaque font-medium text-fundo" : "border-borda text-suave hover:border-destaque/60 hover:text-destaque"
-      }`}
+      onClick={aoTirar}
+      title={t("Tirar filtro", "Remove filter")}
+      className="inline-flex items-center gap-1.5 rounded-full border border-destaque/40 bg-destaque/10 px-2.5 py-1 text-xs text-destaque transition-colors hover:bg-destaque/20"
     >
-      {!ativo && (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-0 origin-left scale-x-0 bg-destaque/10 transition-transform duration-300 ease-out group-hover/botao:scale-x-100"
-        />
-      )}
-      <span className="relative inline-flex items-center gap-1.5">{children}</span>
+      {children}
+      <span aria-hidden>×</span>
     </button>
   );
 }
