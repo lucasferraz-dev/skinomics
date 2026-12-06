@@ -198,7 +198,7 @@ Ideias ainda não feitas, da mais promissora para a menos:
    A API da Skinport direto fica atrás de um desafio do Cloudflare; não tentar contornar.
 3. **Ofertas abertas no mercado da Steam** (quantidade de ordens de compra e venda): antecipa movimento,
    mas hoje não é coletado e gasta mais um pedido por item, pesando no limite de 429.
-4. **Média do HGB com o LightGBM:** barato de testar; costuma tirar só uns décimos de erro.
+4. ~~Média do HGB com o LightGBM~~ **testada em 05/12/2026 e descartada**: o modelo de produção sozinho ganha.
 5. **Jogadores ativos do CS2 por dia** como termômetro do mercado: precisa de uma fonte de histórico.
 6. **Features por hora** (pico de poucas horas, volume do último dia): a coleta guarda os pontos por
    hora do último mês desde 04/12/2026 em `%LOCALAPPDATA%\Skinomics\horas` (`app/coleta/horas.py`).
