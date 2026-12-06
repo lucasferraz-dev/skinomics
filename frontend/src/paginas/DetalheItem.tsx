@@ -142,7 +142,7 @@ function Conteudo({ item }: { item: ItemResumo }) {
             ) : historico.isError ? (
               <MensagemErro titulo={t("Não foi possível carregar o histórico.", "Couldn't load the history.")} />
             ) : (
-              <GraficoHistorico pontos={historico.data} previsao={previsao.data} />
+              <GraficoHistorico pontos={historico.data} previsao={previsao.data} altura={500} />
             )}
           </div>
 
