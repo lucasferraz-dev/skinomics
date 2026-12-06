@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router";
 
 import { ErroApi } from "../api/cliente";
 import { type HorizontePrevisao, type ItemResumo, type PontoHistorico, useHistorico, useItem, usePrevisao } from "../api/itens";
-import { Carregando, LuzBotao, MensagemErro, Painel, Rotulo, Variacao } from "../componentes/Basicos";
+import { Carregando, LuzBotao, MensagemErro, Rotulo, Variacao } from "../componentes/Basicos";
 import { BotaoCriarAlerta } from "../componentes/alertas/CriarAlerta";
 import { BotaoAcompanhar } from "../componentes/BotaoAcompanhar";
 import { CardItem } from "../componentes/CardItem";
@@ -119,9 +119,9 @@ function Conteudo({ item }: { item: ItemResumo }) {
 
       <CompraOuEspera item={item} />
 
-      <div data-tv={t("Gráfico e previsão", "Chart and forecast")} className="grid gap-4 lg:grid-cols-[1fr_300px]">
+      <div data-tv={t("Gráfico e previsão", "Chart and forecast")} className="grid gap-12 lg:grid-cols-[1fr_300px] lg:gap-14">
         {/* flex-col: o gráfico cresce até a altura da coluna do lado, sem vão embaixo. */}
-        <Painel data-tour="item-grafico" className="flex flex-col rounded-2xl p-4 sm:p-6">
+        <section data-tour="item-grafico" className="flex flex-col">
           <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
             <Rotulo destaque>{t("Histórico de preço", "Price history")}</Rotulo>
             <Abas
@@ -148,9 +148,9 @@ function Conteudo({ item }: { item: ItemResumo }) {
           </div>
 
           {historico.data && historico.data.length > 0 && <ResumoPeriodo pontos={historico.data} />}
-        </Painel>
+        </section>
 
-        <aside className="space-y-4">
+        <aside className="space-y-12">
           <MedidorSinal sinal={sinal} horizonte={horizonte} dataBase={previsao.data?.data_base} carregando={previsao.isPending} />
           <div data-tour="item-previsao">
             <PrevisaoPreco

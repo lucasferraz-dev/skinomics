@@ -1,7 +1,7 @@
 import type { HorizontePrevisao, usePrevisao } from "../api/itens";
 import { formatarData, formatarInstante, formatarPreco } from "../lib/formato";
 import { t } from "../lib/idioma";
-import { Carregando, Painel, Rotulo, Variacao } from "./Basicos";
+import { Carregando, Rotulo, Variacao } from "./Basicos";
 import { ConfiancaPrevisao } from "./ConfiancaPrevisao";
 import { Abas } from "../paginas/inicio/ui";
 
@@ -14,8 +14,8 @@ export function PrevisaoPreco({ consulta, horizonte, aoMudarHorizonte }: {
   const disponivel = !isPending && !isError && data?.disponivel && data.preco_previsto != null;
 
   return (
-    <Painel className="p-5">
-      <Rotulo>{t("Previsão", "Forecast")}</Rotulo>
+    <section>
+      <Rotulo destaque>{t("Previsão", "Forecast")}</Rotulo>
       <Abas
         className="mt-2"
         rotulo={t("Horizonte da previsão", "Forecast horizon")}
@@ -89,6 +89,6 @@ export function PrevisaoPreco({ consulta, horizonte, aoMudarHorizonte }: {
           </>
         )}
       </div>
-    </Painel>
+    </section>
   );
 }

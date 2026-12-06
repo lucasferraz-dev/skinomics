@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { t } from "../lib/idioma";
 import { formatarData } from "../lib/formato";
 import { type MotivoSemSinal, type NivelSinal, NIVEIS, type Sinal, TAXA_STEAM } from "../lib/sinal";
-import { Painel, Rotulo, Variacao } from "./Basicos";
+import { Rotulo, Variacao } from "./Basicos";
 
 const ROTULO: Record<NivelSinal, () => string> = {
   baixa_forte: () => t("Baixa forte", "Strong bear"),
@@ -79,7 +79,7 @@ export function MedidorSinal({ sinal, horizonte, dataBase, carregando }: { sinal
   const corAtiva = ativo ? COR[ativo].cor : "var(--color-apagado)";
 
   return (
-    <Painel data-tour="item-sinal" className="rounded-2xl p-5">
+    <section data-tour="item-sinal">
       <div className="flex items-baseline justify-between gap-3">
         <Rotulo destaque>{t("Leitura do modelo", "Model reading")}</Rotulo>
         <span className="font-mono text-[11px] text-apagado">{t(`em ${horizonte} dias`, `in ${horizonte} days`)}</span>
@@ -144,7 +144,7 @@ export function MedidorSinal({ sinal, horizonte, dataBase, carregando }: { sinal
           `To turn a profit, the rise has to beat the ${Math.round(TAXA_STEAM * 100)}% Steam takes on the sale.`,
         )}
       </p>
-    </Painel>
+    </section>
   );
 }
 
