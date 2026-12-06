@@ -117,7 +117,7 @@ function VitrineHero() {
             <BotaoSecundario
               aoClicar={trocar}
               tamanho="sm"
-              className="ml-auto bg-painel/80 text-suave backdrop-blur"
+              className="ml-auto rounded-[3px] bg-fundo/80 px-2.5 text-suave"
               icone={
                 <svg
                   width="14"
@@ -129,7 +129,7 @@ function VitrineHero() {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   aria-hidden
-                  className="transition-transform duration-500 group-hover/botao:rotate-180"
+                  className="transition-transform duration-300 group-hover/botao:rotate-180"
                 >
                   <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
                 </svg>

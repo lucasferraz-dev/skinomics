@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { Link } from "react-router";
 
 import { Adesivo } from "./Adesivo";
 
@@ -80,5 +81,36 @@ export function CardIndicador({ rotulo, valor, detalhe, icone, para, verso, ades
         </>
       }
     />
+  );
+}
+
+/**
+ * Os mesmos números sem adesivo, para as páginas internas: os adesivos ficam só na landing,
+ * para não virarem carimbo em toda tela.
+ */
+export function LinhaIndicadores({ indicadores, ...resto }: { indicadores: Indicador[]; "data-tour"?: string; "data-tv"?: string }) {
+  return (
+    <dl className="grid grid-cols-2 gap-y-6 border-y border-borda py-5 lg:grid-cols-4" {...resto}>
+      {indicadores.map(({ rotulo, valor, detalhe, para }) => {
+        const numero = <span className="titulo text-2xl leading-tight text-texto sm:text-3xl">{valor}</span>;
+        return (
+          <div key={rotulo} className="min-w-0 border-borda px-5 first:pl-0 lg:border-l lg:first:border-l-0">
+            <dt className="text-xs text-apagado">{rotulo}</dt>
+            <dd className="mt-1">
+              {para ? (
+                <Link to={para} className="transition-colors hover:text-destaque">
+                  {numero}
+                </Link>
+              ) : (
+                numero
+              )}
+            </dd>
+            <dd className="mt-1 truncate font-mono text-[11px] text-apagado" title={detalhe}>
+              {detalhe}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
   );
 }

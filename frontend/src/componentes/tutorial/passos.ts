@@ -255,7 +255,7 @@ const DETALHE: Passo[] = [
       return t("Números do item", "Item numbers");
     },
     get texto() {
-      return t("Preço, variação, previsão de 7 dias e vendas. Puxe a ponta de um adesivo para ver o detalhe no verso, como a faixa de 80% da previsão.", "Price, change, 7-day forecast and sales. Pull a sticker's corner to see the detail on the back, like the forecast's 80% range.");
+      return t("Preço, variação, previsão de 7 dias e vendas da semana.", "Price, change, 7-day forecast and sales this week.");
     },
   },
   {
@@ -328,7 +328,7 @@ const OPORTUNIDADES: Passo[] = [
       return t("Números do cenário", "Scenario numbers");
     },
     get texto() {
-      return t("Quantas oportunidades há, a maior margem, quantas têm risco baixo e de quando são os preços. Puxe a ponta de um adesivo para ver o verso.", "How many opportunities there are, the biggest margin, how many are low risk and how old the prices are. Pull a sticker's corner to see the back.");
+      return t("Quantas oportunidades há, a maior margem, quantas têm risco baixo e de quando são os preços.", "How many opportunities there are, the biggest margin, how many are low risk and how old the prices are.");
     },
   },
   {

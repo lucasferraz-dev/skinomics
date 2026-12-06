@@ -271,7 +271,7 @@ function Tutorial({ passos, aoFechar }: { passos: Passo[]; aoFechar: () => void 
               <button
                 type="button"
                 onClick={voltar}
-                className="cursor-pointer rounded-lg border border-borda px-3 py-1.5 text-sm text-suave transition-colors hover:border-suave hover:text-texto"
+                className="cursor-pointer px-2 py-1.5 text-sm text-suave transition-colors hover:text-texto"
               >
                 {t("Voltar", "Back")}
               </button>
@@ -279,7 +279,7 @@ function Tutorial({ passos, aoFechar }: { passos: Passo[]; aoFechar: () => void 
             <button
               type="button"
               onClick={avancar}
-              className="cursor-pointer rounded-lg bg-destaque px-3 py-1.5 text-sm font-semibold text-fundo transition hover:brightness-110 active:scale-95"
+              className="cursor-pointer rounded-[3px] bg-destaque px-3 py-1.5 text-sm font-semibold text-fundo transition-colors hover:bg-texto active:translate-y-px"
             >
               {ultimo ? t("Concluir", "Finish") : t("Próximo", "Next")}
             </button>

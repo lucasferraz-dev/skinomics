@@ -5,6 +5,7 @@
 ### Alterado
 
 - Site inteiro com menos texto e menos caixa: saíram os parágrafos que explicavam como usar cada página e os sobretítulos verdes repetidos; pílulas (horizonte, risco, leitura do modelo, filtros ativos, ações dos alertas) viraram texto colorido ou abas com traço; os cartões de "Como ler" e "Como funciona" viraram texto corrido; os cards de item perderam a borda e as faixas; os ícones do topo perderam o aro.
+- Botões novos: o principal é um bloco verde de canto reto, sem brilho nem faixa de luz; os outros viraram texto sublinhado. Os números do item e das Oportunidades viraram uma linha sem adesivo (os adesivos ficam só na landing). A frase das Oportunidades encurtou e foi para baixo do título.
 - Filtros do Explorar itens mais limpos: um botão Filtros abre jogo, categoria, preço e ordem num painel; fechado, fica só a busca. Os filtros ativos aparecem como etiquetas com ×.
 - A coleta do CS2 tira a imagem de item novo do CSGO-API antes de pedir à Steam: só a que faltar custa um pedido.
 - Previsão e oportunidade só contam como desatualizadas com data-base de mais de 7 dias (antes, qualquer coisa antes de ontem), já que a coleta não roda todo dia.

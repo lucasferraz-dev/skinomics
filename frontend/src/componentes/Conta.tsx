@@ -47,7 +47,7 @@ export function MenuConta({ redondo = false }: { redondo?: boolean }) {
     return (
       <Link
         to="/entrar"
-        className="rounded-lg border border-borda px-3 py-1.5 text-sm transition-colors hover:border-suave"
+        className="rounded-[3px] bg-destaque px-3 py-1.5 text-sm font-semibold text-fundo transition-colors hover:bg-texto"
       >
         {t("Entrar", "Sign in")}
       </Link>

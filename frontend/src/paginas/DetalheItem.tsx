@@ -21,7 +21,7 @@ import { diasAntes, formatarData, formatarInteiro, formatarPreco, formatarVariac
 import { emReais, useCambio } from "../lib/cambio";
 import { jogoDoItem } from "../lib/jogos";
 import { sinalDoModelo } from "../lib/sinal";
-import { ADESIVOS, CardIndicador, type Indicador } from "./inicio/CardIndicador";
+import { LinhaIndicadores, type Indicador } from "./inicio/CardIndicador";
 import { useDestaquesDaSemana } from "./inicio/Destaques";
 import { Medalha } from "./inicio/Medalha";
 import { Abas, BotaoSecundario } from "./inicio/ui";
@@ -340,12 +340,7 @@ function Indicadores({ item }: { item: ItemResumo }) {
   ];
 
   return (
-    // overflow-x-clip: a camada da aba dobrada dos adesivos é maior que eles e não pode alargar a página.
-    <section data-tour="item-numeros" data-tv={t("Números", "Numbers")} className="grid grid-cols-1 gap-3 overflow-x-clip py-1 sm:grid-cols-2 lg:grid-cols-4">
-      {indicadores.map((indicador, i) => (
-        <CardIndicador key={indicador.rotulo} {...indicador} adesivo={ADESIVOS[i % ADESIVOS.length]!} />
-      ))}
-    </section>
+    <LinhaIndicadores data-tour="item-numeros" data-tv={t("Números", "Numbers")} indicadores={indicadores} />
   );
 }
 

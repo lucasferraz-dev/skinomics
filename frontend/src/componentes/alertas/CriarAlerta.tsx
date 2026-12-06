@@ -145,7 +145,8 @@ export function FormAlerta({ item, faixa, aoCriar }: {
   );
 }
 
-const base = "inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm whitespace-nowrap transition-colors";
+const base =
+  "inline-flex cursor-pointer items-center gap-2 py-2 text-sm whitespace-nowrap transition-colors";
 
 /** Botão "Criar alerta" do detalhe do item, ao lado de Acompanhar. Abre o formulário num balão. */
 export function BotaoCriarAlerta({ item, faixa }: { item: ItemResumo; faixa?: { inferior: number; superior: number } }) {
@@ -172,7 +173,7 @@ export function BotaoCriarAlerta({ item, faixa }: { item: ItemResumo; faixa?: { 
   if (isPending) return null;
   if (!usuario) {
     return (
-      <Link to="/entrar" className={`${base} border-borda text-suave hover:border-suave hover:text-texto`}>
+      <Link to="/entrar" className={`${base} text-suave hover:text-texto`}>
         <IconeSino />
         {t("Criar alerta", "Create alert")}
       </Link>
@@ -190,7 +191,7 @@ export function BotaoCriarAlerta({ item, faixa }: { item: ItemResumo; faixa?: { 
           setAberto(!aberto);
           setCriado(false);
         }}
-        className={`${base} ${doItem ? "border-destaque/30 bg-destaque-fundo text-destaque" : "border-borda text-suave hover:border-suave hover:text-texto"}`}
+        className={`${base} ${doItem ? "font-medium text-destaque" : "text-suave hover:text-texto"}`}
       >
         <IconeSino cheio={doItem > 0} />
         {doItem ? t(`${doItem} ${doItem === 1 ? "alerta" : "alertas"}`, `${doItem} ${doItem === 1 ? "alert" : "alerts"}`) : t("Criar alerta", "Create alert")}

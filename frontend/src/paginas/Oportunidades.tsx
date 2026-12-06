@@ -11,7 +11,7 @@ import { MascotesFixos } from "../componentes/mascote/MascotesFixos";
 import { t, useIdioma } from "../lib/idioma";
 import { formatarData, formatarDiaMes, formatarInteiro, formatarPreco, formatarVariacao } from "../lib/formato";
 import { TAXA_STEAM } from "../lib/sinal";
-import { ADESIVOS, CardIndicador, type Indicador } from "./inicio/CardIndicador";
+import { LinhaIndicadores, type Indicador } from "./inicio/CardIndicador";
 import { Medalha } from "./inicio/Medalha";
 import { Abas, CabecalhoSecao } from "./inicio/ui";
 
@@ -52,8 +52,8 @@ export function Oportunidades() {
           nivel={1}
           titulo={t("Oportunidades", "Opportunities")}
           texto={t(
-            "Itens vendidos abaixo do preço que o modelo prevê, da maior margem para a menor.",
-            "Items selling below the price the model predicts, from the biggest margin to the smallest.",
+            "Itens à venda abaixo do preço previsto.",
+            "Items on sale below the forecast price.",
           )}
         />
 
@@ -175,12 +175,7 @@ function Numeros({ ranking, horizonte, pagina }: { ranking: RankingOportunidades
   ];
 
   return (
-    // overflow-x-clip: a camada da aba dobrada dos adesivos é maior que eles e não pode alargar a página.
-    <div data-tour="oport-numeros" className="grid grid-cols-1 gap-3 overflow-x-clip py-1 sm:grid-cols-2 lg:grid-cols-4">
-      {indicadores.map((indicador, i) => (
-        <CardIndicador key={indicador.rotulo} {...indicador} adesivo={ADESIVOS[i % ADESIVOS.length]!} />
-      ))}
-    </div>
+    <LinhaIndicadores data-tour="oport-numeros" indicadores={indicadores} />
   );
 }
 
