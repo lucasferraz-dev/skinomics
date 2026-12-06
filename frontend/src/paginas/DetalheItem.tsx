@@ -24,6 +24,7 @@ import { emReais, useCambio } from "../lib/cambio";
 import { jogoDoItem } from "../lib/jogos";
 import { sinalDoModelo } from "../lib/sinal";
 import { LinhaIndicadores, type Indicador } from "./inicio/CardIndicador";
+import { motivoDaVitrine } from "./inicio/dados";
 import { useDestaquesDaSemana } from "./inicio/Destaques";
 import { Medalha } from "./inicio/Medalha";
 import { Abas, BotaoSecundario } from "./inicio/ui";
@@ -111,7 +112,7 @@ function Conteudo({ item }: { item: ItemResumo }) {
         )}
       </nav>
 
-      <Hero item={item} medalha={medalhas.get(item.id)} />
+      <Hero item={item} medalha={medalhas.get(item.id) ?? motivoDaVitrine(item.id)} />
 
       <Indicadores item={item} />
 
