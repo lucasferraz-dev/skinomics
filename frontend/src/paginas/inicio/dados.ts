@@ -62,6 +62,14 @@ function escolher(itens: ItemResumo[], evitar?: number, notificar = true) {
   }
 }
 
+/**
+ * Motivo com que o item apareceu na vitrine da landing, se apareceu: a página do item mostra a mesma
+ * medalha, mesmo quando ele é o 2º ou 3º do ranking (a página só premia o 1º).
+ */
+export function motivoDaVitrine(id: number): Motivo | undefined {
+  return escolha?.id === id ? escolha.motivo : undefined;
+}
+
 export function useItemVitrine(dias: number) {
   const { data } = useCatalogo();
   const atual = useSyncExternalStore(assinar, () => escolha);

@@ -202,6 +202,7 @@
 
 ### Corrigido
 
+- O item que aparece com medalha na vitrine da landing (2º ou 3º do ranking também) chega com a mesma medalha na página dele; antes só o 1º a mantinha.
 - Bot do Discord: com o banco (Neon) dormindo, o `/preco` passava de 2 s, caía na resposta adiada e
   ficava "pensando…". A cotação do dólar não segura mais a resposta (sai a guardada e atualiza em
   segundo plano) e o prazo para responder direto subiu para 2,5 s.
