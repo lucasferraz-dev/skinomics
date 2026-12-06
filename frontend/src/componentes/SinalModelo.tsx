@@ -62,22 +62,18 @@ export function IconeUrso({ tamanho = 16 }: { tamanho?: number }) {
   );
 }
 
-const ponto = (graus: number, raio: number) => {
-  const a = (graus * Math.PI) / 180;
-  return `${(100 + raio * Math.cos(a)).toFixed(2)} ${(100 - raio * Math.sin(a)).toFixed(2)}`;
-};
-
 /**
- * Medidor da leitura do modelo: um semicírculo do urso ao touro em cinco faixas, com o ponteiro na
- * leitura atual. O ponteiro entra balançando quando a leitura chega ou muda (outro horizonte).
+ * Leitura do modelo numa régua do urso ao touro, em cinco faixas: a da leitura acende na cor dela e
+ * cresce, as outras ficam apagadas. Embaixo, a leitura em palavra e os três casos da faixa.
  */
 export function MedidorSinal({ sinal, horizonte, dataBase, carregando }: { sinal: Sinal; horizonte: number; dataBase?: string | null; carregando: boolean }) {
   const leitura = sinal.tipo === "leitura" ? sinal : null;
-  const [ponteiro, setPonteiro] = useState(0);
+  // A faixa acende um quadro depois de montar, para a transição aparecer também na primeira leitura.
+  const [aceso, setAceso] = useState<NivelSinal | undefined>();
   useEffect(() => {
-    const quadro = requestAnimationFrame(() => setPonteiro(leitura?.ponteiro ?? 0));
+    const quadro = requestAnimationFrame(() => setAceso(leitura?.nivel));
     return () => cancelAnimationFrame(quadro);
-  }, [leitura?.ponteiro]);
+  }, [leitura?.nivel]);
 
   const ativo = leitura?.nivel;
   const corAtiva = ativo ? COR[ativo].cor : "var(--color-apagado)";
@@ -89,63 +85,39 @@ export function MedidorSinal({ sinal, horizonte, dataBase, carregando }: { sinal
         <span className="font-mono text-[11px] text-apagado">{t(`em ${horizonte} dias`, `in ${horizonte} days`)}</span>
       </div>
 
-      <div className={`relative mx-auto mt-3 w-full max-w-[16rem] transition-opacity ${leitura?.desatualizado ? "opacity-70" : ""}`}>
-        <svg viewBox="0 0 200 112" className="block w-full overflow-visible" role="img" aria-label={ativo ? rotuloDoNivel(ativo) : t("Sem leitura", "No reading")}>
-          {NIVEIS.map((nivel, i) => {
-            const inicio = 180 - i * 36 - 1.5;
-            const fim = 180 - (i + 1) * 36 + 1.5;
-            return (
-              <path
-                key={nivel}
-                d={`M${ponto(inicio, 80)} A80 80 0 0 1 ${ponto(fim, 80)}`}
-                fill="none"
-                stroke={COR[nivel].cor}
-                strokeOpacity={nivel === ativo ? 1 : leitura ? 0.16 : 0.1}
-                strokeWidth={nivel === ativo ? 15 : 11}
-                className="transition-[stroke-opacity,stroke-width] duration-500"
-              />
-            );
-          })}
-          {/* Marcas finas por dentro do arco, como num mostrador */}
-          {Array.from({ length: 11 }, (_, i) => (
-            <path key={i} d={`M${ponto(180 - i * 18, 64)} L${ponto(180 - i * 18, i % 2 ? 61 : 58)}`} stroke="var(--color-borda)" strokeWidth="1.2" />
+      <p className="mt-4 flex items-center gap-2 text-3xl leading-tight titulo" style={{ color: corAtiva }}>
+        {ativo?.startsWith("alta") ? <IconeTouro tamanho={26} /> : ativo?.startsWith("baixa") ? <IconeUrso tamanho={26} /> : null}
+        {carregando ? t("Lendo…", "Reading…") : ativo ? rotuloDoNivel(ativo) : t("Sem leitura", "No reading")}
+      </p>
+
+      <div
+        role="img"
+        aria-label={ativo ? rotuloDoNivel(ativo) : t("Sem leitura", "No reading")}
+        className={`mt-4 flex items-center gap-2.5 ${leitura?.desatualizado ? "opacity-70" : ""}`}
+      >
+        <span className="text-queda"><IconeUrso /></span>
+        <div className="flex h-4 flex-1 items-center gap-1">
+          {NIVEIS.map((nivel) => (
+            <span
+              key={nivel}
+              className="h-1.5 flex-1 rounded-full transition-[height,opacity] duration-500 ease-out"
+              style={{
+                background: COR[nivel].cor,
+                opacity: nivel === aceso ? 1 : 0.14,
+                height: nivel === aceso ? "0.875rem" : undefined,
+              }}
+            />
           ))}
-          {/* Ponteiro: gira em volta do centro, passa um pouco do ponto e volta */}
-          <g
-            style={{
-              transform: `rotate(${ponteiro * 90}deg)`,
-              transformOrigin: "100px 100px",
-              transition: "transform 1100ms cubic-bezier(.34,1.56,.64,1)",
-            }}
-          >
-            <path d="M100 100 L100 32" stroke={leitura ? "var(--color-texto)" : "var(--color-apagado)"} strokeWidth="2.6" strokeLinecap="round" strokeDasharray={leitura ? undefined : "3 4"} />
-            <circle cx="100" cy="30" r="3.2" fill={corAtiva} />
-          </g>
-          <circle cx="100" cy="100" r="7" fill="var(--color-painel)" stroke="var(--color-texto)" strokeWidth="2" />
-        </svg>
-        <div className="-mt-1 flex items-center justify-between font-rotulo text-[11px] font-semibold tracking-[0.06em]">
-          <span className="flex items-center gap-1 text-queda">
-            <IconeUrso />
-            {t("Urso", "Bear")}
-          </span>
-          <span className="flex items-center gap-1 text-destaque">
-            {t("Touro", "Bull")}
-            <IconeTouro />
-          </span>
         </div>
+        <span className="text-destaque"><IconeTouro /></span>
       </div>
 
-      <div className="mt-3 text-center">
-        <p className="text-2xl leading-tight titulo" style={{ color: corAtiva }}>
-          {carregando ? t("Lendo…", "Reading…") : ativo ? rotuloDoNivel(ativo) : t("Sem leitura", "No reading")}
-        </p>
-        <p className="mt-1.5 text-xs leading-relaxed text-suave">
-          {carregando ? " " : leitura ? EXPLICACAO[leitura.nivel]() : sinal.tipo === "sem" ? SEM_LEITURA[sinal.motivo]() : ""}
-        </p>
-      </div>
+      <p className="mt-3 text-sm leading-relaxed text-suave">
+        {carregando ? " " : leitura ? EXPLICACAO[leitura.nivel]() : sinal.tipo === "sem" ? SEM_LEITURA[sinal.motivo]() : ""}
+      </p>
 
       {leitura && (
-        <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+        <dl className="mt-4 grid grid-cols-3 gap-2">
           {(
             [
               [t("Pior caso", "Worst case"), leitura.piso],
@@ -153,9 +125,9 @@ export function MedidorSinal({ sinal, horizonte, dataBase, carregando }: { sinal
               [t("Melhor caso", "Best case"), leitura.teto],
             ] as const
           ).map(([rotulo, valor]) => (
-            <div key={rotulo}>
-              <dt className="text-[10px] text-apagado">{rotulo}</dt>
-              <dd className="mt-0.5 text-xs">
+            <div key={rotulo} className="flex flex-col-reverse justify-end gap-0.5">
+              <dt className="text-[11px] text-apagado">{rotulo}</dt>
+              <dd className="font-mono text-sm">
                 <Variacao valor={valor} />
               </dd>
             </div>
@@ -163,7 +135,7 @@ export function MedidorSinal({ sinal, horizonte, dataBase, carregando }: { sinal
         </dl>
       )}
 
-      <p className="mt-4 text-[10px] leading-relaxed text-apagado">
+      <p className="mt-4 text-[11px] leading-relaxed text-apagado">
         {leitura?.desatualizado && dataBase
           ? t(`Leitura de ${formatarData(dataBase)}, aguardando previsão nova. `, `Reading from ${formatarData(dataBase)}, awaiting a new forecast. `)
           : ""}
