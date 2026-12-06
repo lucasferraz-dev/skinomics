@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 
 import { type UsuarioAtual, useSair, useUsuario } from "../api/auth";
+import { LuzBotao } from "./Basicos";
 import { IconeConta } from "./IconesAnimados";
 
 export function nomeDoUsuario(usuario: UsuarioAtual) {
@@ -47,8 +48,9 @@ export function MenuConta({ redondo = false }: { redondo?: boolean }) {
     return (
       <Link
         to="/entrar"
-        className="rounded-[3px] bg-destaque px-3 py-1.5 text-sm font-semibold text-fundo transition-colors hover:bg-texto"
+        className="group/botao relative overflow-hidden rounded-md bg-destaque px-3 py-1.5 text-sm font-semibold text-fundo"
       >
+        <LuzBotao forte />
         {t("Entrar", "Sign in")}
       </Link>
     );
