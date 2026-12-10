@@ -16,6 +16,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from fastapi.concurrency import run_in_threadpool
+from sqlalchemy import and_, case, or_, select
 from sqlalchemy.orm import Session
 
 from app.consultas import itens as consultas
@@ -32,7 +33,7 @@ from app.discord.mensagens import (
     mensagem_oportunidades,
     mensagem_preco,
 )
-from app.schemas.item import Direcao, FiltrosItens, ItemResumo, Ordenacao
+from app.schemas.item import ItemResumo
 from app.schemas.previsao import HorizontePrevisao
 
 router = APIRouter(prefix="/discord", tags=["discord"])
@@ -44,6 +45,7 @@ PONG, MENSAGEM, MENSAGEM_ADIADA, SUGESTOES = 1, 4, 5, 8
 # senão, responde "pensando…" e completa depois. A folga de 0,5 s cobre a rede até o Discord.
 PRAZO_RESPOSTA_DIRETA = 2.5
 JANELA_DIAS = 90
+APPID_CS2 = 730
 
 FabricaSessao = Callable[[], AbstractContextManager[Session]]
 
@@ -64,10 +66,29 @@ def _opcao(dados: dict[str, Any], nome: str) -> str:
 
 
 def _buscar(sessao: Session, texto: str, quantos: int) -> list[ItemResumo]:
-    filtros = FiltrosItens(
-        busca=texto or None, ordenar=Ordenacao.VOLUME_7D, direcao=Direcao.DESC, por_pagina=quantos
+    """Os itens mais negociados que batem com o texto, com as skins na frente.
+
+    Caixas, cápsulas e chaves do CS2 vendem muito mais que qualquer skin e tomavam as 25
+    sugestões. Skin do CS2 tem " | " no nome (AK-47 | Redline, ★ Karambit | Doppler); o que não
+    tem vai para o fim. Quem digita "case" continua achando as caixas, porque só elas batem.
+    """
+    resumo = consultas.resumo_dos_itens()
+    consulta = select(resumo).where(resumo.c.ativo)
+    if texto:
+        consulta = consulta.where(
+            or_(
+                resumo.c.nome.icontains(texto, autoescape=True),
+                resumo.c.market_hash_name.icontains(texto, autoescape=True),
+            )
+        )
+    sem_ser_skin = case(
+        (and_(resumo.c.appid == APPID_CS2, resumo.c.nome.not_like("%|%")), 1), else_=0
     )
-    linhas, _ = consultas.listar_itens(sessao, filtros)
+    linhas = sessao.execute(
+        consulta.order_by(sem_ser_skin, resumo.c.volume_7d.desc().nulls_last(), resumo.c.id).limit(
+            quantos
+        )
+    ).all()
     return [ItemResumo.model_validate(linha) for linha in linhas]
 
 
