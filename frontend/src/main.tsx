@@ -21,6 +21,7 @@ import { Inicio } from "./paginas/inicio/Inicio";
 import { Alertas } from "./paginas/Alertas";
 import { MinhaLista } from "./paginas/MinhaLista";
 import { Oportunidades } from "./paginas/Oportunidades";
+import { Placar } from "./paginas/Placar";
 
 const clienteDeConsultas = new QueryClient({
   defaultOptions: { queries: { staleTime: 60_000, retry: 1, refetchOnWindowFocus: false } },
@@ -42,6 +43,7 @@ const rotas = createBrowserRouter([
       { path: "minha-lista", element: <MinhaLista /> },
       { path: "alertas", element: <Alertas /> },
       { path: "oportunidades", element: <Oportunidades /> },
+      { path: "placar", element: <Placar /> },
       { path: "*", element: <PaginaNaoEncontrada /> },
     ],
   },

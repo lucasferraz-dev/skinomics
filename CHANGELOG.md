@@ -4,6 +4,7 @@
 
 ### Alterado
 
+- FAQ da landing: as respostas sobre jogos cobertos (agora TF2 e CS2) e coleta (já é diária) estavam velhas.
 - Bot do Discord: as sugestões do /preco mostram as skins primeiro. Caixas, cápsulas e chaves do CS2 vão para o fim da lista, mas continuam aparecendo para quem digita o nome delas.
 - Header mais baixo: 80 px em vez de 128 px, com logo e ícones centralizados na altura.
 - Saíram as linhas que só separavam blocos (números do item, Compro ou espero, confiança da previsão, filtros, paginação, Transparência, cards de alerta e de oportunidade); ficaram as de tabela, campo de texto e aba ativa. Na página do item, Acompanhar e Criar alerta viraram botões com borda e Ver no Mercado da Steam virou o botão verde.
@@ -21,6 +22,7 @@
 
 ### Adicionado
 
+- Página Placar (/placar) e rota `GET /placar`: as previsões que já venceram, comparadas com o preço real do dia-alvo. Abre com a resposta no desenho do Compro ou espero ("Acerta mais que o chute", taxa de acerto da direção e quantas ficaram na faixa de 80%). Embaixo, o acerto por rodada num gráfico igual ao de histórico do item (abas direção e faixa, tracejado do chute ou dos 80% prometidos, previsões da rodada em barras no rodapé), uma previsão de perto (o preço que aconteceu, o tracejado até o previsto, a faixa e o ponto onde o preço foi, com Acertou ou Errou ao lado) e a lista das conferidas, que troca a previsão de perto ao clicar. Filtra por jogo e horizonte; itens no piso de US$ 0,03 ficam de fora. Tem Como usar, falas dos mascotes, item no menu e link na Transparência da landing.
 - Retícula de quadrinho (pontinhos) atrás da imagem dos itens, na cor da raridade, forte num canto e sumindo no outro.
 - Brilho na cor da raridade atrás da imagem de cada item, no lugar do roxo fixo: no CS2 vem do CSGO-API (coluna `raridade`, preenchida por `app.coleta.icones_cs2` e devolvida pela API); no TF2 sai da qualidade no nome (Strange, Unusual, Genuine...). O card e a vitrine do item ganharam uma faixa fina nessa cor embaixo.
 - Diagnóstico do último período de validação do CS2 (choque da atualização de trocas de out/2025) novo teste dos itens irmãos com 531 itens e média do HGB com o LightGBM, ambos descartados (`docs/ml-integracao.md`).

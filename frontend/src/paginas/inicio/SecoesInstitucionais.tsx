@@ -1,4 +1,5 @@
 import { localeAtual, t } from "../../lib/idioma";
+import { Link } from "react-router";
 import { useModelosAtivos } from "../../api/modelos";
 import { Rotulo } from "../../componentes/Basicos";
 import { CabecalhoSecao, Container } from "./ui";
@@ -113,7 +114,10 @@ function TextoQualidade() {
       <span className="text-texto">{percentual().format(sete.mape_pct)}%</span>
       {t(" e acertou o preço, com tolerância de 15%, em ", " on average and got the price right, within 15%, in ")}
       <span className="text-texto">{percentual().format(sete.acerto_preco_pct)}%</span>
-      {t(" das previsões. Cada versão treinada fica registrada com seus números.", " of forecasts. Every trained version is logged with its numbers.")}
+      {t(" das previsões. Cada versão treinada fica registrada com seus números.", " of forecasts. Every trained version is logged with its numbers.")}{" "}
+      <Link to="/placar" className="text-destaque hover:underline">
+        {t("No placar, as previsões que já venceram, com acertos e erros.", "The scoreboard has the forecasts that already came due, hits and misses.")}
+      </Link>
     </>
   );
 }
@@ -153,7 +157,7 @@ const PERGUNTAS = [
     return t("Com que frequência os preços são atualizados?", "How often are prices updated?");
   },
     get resposta() {
-    return t("A base guarda um preço por dia para cada item. A coleta automática diária está em construção; até lá, cada tela mostra a data do último preço.", "The database keeps one price per day for each item. Automatic daily collection is being built; until then, each screen shows the date of the latest price.");
+    return t("A base guarda um preço por dia para cada item, buscado numa coleta automática diária. Cada tela mostra a data do último preço.", "The database keeps one price per day for each item, fetched by an automatic daily collection. Each screen shows the date of the latest price.");
   },
   },
   {
@@ -169,7 +173,7 @@ const PERGUNTAS = [
     return t("Quais jogos são cobertos?", "Which games are covered?");
   },
     get resposta() {
-    return t("Hoje, itens de Team Fortress 2. Outros jogos da Steam vão entrar.", "Team Fortress 2 items for now. Other Steam games are coming.");
+    return t("Team Fortress 2 e Counter-Strike 2, com facas e luvas. Outros jogos da Steam vão entrar.", "Team Fortress 2 and Counter-Strike 2, knives and gloves included. Other Steam games are coming.");
   },
   },
 ];
