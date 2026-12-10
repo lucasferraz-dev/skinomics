@@ -2,6 +2,7 @@ import { type Alerta, quantoFalta } from "../../api/alertas";
 import type { ItemResumo, PontoHistorico, PrevisaoItem } from "../../api/itens";
 import type { ItemAcompanhado } from "../../api/minhaLista";
 import type { RankingOportunidades } from "../../api/oportunidades";
+import type { Placar } from "../../api/placar";
 import { t } from "../../lib/idioma";
 import { formatarData, formatarInteiro, formatarPreco, formatarVariacao } from "../../lib/formato";
 import { type NivelSinal, type Sinal, TAXA_STEAM } from "../../lib/sinal";
@@ -465,5 +466,51 @@ export function analiseDaMinhaLista({ logado, itens }: DadosMinhaLista): FalasDa
     t("Puxa os chaveiros! Eles balançam! Eu adoro!", "Pull the keychains! They swing! I love it!"),
   );
 
+  return { corvo, coruja };
+}
+
+type DadosPlacar = { placar: Placar | undefined; horizonte: number };
+
+export function analiseDoPlacar({ placar, horizonte }: DadosPlacar): FalasDaPagina {
+  const corvo: Falas = { linhas: [] };
+  const coruja: Falas = { linhas: [] };
+  if (!placar) return { corvo, coruja };
+  if (placar.total === 0) {
+    corvo.abertura = t("Nada venceu ainda! Eu fico olhando o calendário! Todo dia!", "Nothing's due yet! I keep staring at the calendar! Every day!");
+    coruja.abertura = t(`Previsão de ${horizonte} dias se confere ${horizonte} dias depois. Paciência.`, `A ${horizonte}-day forecast gets checked ${horizonte} days later. Patience.`);
+    return { corvo, coruja };
+  }
+  const taxa = placar.acertos_direcao / placar.total;
+  const erros = placar.total - placar.acertos_direcao;
+  corvo.abertura = taxa > 1 / 3
+    ? t(`${percentual(taxa)}! Bem mais que o chute! Eu sabia! Eu lembrava!`, `${percentual(taxa)}! Way above guessing! I knew it! I remembered!`)
+    : t("Abaixo do chute nessa! Não conta pra ninguém!", "Below guessing on this one! Don't tell anyone!");
+  coruja.abertura = t(
+    `${formatarInteiro(placar.acertos_direcao)} acertos e ${formatarInteiro(erros)} erros em ${formatarInteiro(placar.total)}. Os erros estão na lista também.`,
+    `${formatarInteiro(placar.acertos_direcao)} hits and ${formatarInteiro(erros)} misses out of ${formatarInteiro(placar.total)}. The misses are on the list too.`,
+  );
+  if (placar.com_faixa > 0) {
+    const faixa = placar.dentro_da_faixa / placar.com_faixa;
+    coruja.linhas.push(
+      faixa < 0.7
+        ? t(`A faixa promete 80% e pegou ${percentual(faixa)}. Ela está estreita demais. Anotado.`, `The range promises 80% and caught ${percentual(faixa)}. It's too narrow. Noted.`)
+        : t(`A faixa promete 80% e pegou ${percentual(faixa)}. Dentro do combinado.`, `The range promises 80% and caught ${percentual(faixa)}. As agreed.`),
+    );
+  }
+  const melhor = [...placar.rodadas].sort((a, b) => b.acertos / b.total - a.acertos / a.total)[0];
+  if (melhor && placar.rodadas.length > 1) {
+    corvo.linhas.push(t(
+      `Melhor rodada: ${formatarData(melhor.data_base)}! ${melhor.acertos} de ${melhor.total}! Eu estava lá!`,
+      `Best round: ${formatarData(melhor.data_base)}! ${melhor.acertos} of ${melhor.total}! I was there!`,
+    ));
+  }
+  coruja.linhas.push(
+    t("Acertar a direção não é acertar o preço. Olhe a coluna Foi.", "Getting the direction right isn't getting the price right. Check the Ended column."),
+    t("Poucas rodadas ainda. O número muda conforme o placar cresce.", "Few rounds so far. The number moves as the scoreboard grows."),
+  );
+  corvo.linhas.push(
+    t("Clica em Erros! Eu não tenho vergonha! A coruja tem!", "Click Misses! I'm not ashamed! The owl is!"),
+    t("Troca o jogo! TF2 ou CS2! Eu acompanho os dois!", "Switch games! TF2 or CS2! I follow both!"),
+  );
   return { corvo, coruja };
 }

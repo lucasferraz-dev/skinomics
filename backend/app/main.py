@@ -10,6 +10,7 @@ from app.api import (
     minha_lista,
     modelos,
     oportunidades,
+    placar,
 )
 from app.core.config import get_settings
 
@@ -38,6 +39,7 @@ def create_app() -> FastAPI:
     app.include_router(alertas.router)
     app.include_router(oportunidades.router)
     app.include_router(modelos.router)
+    app.include_router(placar.router)
     app.include_router(discord.router)
     return app
 

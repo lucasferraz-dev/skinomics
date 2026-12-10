@@ -352,6 +352,46 @@ const OPORTUNIDADES: Passo[] = [
   ...FINAL,
 ];
 
+const PLACAR: Passo[] = [
+  {
+    alvo: "[data-tour='placar-filtros']",
+    get titulo() {
+      return t("Jogo e horizonte", "Game and horizon");
+    },
+    get texto() {
+      return t("Escolha o jogo e o horizonte. Cada horizonte tem o seu modelo, então cada um tem o seu placar.", "Pick the game and the horizon. Each horizon has its own model, so each has its own scoreboard.");
+    },
+  },
+  {
+    alvo: "[data-tour='placar-taxa']",
+    get titulo() {
+      return t("Taxa de acerto", "Hit rate");
+    },
+    get texto() {
+      return t("Quantas previsões acertaram se o preço subia, caía ou ficava. Chutando, uma em três daria certo.", "How many forecasts got right whether the price went up, down or stayed. Guessing, one in three would be right.");
+    },
+  },
+  {
+    alvo: "[data-tour='placar-numeros']",
+    get titulo() {
+      return t("Os números", "The numbers");
+    },
+    get texto() {
+      return t("Quantas foram conferidas, acertos e erros, e quantas terminaram dentro da faixa de 80% que o site mostra em cada item.", "How many were checked, hits and misses, and how many ended inside the 80% range the site shows on each item.");
+    },
+  },
+  {
+    alvo: "[data-tour='placar-lista']",
+    get titulo() {
+      return t("Uma por uma", "One by one");
+    },
+    get texto() {
+      return t("Cada previsão com o preço de quando foi feita, o previsto e o que foi de fato. Filtre só os erros para ver onde o modelo escorrega.", "Each forecast with the price when it was made, the forecast and what actually happened. Filter only the misses to see where the model slips.");
+    },
+  },
+  ...FINAL,
+];
+
 const ALERTAS: Passo[] = [
   {
     alvo: "[data-tour='alerta-vazio']",
@@ -441,6 +481,7 @@ const TUTORIAIS: { rota: RegExp; chave: string; passos: Passo[]; automatico: boo
   { rota: /^\/itens\/?$/, chave: "/itens", passos: EXPLORAR, automatico: false },
   { rota: /^\/itens\/\d+\/?$/, chave: "/itens/:id", passos: DETALHE, automatico: false },
   { rota: /^\/oportunidades\/?$/, chave: "/oportunidades", passos: OPORTUNIDADES, automatico: false },
+  { rota: /^\/placar\/?$/, chave: "/placar", passos: PLACAR, automatico: false },
   { rota: /^\/alertas\/?$/, chave: "/alertas", passos: ALERTAS, automatico: false },
   { rota: /^\/minha-lista\/?$/, chave: "/minha-lista", passos: MINHA_LISTA, automatico: false },
 ];
@@ -589,6 +630,14 @@ const FALAS: [string, { corvo: [string, string]; coruja: [string, string] }][] =
   ["'lista-tabela'", {
     corvo: ["Barra verde pra direita! Coral pra esquerda! Eu prefiro a verde!", "Green bar to the right! Coral to the left! I like the green one!"],
     coruja: ["Mesma escala para todos. Dá para comparar.", "Same scale for all. You can compare."],
+  }],
+  ["'placar-taxa'", {
+    corvo: ["Mais que o chute! Bem mais! Eu conto pra todo mundo!", "More than guessing! Way more! I'm telling everyone!"],
+    coruja: ["Um número só não basta. Veja os erros.", "One number isn't enough. Look at the misses."],
+  }],
+  ["'placar-lista'", {
+    corvo: ["Os erros também! Tá tudo aí! Eu não escondi nenhum!", "The misses too! It's all there! I didn't hide any!"],
+    coruja: ["Direção certa, preço nem sempre.", "Right direction, not always the right price."],
   }],
   ["'faq'", {
     corvo: ["Pergunta pra mim! Eu respondo mais rápido que esse FAQ!", "Ask me! I answer faster than this FAQ!"],

@@ -24,6 +24,9 @@ const MENU: ItemMenu[] = [
     return t("Oportunidades", "Opportunities");
   }, icone: icone("M4 20V12h4v8M10 20V4h4v16M16 20V8h4v12"), para: "/oportunidades" },
   { get rotulo() {
+    return t("Placar", "Scoreboard");
+  }, icone: icone("M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"), para: "/placar" },
+  { get rotulo() {
     return t("Minha lista", "My list");
   }, icone: icone("M6 3h12v18l-6-4-6 4z"), para: "/minha-lista" },
   { get rotulo() {

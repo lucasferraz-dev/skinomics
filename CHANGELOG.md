@@ -4,6 +4,7 @@
 
 ### Alterado
 
+- FAQ da landing: as respostas sobre jogos cobertos (agora TF2 e CS2) e coleta (já é diária) estavam velhas.
 - Header mais baixo: 80 px em vez de 128 px, com logo e ícones centralizados na altura.
 - Saíram as linhas que só separavam blocos (números do item, Compro ou espero, confiança da previsão, filtros, paginação, Transparência, cards de alerta e de oportunidade); ficaram as de tabela, campo de texto e aba ativa. Na página do item, Acompanhar e Criar alerta viraram botões com borda e Ver no Mercado da Steam virou o botão verde.
 - Compro ou espero mais enxuto: a resposta, uma frase com o motivo e dois números (quantos dos últimos 90 dias foram mais caros e a chance de subir em 7 dias). Saíram as barras, a chance de lucro revendendo, a distância da mediana e a nota da taxa.
@@ -20,6 +21,7 @@
 
 ### Adicionado
 
+- Página Placar (/placar) e rota `GET /placar`: as previsões que já venceram, comparadas com o preço real do dia-alvo. Mostra a taxa de acerto da direção (sobe, cai ou fica, com 1% de margem) ao lado do chute (33%), quantas terminaram dentro da faixa de 80%, uma barra por rodada e a lista das mais recentes com acertos e erros. Filtra por jogo e horizonte; itens no piso de US$ 0,03 ficam de fora. Tem Como usar, falas dos mascotes, item no menu e link na Transparência da landing.
 - Retícula de quadrinho (pontinhos) atrás da imagem dos itens, na cor da raridade, forte num canto e sumindo no outro.
 - Brilho na cor da raridade atrás da imagem de cada item, no lugar do roxo fixo: no CS2 vem do CSGO-API (coluna `raridade`, preenchida por `app.coleta.icones_cs2` e devolvida pela API); no TF2 sai da qualidade no nome (Strange, Unusual, Genuine...). O card e a vitrine do item ganharam uma faixa fina nessa cor embaixo.
 - Diagnóstico do último período de validação do CS2 (choque da atualização de trocas de out/2025) novo teste dos itens irmãos com 531 itens e média do HGB com o LightGBM, ambos descartados (`docs/ml-integracao.md`).

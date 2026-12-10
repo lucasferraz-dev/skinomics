@@ -332,6 +332,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/placar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Placar
+         * @description Previsões já vencidas, comparadas com o preço real: acertos de direção e da faixa de 80%.
+         */
+        get: operations["placar_placar_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -410,7 +430,7 @@ export interface components {
             icon_url: string | null;
             /**
              * Raridade
-             * @description Cor da raridade em hex (só CS2)
+             * @description Cor da raridade em hex, ex.: "#4b69ff" (CS2)
              */
             raridade?: string | null;
             /**
@@ -465,7 +485,7 @@ export interface components {
             icon_url: string | null;
             /**
              * Raridade
-             * @description Cor da raridade em hex (só CS2)
+             * @description Cor da raridade em hex, ex.: "#4b69ff" (CS2)
              */
             raridade?: string | null;
             /**
@@ -609,7 +629,7 @@ export interface components {
             data_base: string;
             /**
              * Desatualizada
-             * @description Data-base anterior a ontem em UTC.
+             * @description Data-base com mais de 7 dias (UTC).
              */
             desatualizada: boolean;
             /**
@@ -649,6 +669,33 @@ export interface components {
             /** Por Pagina */
             por_pagina: number;
         };
+        /** Placar */
+        Placar: {
+            horizonte: components["schemas"]["HorizontePrevisao"];
+            /** Appid */
+            appid: number | null;
+            /**
+             * Total
+             * @description Previsões cuja data-alvo já tem preço real.
+             */
+            total: number;
+            /** Acertos Direcao */
+            acertos_direcao: number;
+            /** Com Faixa */
+            com_faixa: number;
+            /** Dentro Da Faixa */
+            dentro_da_faixa: number;
+            /**
+             * Rodadas
+             * @description Da mais antiga para a mais recente.
+             */
+            rodadas: components["schemas"]["RodadaPlacar"][];
+            /**
+             * Conferidas
+             * @description As mais recentes primeiro, acertos e erros misturados.
+             */
+            conferidas: components["schemas"]["PrevisaoConferida"][];
+        };
         /** PontoHistorico */
         PontoHistorico: {
             /**
@@ -665,6 +712,56 @@ export interface components {
              * @description Dia sem negociação, repetindo o último preço
              */
             preenchido: boolean;
+        };
+        /** PrevisaoConferida */
+        PrevisaoConferida: {
+            /** Item Id */
+            item_id: number;
+            /** Appid */
+            appid: number;
+            /** Nome */
+            nome: string;
+            /** Icon Url */
+            icon_url: string | null;
+            /** Raridade */
+            raridade?: string | null;
+            /**
+             * Data Base
+             * Format: date
+             */
+            data_base: string;
+            /**
+             * Data Alvo
+             * Format: date
+             */
+            data_alvo: string;
+            /** Preco Base */
+            preco_base: number;
+            /** Preco Previsto */
+            preco_previsto: number;
+            /**
+             * Preco Real
+             * @description Preço do item na data-alvo.
+             */
+            preco_real: number;
+            /** Intervalo Inferior */
+            intervalo_inferior: number | null;
+            /** Intervalo Superior */
+            intervalo_superior: number | null;
+            /**
+             * Direcao Prevista
+             * @description 1 sobe, -1 cai, 0 fica (variação dentro de 1%).
+             */
+            direcao_prevista: number;
+            /** Direcao Real */
+            direcao_real: number;
+            /** Acertou Direcao */
+            acertou_direcao: boolean;
+            /**
+             * Dentro Da Faixa
+             * @description Nulo quando a previsão não tinha faixa.
+             */
+            dentro_da_faixa: boolean | null;
         };
         /** PrevisaoItem */
         PrevisaoItem: {
@@ -767,6 +864,21 @@ export interface components {
             itens_desatualizados: number;
             /** Motivo */
             motivo?: ("sem_modelo_ativo" | "aguardando_previsoes" | "sem_margem_positiva") | null;
+        };
+        /**
+         * RodadaPlacar
+         * @description Todas as previsões feitas num mesmo dia, conferidas juntas.
+         */
+        RodadaPlacar: {
+            /**
+             * Data Base
+             * Format: date
+             */
+            data_base: string;
+            /** Total */
+            total: number;
+            /** Acertos */
+            acertos: number;
         };
         /** UsuarioAtual */
         UsuarioAtual: {
@@ -1407,6 +1519,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ModeloAtivoResumo"][];
+                };
+            };
+        };
+    };
+    placar_placar_get: {
+        parameters: {
+            query?: {
+                horizonte?: components["schemas"]["HorizontePrevisao"];
+                /** @description 440 = TF2, 730 = CS2; vazio = os dois */
+                appid?: number | null;
+                quantas?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Placar"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
