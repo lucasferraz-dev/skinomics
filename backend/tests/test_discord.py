@@ -251,6 +251,20 @@ def test_rota_autocompleta_pelo_nome(bot, redline):
     assert {"name": redline.nome, "value": str(redline.id)} in corpo["data"]["choices"]
 
 
+def test_sugestoes_poem_skins_antes_das_caixas_mesmo_com_menos_volume(sessao, redline):
+    caixa = Item(appid=730, market_hash_name="Revolution Case", nome="Revolution Case")
+    sessao.add(caixa)
+    sessao.flush()
+    sessao.add(
+        PrecoDiario(item_id=caixa.id, data=HOJE, preco=Decimal("1"), volume=90000, preenchido=False)
+    )
+    sessao.flush()
+    nomes = [s["name"] for s in rota.sugestoes(sessao, "")]
+    assert nomes.index(redline.nome) < nomes.index(caixa.nome)
+    # Quem procura a caixa pelo nome continua achando.
+    assert [s["name"] for s in rota.sugestoes(sessao, "revolution")] == [caixa.nome]
+
+
 def test_rota_preco_responde_direto_quando_fica_pronta_a_tempo(bot, redline):
     c, enviados = bot
     corpo = {
