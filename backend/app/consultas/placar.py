@@ -64,7 +64,7 @@ def montar_placar(
     linhas = sessao.execute(consulta.order_by(ultimas.c.data_base.desc(), Item.nome, Item.id)).all()
 
     conferidas: list[PrevisaoConferida] = []
-    por_rodada: dict = defaultdict(lambda: [0, 0])
+    por_rodada: dict = defaultdict(lambda: [0, 0, 0, 0])
     com_faixa = dentro = 0
     for linha in linhas:
         base, previsto, real = (
@@ -76,12 +76,14 @@ def montar_placar(
         superior = float(linha.intervalo_superior) if linha.intervalo_superior else None
         prevista, aconteceu = direcao(base, previsto), direcao(base, real)
         na_faixa = None if inferior is None else inferior <= real <= superior
-        if na_faixa is not None:
-            com_faixa += 1
-            dentro += na_faixa
         rodada = por_rodada[linha.data_base]
         rodada[0] += 1
         rodada[1] += prevista == aconteceu
+        if na_faixa is not None:
+            com_faixa += 1
+            dentro += na_faixa
+            rodada[2] += 1
+            rodada[3] += na_faixa
         conferidas.append(
             PrevisaoConferida(
                 item_id=linha.Item.id,
@@ -111,8 +113,14 @@ def montar_placar(
         com_faixa=com_faixa,
         dentro_da_faixa=dentro,
         rodadas=[
-            RodadaPlacar(data_base=dia, total=total, acertos=acertos)
-            for dia, (total, acertos) in sorted(por_rodada.items())
+            RodadaPlacar(
+                data_base=dia,
+                total=total,
+                acertos=acertos,
+                com_faixa=com_faixa_dia,
+                dentro_da_faixa=dentro_dia,
+            )
+            for dia, (total, acertos, com_faixa_dia, dentro_dia) in sorted(por_rodada.items())
         ],
         conferidas=conferidas[:quantas],
     )

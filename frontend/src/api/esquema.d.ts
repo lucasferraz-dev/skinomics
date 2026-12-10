@@ -879,6 +879,16 @@ export interface components {
             total: number;
             /** Acertos */
             acertos: number;
+            /**
+             * Com Faixa
+             * @default 0
+             */
+            com_faixa: number;
+            /**
+             * Dentro Da Faixa
+             * @default 0
+             */
+            dentro_da_faixa: number;
         };
         /** UsuarioAtual */
         UsuarioAtual: {

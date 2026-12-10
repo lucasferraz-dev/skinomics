@@ -365,28 +365,37 @@ const PLACAR: Passo[] = [
   {
     alvo: "[data-tour='placar-taxa']",
     get titulo() {
-      return t("Taxa de acerto", "Hit rate");
+      return t("O modelo acerta?", "Is the model right?");
     },
     get texto() {
-      return t("Quantas previsões acertaram se o preço subia, caía ou ficava. Chutando, uma em três daria certo.", "How many forecasts got right whether the price went up, down or stayed. Guessing, one in three would be right.");
+      return t("Quantas previsões acertaram se o preço subia, caía ou ficava, comparado ao chute (uma em três), e quantas terminaram dentro da faixa de 80% que cada item mostra.", "How many forecasts got right whether the price went up, down or stayed, compared to guessing (one in three), and how many ended inside the 80% range each item shows.");
     },
   },
   {
-    alvo: "[data-tour='placar-numeros']",
+    alvo: "[data-tour='placar-rodadas']",
     get titulo() {
-      return t("Os números", "The numbers");
+      return t("Rodada a rodada", "Round by round");
     },
     get texto() {
-      return t("Quantas foram conferidas, acertos e erros, e quantas terminaram dentro da faixa de 80% que o site mostra em cada item.", "How many were checked, hits and misses, and how many ended inside the 80% range the site shows on each item.");
+      return t("Cada ponto é um dia de previsões. O tracejado é a régua: o chute, na direção, ou os 80% prometidos, na faixa. As barras são quantas previsões a rodada teve.", "Each point is one day of forecasts. The dashed line is the bar to beat: guessing, for direction, or the promised 80%, for the range. The bars are how many forecasts the round had.");
     },
   },
   {
-    alvo: "[data-tour='placar-lista']",
+    alvo: "[data-tour='placar-detalhe']",
     get titulo() {
-      return t("Uma por uma", "One by one");
+      return t("Uma previsão de perto", "One forecast up close");
     },
     get texto() {
-      return t("Cada previsão com o preço de quando foi feita, o previsto e o que foi de fato. Filtre só os erros para ver onde o modelo escorrega.", "Each forecast with the price when it was made, the forecast and what actually happened. Filter only the misses to see where the model slips.");
+      return t("O tracejado sai do preço do dia da previsão até o previsto. A caixa é a faixa de 80%. O ponto cheio é onde o preço foi de fato.", "The dashed line runs from the price on the forecast day to the forecast. The box is the 80% range. The solid dot is where the price actually went.");
+    },
+  },
+  {
+    alvo: "[data-tour='placar-lista'] > div:first-child, [data-tour='placar-lista'] li:nth-child(-n+3)",
+    get titulo() {
+      return t("Todas as conferidas", "Every checked forecast");
+    },
+    get texto() {
+      return t("Clique numa linha para ver aquela previsão de perto. Filtre só os erros para ver onde o modelo escorrega.", "Click a row to see that forecast up close. Filter the misses to see where the model slips.");
     },
   },
   ...FINAL,
@@ -634,6 +643,10 @@ const FALAS: [string, { corvo: [string, string]; coruja: [string, string] }][] =
   ["'placar-taxa'", {
     corvo: ["Mais que o chute! Bem mais! Eu conto pra todo mundo!", "More than guessing! Way more! I'm telling everyone!"],
     coruja: ["Um número só não basta. Veja os erros.", "One number isn't enough. Look at the misses."],
+  }],
+  ["'placar-detalhe'", {
+    corvo: ["O tracejado é o que a gente disse! O ponto é o que aconteceu! Eu lembro dos dois!", "The dashed line is what we said! The dot is what happened! I remember both!"],
+    coruja: ["Dentro da caixa, a faixa cumpriu o combinado.", "Inside the box, the range kept its word."],
   }],
   ["'placar-lista'", {
     corvo: ["Os erros também! Tá tudo aí! Eu não escondi nenhum!", "The misses too! It's all there! I didn't hide any!"],

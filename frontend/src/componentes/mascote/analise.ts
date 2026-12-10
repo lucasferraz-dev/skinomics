@@ -505,11 +505,11 @@ export function analiseDoPlacar({ placar, horizonte }: DadosPlacar): FalasDaPagi
     ));
   }
   coruja.linhas.push(
-    t("Acertar a direção não é acertar o preço. Olhe a coluna Foi.", "Getting the direction right isn't getting the price right. Check the Ended column."),
+    t("Acertar a direção não é acertar o preço. Compare o Previsto com o Foi.", "Getting the direction right isn't getting the price right. Compare Forecast with Ended."),
     t("Poucas rodadas ainda. O número muda conforme o placar cresce.", "Few rounds so far. The number moves as the scoreboard grows."),
   );
   corvo.linhas.push(
-    t("Clica em Erros! Eu não tenho vergonha! A coruja tem!", "Click Misses! I'm not ashamed! The owl is!"),
+    t("Clica numa linha! O gráfico muda! Clica nos erros também! Eu não tenho vergonha!", "Click a row! The chart changes! Click the misses too! I'm not ashamed!"),
     t("Troca o jogo! TF2 ou CS2! Eu acompanho os dois!", "Switch games! TF2 or CS2! I follow both!"),
   );
   return { corvo, coruja };

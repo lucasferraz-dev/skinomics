@@ -82,7 +82,15 @@ def test_placar_confere_direcao_e_faixa(cliente, sessao):
     assert corpo["total"] == 3
     assert corpo["acertos_direcao"] == 2
     assert (corpo["com_faixa"], corpo["dentro_da_faixa"]) == (2, 1)
-    assert corpo["rodadas"] == [{"data_base": BASE.isoformat(), "total": 3, "acertos": 2}]
+    assert corpo["rodadas"] == [
+        {
+            "data_base": BASE.isoformat(),
+            "total": 3,
+            "acertos": 2,
+            "com_faixa": 2,
+            "dentro_da_faixa": 1,
+        }
+    ]
     por_nome = {c["nome"]: c for c in corpo["conferidas"]}
     assert por_nome["Erra"]["acertou_direcao"] is False
     assert por_nome["Erra"]["direcao_real"] == -1

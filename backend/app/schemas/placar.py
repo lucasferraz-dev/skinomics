@@ -30,6 +30,8 @@ class RodadaPlacar(BaseModel):
     data_base: date
     total: int
     acertos: int
+    com_faixa: int = 0
+    dentro_da_faixa: int = 0
 
 
 class Placar(BaseModel):

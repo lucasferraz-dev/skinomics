@@ -1,24 +1,32 @@
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
 import type { HorizontePrevisao } from "../api/itens";
-import { type Placar as DadosPlacar, type PrevisaoConferida, usePlacar } from "../api/placar";
+import { type Placar as DadosPlacar, type PrevisaoConferida, useHistoricoConferido, usePlacar } from "../api/placar";
 import { Carregando, IconeItem, MensagemErro, Rotulo } from "../componentes/Basicos";
 import { ChaveirosDoItem } from "../componentes/chaveiro/Chaveiro";
+import { categoriaDoItem, nomeDoTema } from "../componentes/chaveiro/temas";
+import { GraficoConferido } from "../componentes/GraficoConferido";
+import { GraficoRodadas, type MetricaPlacar } from "../componentes/GraficoRodadas";
 import { analiseDoPlacar } from "../componentes/mascote/analise";
 import { MascotesFixos } from "../componentes/mascote/MascotesFixos";
-import { formatarDiaMes, formatarInteiro, formatarPreco, formatarVariacao } from "../lib/formato";
+import { formatarData, formatarDiaMes, formatarInteiro, formatarPreco, formatarVariacao } from "../lib/formato";
 import { t, useIdioma } from "../lib/idioma";
 import { JOGOS } from "../lib/jogos";
-import { LinhaIndicadores, type Indicador } from "./inicio/CardIndicador";
 import { Abas, CabecalhoSecao } from "./inicio/ui";
 
 const HORIZONTES: HorizontePrevisao[] = [7, 15, 30];
 const APPIDS = [440, 730];
 // Três respostas possíveis (sobe, cai, fica): quem chuta acerta uma em três.
 export const CHUTE = 1 / 3;
+// Até 5 pontos do chute, para cima ou para baixo, conta como empate.
+const EMPATE = 0.05;
+const POR_VEZ = 15;
 
 type Filtro = "todas" | "acertos" | "erros";
+
+const porcento = (fracao: number) => `${Math.round(fracao * 100)}%`;
+const chave = (c: PrevisaoConferida) => `${c.item_id}-${c.data_base}`;
 
 export function Placar() {
   useIdioma();
@@ -26,25 +34,25 @@ export function Placar() {
   const pedido = Number(parametros.get("horizonte"));
   const horizonte = HORIZONTES.find((h) => h === pedido) ?? 7;
   const jogo = APPIDS.find((a) => a === Number(parametros.get("jogo")));
-  const { data, isPending, isError, refetch } = usePlacar(horizonte, jogo);
+  const { data, isPending, isError, refetch, isPlaceholderData } = usePlacar(horizonte, jogo);
 
   function mudar(h: HorizontePrevisao, j: number | undefined) {
-    setParametros(j ? { horizonte: String(h), jogo: String(j) } : { horizonte: String(h) });
+    const novos = new URLSearchParams(parametros);
+    novos.set("horizonte", String(h));
+    if (j) novos.set("jogo", String(j));
+    else novos.delete("jogo");
+    setParametros(novos, { replace: true });
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-14 pb-44">
+    <div className="mx-auto max-w-6xl space-y-16 pb-44">
       <section data-tv={t("Placar", "Scoreboard")} className="space-y-8">
         <CabecalhoSecao
           nivel={1}
           titulo={t("Placar", "Scoreboard")}
-          texto={t(
-            "As previsões que já venceram, conferidas com o preço que o item teve de verdade.",
-            "Forecasts that already came due, checked against the price the item actually had.",
-          )}
+          texto={t("As previsões que já venceram, conferidas com o preço de verdade.", "Forecasts that already came due, checked against the real price.")}
         />
-
-        <div data-tour="placar-filtros" className="flex flex-wrap items-center gap-x-8 gap-y-4">
+        <div data-tour="placar-filtros" className="flex flex-wrap items-center gap-x-10 gap-y-4">
           <Abas
             rotulo={t("Jogo", "Game")}
             valor={jogo ?? 0}
@@ -76,7 +84,7 @@ export function Placar() {
         <div className="flex flex-col items-center pb-8">
           <MensagemErro
             titulo={t("Nenhuma previsão venceu ainda neste cenário.", "No forecast has come due in this scenario yet.")}
-            detalhe={t(`Uma previsão de ${horizonte} dias só entra aqui ${horizonte} dias depois de feita.`, `A ${horizonte}-day forecast only shows up here ${horizonte} days after it was made.`)}
+            detalhe={t(`Uma previsão de ${horizonte} dias só é conferida ${horizonte} dias depois de feita.`, `A ${horizonte}-day forecast is only checked ${horizonte} days after it was made.`)}
           />
           {horizonte !== 7 && (
             <button type="button" onClick={() => mudar(7, jogo)} className="text-sm text-destaque hover:underline">
@@ -85,169 +93,335 @@ export function Placar() {
           )}
         </div>
       ) : (
-        <>
-          <Resultado placar={data} />
-          <Rodadas placar={data} />
-          <ListaConferidas placar={data} horizonte={horizonte} />
-        </>
+        // Trocando de aba, o placar anterior fica apagado até o novo chegar, sem a página pular.
+        <div className={`space-y-16 transition-opacity ${isPlaceholderData ? "opacity-50" : ""}`}>
+          <Veredito placar={data} horizonte={horizonte} />
+          <Conferencia key={`${horizonte}-${jogo ?? 0}`} placar={data} horizonte={horizonte} />
+        </div>
       )}
 
-      <section data-tv={t("Como contamos", "How we count")} className="max-w-3xl space-y-3 text-sm text-suave">
-        <h2 className="text-base text-texto">{t("Como contamos", "How we count")}</h2>
-        <p>
-          {t(
-            "Cada previsão diz se o preço sobe, cai ou fica (variação de até 1% conta como ficar). Acerto é quando o preço do dia-alvo foi para o mesmo lado. Itens a US$ 0,03, o piso do mercado, ficam de fora: dali o preço não tem para onde cair, e seria acerto de graça. Erros aparecem junto com os acertos.",
-            "Each forecast says whether the price goes up, down or stays (a change of up to 1% counts as staying). A hit is when the price on the target day went the same way. Items at US$ 0.03, the market floor, are left out: the price can't fall from there, so it would be a free hit. Misses are listed alongside the hits.",
-          )}
-        </p>
-      </section>
+      <details className="max-w-3xl text-xs text-apagado">
+        <summary className="cursor-pointer">{t("Como o placar é contado", "How the scoreboard is counted")}</summary>
+        <div className="mt-3 space-y-2 leading-relaxed">
+          <p>
+            {t(
+              "Cada previsão diz se o preço sobe, cai ou fica; até 1% para cada lado conta como ficar, a mesma régua da leitura do modelo. Acertou quando o preço do dia-alvo foi para o mesmo lado. Chutando entre as três respostas, uma em três daria certo.",
+              "Each forecast says whether the price goes up, down or stays; up to 1% either way counts as staying, the same rule as the model reading. It's a hit when the price on the target day went the same way. Guessing among the three answers, one in three would be right.",
+            )}
+          </p>
+          <p>
+            {t(
+              "Itens a US$ 0,03, o menor preço do mercado, ficam de fora: dali o preço não tem para onde cair, e cada um seria um acerto de graça. Se um item teve duas previsões no mesmo dia, vale a última, que foi a que o site mostrou. Nenhum erro é tirado da conta.",
+              "Items at US$ 0.03, the market's lowest price, are left out: the price can't fall from there, so each would be a free hit. If an item had two forecasts on the same day, the latest counts, since that's the one the site showed. No miss is left out.",
+            )}
+          </p>
+        </div>
+      </details>
 
       <MascotesFixos falas={analiseDoPlacar({ placar: data, horizonte })} />
     </div>
   );
 }
 
-function Resultado({ placar }: { placar: DadosPlacar }) {
+function Numero({ valor, rotulo }: { valor: string; rotulo: string }) {
+  return (
+    <div className="flex flex-col-reverse justify-end gap-1.5">
+      <dt className="text-sm text-suave">{rotulo}</dt>
+      <dd className="titulo text-3xl leading-none">{valor}</dd>
+    </div>
+  );
+}
+
+/** A resposta da página, no mesmo desenho do "Compro agora ou espero?" do item. */
+function Veredito({ placar, horizonte }: { placar: DadosPlacar; horizonte: number }) {
   const taxa = placar.acertos_direcao / placar.total;
   const faixa = placar.com_faixa > 0 ? placar.dentro_da_faixa / placar.com_faixa : null;
-  const indicadores: Indicador[] = [
-    {
-      rotulo: t("Conferidas", "Checked"),
-      valor: formatarInteiro(placar.total),
-      detalhe: t(`em ${placar.rodadas.length} rodadas`, `over ${placar.rodadas.length} rounds`),
-      icone: "calendario",
-      verso: { rotulo: "", valor: "" },
-    },
-    {
-      rotulo: t("Acertos", "Hits"),
-      valor: formatarInteiro(placar.acertos_direcao),
-      detalhe: t(`${formatarInteiro(placar.total - placar.acertos_direcao)} erros`, `${formatarInteiro(placar.total - placar.acertos_direcao)} misses`),
-      icone: "oportunidade",
-      verso: { rotulo: "", valor: "" },
-    },
-    {
-      rotulo: t("Dentro da faixa", "Inside the range"),
-      valor: faixa === null ? "—" : `${Math.round(faixa * 100)}%`,
-      detalhe: t("a faixa promete 80%", "the range promises 80%"),
-      icone: "volume",
-      verso: { rotulo: "", valor: "" },
-    },
-  ];
+  const [titulo, cor] =
+    taxa > CHUTE + EMPATE
+      ? [t("Acerta mais que o chute", "Beats guessing"), "var(--color-destaque)"]
+      : taxa < CHUTE - EMPATE
+        ? [t("Erra mais que o chute", "Worse than guessing"), "var(--color-queda)"]
+        : [t("Empata com o chute", "Ties with guessing"), "var(--color-texto)"];
   return (
-    <section data-tv={t("Resultado", "Result")} className="space-y-8">
-      <div data-tour="placar-taxa" className="flex flex-wrap items-end gap-x-6 gap-y-2">
-        <span className={`titulo text-7xl leading-none sm:text-8xl ${taxa > CHUTE ? "text-destaque" : "text-queda"}`}>
-          {Math.round(taxa * 100)}%
-        </span>
-        <p className="max-w-sm pb-2 text-suave">
+    <section data-tour="placar-taxa" data-tv={t("Resultado", "Result")} className="grid gap-8 lg:grid-cols-2 lg:items-end">
+      <div className="space-y-2">
+        <Rotulo destaque>{t("O modelo acerta?", "Is the model right?")}</Rotulo>
+        <p className="titulo text-4xl leading-tight" style={{ color: cor }}>{titulo}</p>
+        <p className="max-w-md text-suave">
           {t(
-            `acertaram se o preço subia, caía ou ficava. Chutando, daria ${Math.round(CHUTE * 100)}%.`,
-            `got right whether the price went up, down or stayed. Guessing would get ${Math.round(CHUTE * 100)}%.`,
+            `Das ${formatarInteiro(placar.total)} previsões de ${horizonte} dias que já venceram, ${formatarInteiro(placar.acertos_direcao)} acertaram se o preço subia, caía ou ficava.`,
+            `Of the ${formatarInteiro(placar.total)} ${horizonte}-day forecasts already due, ${formatarInteiro(placar.acertos_direcao)} got right whether the price went up, down or stayed.`,
           )}
         </p>
       </div>
-      <LinhaIndicadores data-tour="placar-numeros" indicadores={indicadores} />
+      <dl className="grid grid-cols-2 gap-6">
+        <Numero valor={porcento(taxa)} rotulo={t(`acertaram a direção; no chute, ${porcento(CHUTE)}`, `got the direction; guessing, ${porcento(CHUTE)}`)} />
+        {faixa !== null && <Numero valor={porcento(faixa)} rotulo={t("terminaram dentro da faixa de 80%", "ended inside the 80% range")} />}
+      </dl>
     </section>
   );
 }
 
-/** Uma barra por rodada (o dia em que as previsões foram feitas), com a linha do chute atrás. */
-function Rodadas({ placar }: { placar: DadosPlacar }) {
-  if (placar.rodadas.length < 2) return null;
+/**
+ * Gráfico das rodadas e uma previsão de perto lado a lado, como o gráfico e a previsão na página do
+ * item; embaixo, a lista. Clicar numa linha da lista troca a previsão de perto.
+ */
+function Conferencia({ placar, horizonte }: { placar: DadosPlacar; horizonte: number }) {
+  const [parametros, setParametros] = useSearchParams();
+  const metrica: MetricaPlacar = parametros.get("medida") === "faixa" ? "faixa" : "direcao";
+  function setMetrica(m: MetricaPlacar) {
+    const novos = new URLSearchParams(parametros);
+    if (m === "faixa") novos.set("medida", "faixa");
+    else novos.delete("medida");
+    setParametros(novos, { replace: true });
+  }
+  // Começa por um exemplo limpo: acertou a direção e ficou dentro da faixa, com o maior movimento até
+  // 30% (um salto de 100% é exceção e ensinaria a ler o gráfico errado).
+  const inicial = useMemo(() => {
+    const movimento = (c: PrevisaoConferida) => Math.abs(c.preco_real / c.preco_base - 1);
+    const nota = (c: PrevisaoConferida) =>
+      Number(c.acertou_direcao) * 4 + Number(c.dentro_da_faixa === true) * 2 + Number(movimento(c) <= 0.3);
+    return [...placar.conferidas].sort((a, b) => nota(b) - nota(a) || (movimento(b) <= 0.3 ? movimento(b) : 0) - (movimento(a) <= 0.3 ? movimento(a) : 0))[0];
+  }, [placar.conferidas]);
+  const [escolhida, setEscolhida] = useState<string | undefined>(inicial && chave(inicial));
+  const conferida = placar.conferidas.find((c) => chave(c) === escolhida) ?? inicial;
+  const detalhe = useRef<HTMLElement>(null);
+
+  function escolher(c: PrevisaoConferida) {
+    setEscolhida(chave(c));
+    detalhe.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   return (
-    <section data-tv={t("Rodadas", "Rounds")} data-tour="placar-rodadas" className="space-y-4">
-      <CabecalhoSecao titulo={t("Rodada a rodada", "Round by round")} extra={t("acertos de cada dia de previsão", "hits for each forecast day")} />
-      <div>
-        <ol className="flex items-end gap-2 overflow-x-auto">
-          {placar.rodadas.map((r) => {
-            const taxa = r.acertos / r.total;
-            return (
-              <li key={r.data_base} className="flex min-w-10 flex-1 flex-col items-center gap-1" title={t(`${r.acertos} de ${r.total}`, `${r.acertos} of ${r.total}`)}>
-                <span className="font-mono text-[11px] text-suave">{Math.round(taxa * 100)}%</span>
-                <div className="relative flex h-32 w-full items-end">
-                  <div aria-hidden className="absolute -inset-x-1 border-t border-dashed border-apagado/60" style={{ bottom: `${CHUTE * 100}%` }} />
-                  <div className={`w-full rounded-t-sm ${taxa > CHUTE ? "bg-destaque/80" : "bg-queda/80"}`} style={{ height: `${Math.max(taxa * 100, 2)}%` }} />
-                </div>
-                <span className="font-mono text-[10px] text-apagado">{formatarDiaMes(r.data_base)}</span>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-      <p className="font-mono text-[11px] text-apagado">{t("Tracejado: o chute, 33%.", "Dashed: guessing, 33%.")}</p>
-    </section>
+    <>
+      {placar.rodadas.length > 1 && (
+        <section data-tour="placar-rodadas" data-tv={t("Rodada a rodada", "Round by round")}>
+          <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+            <Rotulo destaque>{t("Acerto por rodada", "Hit rate by round")}</Rotulo>
+            <Abas
+              rotulo={t("O que medir", "What to measure")}
+              valor={metrica}
+              aoMudar={setMetrica}
+              opcoes={[
+                { valor: "direcao", rotulo: t("direção", "direction") },
+                { valor: "faixa", rotulo: t("faixa", "range") },
+              ]}
+            />
+          </div>
+          <GraficoRodadas placar={placar} metrica={metrica} />
+        </section>
+      )}
+
+      {conferida && (
+        <section ref={detalhe} data-tour="placar-detalhe" data-tv={t("Uma previsão de perto", "One forecast up close")} className="scroll-mt-28">
+          <DePerto conferida={conferida} horizonte={horizonte} />
+        </section>
+      )}
+
+      <ListaConferidas placar={placar} escolhida={conferida && chave(conferida)} aoEscolher={escolher} />
+    </>
   );
 }
 
-function ListaConferidas({ placar, horizonte }: { placar: DadosPlacar; horizonte: number }) {
+function DePerto({ conferida, horizonte }: { conferida: PrevisaoConferida; horizonte: number }) {
+  const historico = useHistoricoConferido(conferida);
+  const acertou = conferida.acertou_direcao;
+  const categoria = categoriaDoItem(conferida);
+  const faixa = conferida.intervalo_inferior != null && conferida.intervalo_superior != null;
+
+  return (
+    <div className="grid gap-12 lg:grid-cols-[1fr_300px] lg:items-start lg:gap-14">
+      <div>
+        <div className="mb-6">
+          <Rotulo destaque>{t("Uma previsão de perto", "One forecast up close")}</Rotulo>
+        </div>
+        <div className="min-h-96">
+          {historico.isPending ? (
+            <Carregando texto={t("Carregando histórico…", "Loading history…")} />
+          ) : historico.isError || !historico.data?.length ? (
+            <MensagemErro titulo={t("Não foi possível carregar o histórico.", "Couldn't load the history.")} />
+          ) : (
+            <GraficoConferido conferida={conferida} pontos={historico.data} />
+          )}
+        </div>
+      </div>
+
+      <aside className="space-y-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <IconeItem url={conferida.icon_url} nome={conferida.nome} />
+          <div className="min-w-0">
+            <p className="line-clamp-2 text-sm leading-snug">{conferida.nome}</p>
+            {categoria && <p className="truncate text-xs text-apagado">{nomeDoTema(categoria.nome)}</p>}
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <p className="titulo text-4xl leading-none" style={{ color: acertou ? "var(--color-destaque)" : "var(--color-queda)" }}>
+            {acertou ? t("Acertou", "Hit") : t("Errou", "Missed")}
+          </p>
+          <p className="text-sm text-suave">{frase(conferida)}</p>
+        </div>
+
+        <dl className="grid grid-cols-3 gap-3 font-mono text-sm">
+          <div>
+            <dt className="font-sans text-xs text-suave">{t("Era", "Was")}</dt>
+            <dd className="mt-1">{formatarPreco(conferida.preco_base)}</dd>
+          </div>
+          <div>
+            <dt className="font-sans text-xs text-suave">{t("Previsto", "Forecast")}</dt>
+            <dd className="mt-1 text-destaque">{formatarPreco(conferida.preco_previsto)}</dd>
+          </div>
+          <div>
+            <dt className="font-sans text-xs text-suave">{t("Foi", "Ended")}</dt>
+            <dd className="mt-1" style={{ color: acertou ? "var(--color-destaque)" : "var(--color-queda)" }}>{formatarPreco(conferida.preco_real)}</dd>
+          </div>
+        </dl>
+
+        <dl className="grid grid-cols-2 gap-3">
+          <div>
+            <dt className="text-xs text-suave">{t("Data-base", "Base date")}</dt>
+            <dd className="mt-1 font-mono text-xs">{formatarData(conferida.data_base)}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-suave">{t(`Data-alvo (+${horizonte} dias)`, `Target date (+${horizonte} days)`)}</dt>
+            <dd className="mt-1 font-mono text-xs">{formatarData(conferida.data_alvo)}</dd>
+          </div>
+        </dl>
+
+        {faixa && (
+          <p className="text-sm text-suave">
+            {conferida.dentro_da_faixa
+              ? t(`Ficou dentro da faixa de 80%, de ${formatarPreco(conferida.intervalo_inferior!)} a ${formatarPreco(conferida.intervalo_superior!)}.`, `Stayed inside the 80% range, ${formatarPreco(conferida.intervalo_inferior!)} to ${formatarPreco(conferida.intervalo_superior!)}.`)
+              : t(`Saiu da faixa de 80%, que ia de ${formatarPreco(conferida.intervalo_inferior!)} a ${formatarPreco(conferida.intervalo_superior!)}.`, `Left the 80% range, which went from ${formatarPreco(conferida.intervalo_inferior!)} to ${formatarPreco(conferida.intervalo_superior!)}.`)}
+          </p>
+        )}
+
+        <Link to={`/itens/${conferida.item_id}?horizonte=${horizonte}`} className="inline-block text-sm text-destaque underline-offset-4 hover:underline">
+          {t("Abrir o item ↗", "Open the item ↗")}
+        </Link>
+      </aside>
+    </div>
+  );
+}
+
+const tamanho = (variacao: number) => formatarVariacao(Math.abs(variacao)).replace(/^[+-]/, "");
+
+/** "Previu alta de 4% e o preço subiu 27%." A previsão e o que aconteceu, numa frase só. */
+function frase(c: PrevisaoConferida): string {
+  const prevista = c.preco_previsto / c.preco_base - 1;
+  const real = c.preco_real / c.preco_base - 1;
+  const previu =
+    c.direcao_prevista > 0
+      ? t(`Previu alta de ${tamanho(prevista)}`, `Forecast a ${tamanho(prevista)} rise`)
+      : c.direcao_prevista < 0
+        ? t(`Previu queda de ${tamanho(prevista)}`, `Forecast a ${tamanho(prevista)} drop`)
+        : t("Previu preço parado", "Forecast a flat price");
+  const foi =
+    c.direcao_real > 0
+      ? t(`o preço subiu ${tamanho(real)}`, `the price rose ${tamanho(real)}`)
+      : c.direcao_real < 0
+        ? t(`o preço caiu ${tamanho(real)}`, `the price fell ${tamanho(real)}`)
+        : t("o preço ficou onde estava", "the price stayed put");
+  return t(`${previu} e ${foi}.`, `${previu}; ${foi}.`);
+}
+
+function ListaConferidas({ placar, escolhida, aoEscolher }: { placar: DadosPlacar; escolhida?: string; aoEscolher: (c: PrevisaoConferida) => void }) {
   const [filtro, setFiltro] = useState<Filtro>("todas");
-  const linhas = placar.conferidas.filter((c) => filtro === "todas" || c.acertou_direcao === (filtro === "acertos"));
+  const [quantas, setQuantas] = useState(POR_VEZ);
+  const filtradas = placar.conferidas.filter((c) => filtro === "todas" || c.acertou_direcao === (filtro === "acertos"));
+  const linhas = filtradas.slice(0, quantas);
   return (
     <section data-tv={t("Previsões conferidas", "Checked forecasts")} className="space-y-6">
       <CabecalhoSecao
-        titulo={t("As mais recentes", "The most recent")}
+        titulo={t("Conferidas", "Checked")}
         extra={
           <Abas
-            data-tour="placar-filtro-lista"
             rotulo={t("Mostrar", "Show")}
             valor={filtro}
-            aoMudar={setFiltro}
+            aoMudar={(f) => {
+              setFiltro(f);
+              setQuantas(POR_VEZ);
+            }}
             opcoes={[
-              { valor: "todas", rotulo: t("Todas", "All") },
-              { valor: "acertos", rotulo: t("Acertos", "Hits") },
-              { valor: "erros", rotulo: t("Erros", "Misses") },
+              { valor: "todas", rotulo: t("todas", "all") },
+              { valor: "acertos", rotulo: t("acertos", "hits") },
+              { valor: "erros", rotulo: t("erros", "misses") },
             ]}
           />
         }
       />
       <div data-tour="placar-lista">
-        <div className="hidden grid-cols-[minmax(0,1fr)_6rem_7rem_7rem_7rem_3rem] items-center gap-4 border-b border-borda px-4 pb-3 md:grid">
+        <div className="hidden grid-cols-[minmax(0,1fr)_5rem_7rem_7rem_7rem_7rem] items-center gap-4 border-b border-borda px-4 pb-3 md:grid">
           <Rotulo>{t("Item", "Item")}</Rotulo>
-          <Rotulo>{t("Dia", "Day")}</Rotulo>
+          <Rotulo>{t("Alvo", "Target")}</Rotulo>
           <span className="text-right"><Rotulo>{t("Era", "Was")}</Rotulo></span>
           <span className="text-right"><Rotulo>{t("Previsto", "Forecast")}</Rotulo></span>
           <span className="text-right"><Rotulo>{t("Foi", "Ended")}</Rotulo></span>
-          <span className="sr-only">{t("Acertou", "Hit")}</span>
+          <Rotulo>{t("Resultado", "Result")}</Rotulo>
         </div>
         {linhas.length === 0 ? (
           <p className="px-4 py-8 text-sm text-suave">{t("Nada nesta seleção.", "Nothing in this selection.")}</p>
         ) : (
           <ol className="divide-y divide-borda/60">
             {linhas.map((c) => (
-              <LinhaConferida key={`${c.item_id}-${c.data_base}`} c={c} horizonte={horizonte} />
+              <LinhaConferida key={chave(c)} c={c} ativa={chave(c) === escolhida} aoEscolher={() => aoEscolher(c)} />
             ))}
           </ol>
+        )}
+        {filtradas.length > quantas && (
+          <div className="pt-6 text-center">
+            <button type="button" onClick={() => setQuantas((n) => n + POR_VEZ)} className="font-mono text-xs text-suave transition-colors hover:text-destaque">
+              {t(`Mostrar mais (${filtradas.length - quantas})`, `Show more (${filtradas.length - quantas})`)}
+            </button>
+          </div>
         )}
       </div>
     </section>
   );
 }
 
-const SETA = { 1: "↑", 0: "→", [-1]: "↓" } as Record<number, string>;
-const COR = { 1: "text-destaque", 0: "text-suave", [-1]: "text-queda" } as Record<number, string>;
+const SETA: Record<number, string> = { 1: "↑", 0: "→", [-1]: "↓" };
+const COR_SETA: Record<number, string> = { 1: "text-destaque", 0: "text-apagado", [-1]: "text-queda" };
 
-function LinhaConferida({ c, horizonte }: { c: PrevisaoConferida; horizonte: number }) {
+function Resultado({ acertou }: { acertou: boolean }) {
   return (
-    <li className="group relative grid grid-cols-[minmax(0,1fr)_2rem] gap-x-3 gap-y-3 px-4 py-4 transition-colors hover:bg-painel-alto md:grid-cols-[minmax(0,1fr)_6rem_7rem_7rem_7rem_3rem] md:items-center md:gap-4">
+    <span className={`inline-flex items-center gap-2 text-sm ${acertou ? "text-destaque" : "text-queda"}`}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d={acertou ? "M5 12.5l4.5 4.5L19 7.5" : "M6.5 6.5l11 11M17.5 6.5l-11 11"} />
+      </svg>
+      {acertou ? t("Acertou", "Hit") : t("Errou", "Missed")}
+    </span>
+  );
+}
+
+function LinhaConferida({ c, ativa, aoEscolher }: { c: PrevisaoConferida; ativa: boolean; aoEscolher: () => void }) {
+  const categoria = categoriaDoItem(c);
+  return (
+    <li
+      className={`group relative grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-3 px-4 py-4 transition-colors hover:bg-painel-alto md:grid-cols-[minmax(0,1fr)_5rem_7rem_7rem_7rem_7rem] md:items-center md:gap-4 ${ativa ? "bg-painel-alto" : ""}`}
+    >
       <div className="relative flex min-w-0 items-center gap-3 sm:pr-24">
         <ChaveirosDoItem item={{ id: c.item_id, appid: c.appid, nome: c.nome }} tamanho="mini" direita="0.25rem" className="-top-4! hidden sm:block" />
         <IconeItem url={c.icon_url} nome={c.nome} />
-        <Link to={`/itens/${c.item_id}?horizonte=${horizonte}`} className="block min-w-0 truncate text-sm after:absolute after:inset-0 group-hover:text-destaque">
-          {c.nome}
-        </Link>
+        <div className="min-w-0">
+          {/* A linha inteira mostra esta previsão de perto, lá em cima. */}
+          <button
+            type="button"
+            onClick={aoEscolher}
+            aria-pressed={ativa}
+            className={`block max-w-full truncate text-left text-sm after:absolute after:inset-0 group-hover:text-destaque ${ativa ? "text-destaque" : ""}`}
+          >
+            {c.nome}
+          </button>
+          <p className="truncate text-xs text-apagado">{categoria ? nomeDoTema(categoria.nome) : (JOGOS[c.appid]?.sigla ?? " ")}</p>
+        </div>
       </div>
 
-      <span
-        className={`row-start-1 self-center text-right font-mono text-lg md:col-start-6 ${c.acertou_direcao ? "text-destaque" : "text-queda"}`}
-        aria-label={c.acertou_direcao ? t("Acertou", "Hit") : t("Errou", "Missed")}
-        title={c.acertou_direcao ? t("Acertou", "Hit") : t("Errou", "Missed")}
-      >
-        {c.acertou_direcao ? "✓" : "✗"}
-      </span>
+      <div className="md:order-last"><Resultado acertou={c.acertou_direcao} /></div>
 
-      <dl className="col-span-2 grid grid-cols-4 gap-3 text-sm md:col-span-4 md:col-start-2 md:row-start-1 md:grid-cols-[6rem_7rem_7rem_7rem] md:gap-4">
+      <dl className="col-span-2 grid grid-cols-4 gap-3 text-sm md:col-span-4 md:grid-cols-[5rem_7rem_7rem_7rem] md:gap-4">
         <div>
-          <dt className="text-[11px] text-apagado md:sr-only">{t("Dia", "Day")}</dt>
+          <dt className="text-[11px] text-apagado md:sr-only">{t("Alvo", "Target")}</dt>
           <dd className="font-mono text-xs text-suave">{formatarDiaMes(c.data_alvo)}</dd>
         </div>
         <div className="md:text-right">
@@ -257,13 +431,13 @@ function LinhaConferida({ c, horizonte }: { c: PrevisaoConferida; horizonte: num
         <div className="md:text-right">
           <dt className="text-[11px] text-apagado md:sr-only">{t("Previsto", "Forecast")}</dt>
           <dd className="font-mono">
-            <span className={COR[c.direcao_prevista]}>{SETA[c.direcao_prevista]}</span> {formatarPreco(c.preco_previsto)}
+            <span className={COR_SETA[c.direcao_prevista]} aria-hidden>{SETA[c.direcao_prevista]}</span> {formatarPreco(c.preco_previsto)}
           </dd>
         </div>
         <div className="md:text-right">
           <dt className="text-[11px] text-apagado md:sr-only">{t("Foi", "Ended")}</dt>
           <dd className="font-mono">
-            <span className={COR[c.direcao_real]}>{SETA[c.direcao_real]}</span> {formatarPreco(c.preco_real)}
+            <span className={COR_SETA[c.direcao_real]} aria-hidden>{SETA[c.direcao_real]}</span> {formatarPreco(c.preco_real)}
           </dd>
           <dd className="font-mono text-[11px] text-apagado">{formatarVariacao(c.preco_real / c.preco_base - 1)}</dd>
         </div>
