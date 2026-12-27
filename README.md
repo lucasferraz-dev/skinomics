@@ -1,14 +1,16 @@
 # Skinomics
 
-Deploy Vercel/Render e publicação dos modelos: [guia de implantação](docs/deploy.md).
+Sistema web de análise e previsão de preços de itens do mercado da Steam, com Machine Learning.
+No ar em <https://skinomics.ferrazdeveloper.com>.
 
-Sistema web de análise e previsão de preços
-de itens do mercado da Steam utilizando
-Machine Learning.
+Deploy Vercel/Render e publicação dos modelos: [guia de implantação](docs/deploy.md).
 
 ## Objetivo
 
-...
+O Skinomics mostra o histórico diário de preços de itens do Mercado da Steam (TF2 e CS2) e
+previsões para 7, 15 e 30 dias, cada uma com a faixa onde o preço deve ficar (no CS2, só 7 e 15
+dias). A partir das previsões, o site monta um ranking de oportunidades de compra e avisa quando um
+item chega ao preço que o usuário marcou. É um projeto acadêmico da PUCPR.
 
 ## Equipe
 
@@ -19,11 +21,25 @@ Machine Learning.
 
 ## Arquitetura
 
-...
+O código está em três pastas:
+
+- `backend/`: coletores da Steam e API em FastAPI, sobre PostgreSQL. A coleta diária roda pelo
+  Agendador de Tarefas do Windows ([docs/coleta-diaria.md](docs/coleta-diaria.md)).
+- `ml/`: treino, registro de versões e inferência. As previsões são gravadas no banco, e a API só
+  as lê.
+- `frontend/`: site em React, que chama a API pelo caminho `/api`.
+
+Em produção, o front fica na Vercel, a API no Render (Docker) e o banco no Neon.
+
+Componentes, fluxo dos dados e o que ainda não foi feito: [docs/architecture.md](docs/architecture.md).
 
 ## Tecnologias
 
-...
+- Front-end: React, TypeScript, Vite, Tailwind CSS, TanStack Query e Recharts.
+- Back-end: Python 3.13, FastAPI, SQLAlchemy, Alembic e PostgreSQL.
+- Machine Learning: pandas, scikit-learn, LightGBM e statsmodels (experimento ARIMA/SARIMA).
+- Ferramentas: uv, ruff, pytest, Docker e GitHub Actions.
+- Login pela Steam (OpenID) e bot do Discord ([docs/discord.md](docs/discord.md)).
 
 ## Roadmap
 
@@ -31,6 +47,9 @@ Machine Learning.
 - [ ] Incremento 2 — Consulta e Navegação
 - [ ] Incremento 3 — Inteligência
 - [ ] Incremento 4 — Conclusão
+
+O que cada incremento já tem e o que falta está na
+[seção 5 da arquitetura](docs/architecture.md#5-arquitetura-incremental).
 
 ## Como executar
 
@@ -290,4 +309,10 @@ o TypeScript passa a apontar no front-end tudo o que precisa acompanhar a mudan�
 
 ## Documentação
 
-...
+- [Arquitetura](docs/architecture.md)
+- [Coleta diária](docs/coleta-diaria.md)
+- [Previsões na aplicação (ML)](docs/ml-integracao.md)
+- [Ranking de oportunidades](docs/oportunidades.md)
+- [Deploy na Vercel e no Render](docs/deploy.md)
+- [Bot do Discord](docs/discord.md)
+- [Como contribuir](.github/CONTRIBUTING.md)
