@@ -157,7 +157,7 @@ const PERGUNTAS = [
     return t("Com que frequência os preços são atualizados?", "How often are prices updated?");
   },
     get resposta() {
-    return t("A base guarda um preço por dia para cada item, buscado numa coleta automática diária. Cada tela mostra a data do último preço.", "The database keeps one price per day for each item, fetched by an automatic daily collection. Each screen shows the date of the latest price.");
+    return t("A base guarda um preço por dia para cada item, buscado automaticamente uma vez por dia. Cada tela mostra a data do último preço.", "The database keeps one price per day for each item, fetched automatically once a day. Each screen shows the date of the latest price.");
   },
   },
   {
@@ -165,7 +165,7 @@ const PERGUNTAS = [
     return t("As previsões são garantidas?", "Are the forecasts guaranteed?");
   },
     get resposta() {
-    return t("Não. São estimativas com uma faixa de incerteza, e o mercado pode sair do esperado, por exemplo numa atualização do jogo ou num movimento de manipulação.", "No. They are estimates with an uncertainty range, and the market can move unexpectedly, for example after a game update or a manipulation move.");
+    return t("Não. São estimativas com uma faixa de incerteza, e o mercado pode sair do esperado, por exemplo numa atualização do jogo ou numa manipulação de preço.", "No. They are estimates with an uncertainty range, and the market can move unexpectedly, for example after a game update or price manipulation.");
   },
   },
   {

@@ -435,7 +435,7 @@ const ALERTAS: Passo[] = [
       return t("Vigiando", "Watching");
     },
     get texto() {
-      return t("Os alertas armados, com o preço de hoje e o caminho até o alvo. Dá para trocar o alvo, pausar ou apagar ali mesmo.", "Armed alerts, with today's price and the way to the target. You can change the target, pause or delete right there.");
+      return t("Os alertas armados, com o preço de hoje e o caminho até o alvo. Dá para trocar o alvo, pausar ou apagar ali mesmo.", "Armed alerts, with today's price and the progress toward the target. You can change the target, pause or delete right there.");
     },
   },
   {

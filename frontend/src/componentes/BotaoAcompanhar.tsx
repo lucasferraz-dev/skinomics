@@ -57,7 +57,7 @@ export function BotaoAcompanhar({ itemId }: { itemId: number }) {
       </button>
       {alternar.isError && (
         <span role="alert" className="text-xs text-queda">
-          {listaCheia ? t("Sua lista está cheia.", "Your list is full.") : t("Não deu certo. Tente de novo.", "That didn't work. Try again.")}
+          {listaCheia ? t("Sua lista está cheia. Remova um item para acompanhar outro.", "Your list is full. Remove an item to follow another.") : t("Não deu para atualizar sua lista. Tente de novo.", "Couldn't update your list. Try again.")}
         </span>
       )}
     </div>

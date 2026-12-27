@@ -172,7 +172,7 @@ function VitrineHero() {
       <div aria-hidden className="h-24 sm:hidden" />
       {/* No celular os chaveiros pendem justamente sobre esta legenda; ela só aparece do sm em diante. */}
       <p className="mt-4 hidden sm:block">
-        <Rotulo>{t("Cotação real do Mercado da Steam, em US$", "Live Steam Market quote, in US$")}</Rotulo>
+        <Rotulo>{t("Cotação real do Mercado da Steam, em US$", "Real Steam Market price, in US$")}</Rotulo>
       </p>
     </div>
   );

@@ -13,7 +13,7 @@ from app.schemas.item import ItemResumo
 router = APIRouter(prefix="/alertas", tags=["alertas"])
 
 ALVO_JA_ATINGIDO = (
-    "o preço de hoje já passou desse alvo; escolha um alvo que ainda não foi atingido"
+    "O preço de hoje já passou desse alvo. Escolha um alvo que ainda não foi atingido."
 )
 
 
@@ -85,7 +85,8 @@ def criar(sessao: SessaoDep, usuario: UsuarioDep, novo: NovoAlerta) -> AlertaRes
         )
     except consultas.LimiteDeAlertasError:
         raise HTTPException(
-            status.HTTP_409_CONFLICT, f"cada conta tem até {consultas.LIMITE_ALERTAS} alertas"
+            status.HTTP_409_CONFLICT,
+            f"Cada conta tem até {consultas.LIMITE_ALERTAS} alertas. Apague um para criar outro.",
         ) from None
     except consultas.AlvoJaAtingidoError:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, ALVO_JA_ATINGIDO) from None

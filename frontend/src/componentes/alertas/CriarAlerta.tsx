@@ -130,7 +130,7 @@ export function FormAlerta({ item, faixa, aoCriar }: {
 
       {criar.isError && (
         <p role="alert" className="text-xs text-queda">
-          {criar.error.message.startsWith("POST") ? t("Não deu certo. Tente de novo.", "That didn't work. Try again.") : criar.error.message}
+          {criar.error.message.startsWith("POST") ? t("Não deu para criar o alerta. Tente de novo.", "Couldn't create the alert. Try again.") : criar.error.message}
         </p>
       )}
 
