@@ -45,6 +45,14 @@ notificação, está tudo certo.
 | as previsões falharam | Os preços entraram, a previsão não | Ler o log do dia; rodar `ml.worker --once` à mão |
 | os alertas falharam | Os preços entraram, os alertas não foram conferidos | Ler o log do dia; rodar `uv run python -m app.servicos.alertas` em `backend` |
 
+A notificação do Windows só aparece para quem está no PC. Em dezembro de 2026 a coleta falhou de 7 a 26
+sem ninguém ver, e o site ficou com previsões de 5/12. Para receber o aviso no celular, crie um webhook
+num canal do Discord (Configurações do canal > Integrações > Webhooks > Novo webhook > Copiar URL) e
+ponha a URL em `SKINOMICS_DISCORD_WEBHOOK_URL` no `backend/.env`. Com ela, vai uma mensagem para o canal
+quando o cookie vence, quando a coleta, as previsões ou os alertas falham, e quando passam 2 dias sem uma
+coleta inteira (um 429 isolado não avisa). No máximo uma mensagem por dia. A data da última coleta
+inteira fica em `%LOCALAPPDATA%\Skinomics\ultima-coleta-completa.txt`.
+
 ## Como trocar o cookie da Steam
 
 O cookie `steamLoginSecure` é o login da Steam no navegador, e vence de tempos em tempos (ou quando
