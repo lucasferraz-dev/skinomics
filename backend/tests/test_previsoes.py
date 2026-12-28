@@ -272,3 +272,36 @@ def test_item_de_cs2_sem_modelo_do_cs2(cliente, sessao, previsao):
     sessao.flush()
 
     assert cliente.get(f"/itens/{skin.id}/previsao").json()["motivo"] == "sem_modelo_ativo"
+
+
+def _serie(sessao, item, base, dias, ultima_venda_ha):
+    """`dias` de série até `base`; só o dia `base - ultima_venda_ha` teve venda de verdade."""
+    for indice in range(dias):
+        dia = base - timedelta(days=indice)
+        sessao.add(
+            PrecoDiario(
+                item_id=item.id,
+                data=dia,
+                preco=2,
+                volume=0 if indice != ultima_venda_ha else 1,
+                preenchido=indice != ultima_venda_ha,
+            )
+        )
+    sessao.flush()
+
+
+def test_item_sem_venda_ha_mais_de_30_dias_fica_sem_previsao(cliente, sessao, previsao):
+    item, forecast = previsao
+    _serie(sessao, item, forecast.data_base, dias=60, ultima_venda_ha=45)
+    data = cliente.get(f"/itens/{item.id}/previsao").json()
+    assert data["disponivel"] is False
+    assert data["motivo"] == "sem_venda_recente"
+    assert data["data_ultima_venda"] == (forecast.data_base - timedelta(days=45)).isoformat()
+
+
+def test_item_com_venda_recente_continua_com_previsao(cliente, sessao, previsao):
+    item, forecast = previsao
+    _serie(sessao, item, forecast.data_base, dias=60, ultima_venda_ha=10)
+    data = cliente.get(f"/itens/{item.id}/previsao").json()
+    assert data["disponivel"] is True
+    assert data["data_ultima_venda"] == (forecast.data_base - timedelta(days=10)).isoformat()

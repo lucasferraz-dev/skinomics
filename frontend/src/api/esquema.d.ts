@@ -454,6 +454,11 @@ export interface components {
              */
             volume_7d: number | null;
             /**
+             * Data Ultima Venda
+             * @description Último dia com venda de verdade; depois dele a série repete o último preço
+             */
+            data_ultima_venda?: string | null;
+            /**
              * Preco Inclusao
              * @description Preço quando o item entrou na lista, em USD
              */
@@ -508,6 +513,11 @@ export interface components {
              * @description Unidades negociadas nos últimos 7 dias
              */
             volume_7d: number | null;
+            /**
+             * Data Ultima Venda
+             * @description Último dia com venda de verdade; depois dele a série repete o último preço
+             */
+            data_ultima_venda?: string | null;
         };
         /**
          * ModeloAtivoResumo
@@ -771,7 +781,7 @@ export interface components {
             /** Disponivel */
             disponivel: boolean;
             /** Motivo */
-            motivo?: ("sem_modelo_ativo" | "aguardando_previsao") | null;
+            motivo?: ("sem_modelo_ativo" | "aguardando_previsao" | "sem_venda_recente") | null;
             /** Modelo Versao */
             modelo_versao?: string | null;
             /** Modelo Nome */
@@ -827,6 +837,11 @@ export interface components {
             desatualizada: boolean;
             /** Gerada Em */
             gerada_em?: string | null;
+            /**
+             * Data Ultima Venda
+             * @description Último dia com venda de verdade antes da data-base.
+             */
+            data_ultima_venda?: string | null;
         };
         /** RankingOportunidades */
         RankingOportunidades: {

@@ -78,17 +78,38 @@ function montar(base, seo, corpo) {
     .replace('<div id="root"></div>', `<div id="root"><main style="${estiloConteudo}">${corpo}</main></div>`);
 }
 
+// Mesma regra de src/lib/venda.ts (este script roda em node puro, sem TypeScript).
+function semVendaRecente(item) {
+  if (!item.data_preco) return false;
+  if (!item.data_ultima_venda) return true;
+  return (Date.parse(item.data_preco) - Date.parse(item.data_ultima_venda)) / 86_400_000 > 30;
+}
+
 function textoItem(item, prev, cambio) {
   const jogo = JOGOS[item.appid] ?? "Steam";
   const preco = item.preco_atual;
   const partes = { en: [], pt: [] };
-  if (preco != null) {
+  const parado = preco != null && semVendaRecente(item);
+  if (parado) {
+    // Item sem venda: o preço é o da última venda repetido, então não dá para dizer "custa".
+    const desde = item.data_ultima_venda;
+    partes.en.push(
+      desde
+        ? `${item.nome} hasn't sold on the Steam Community Market since ${desde}; the last sale was ${usd(preco)}.`
+        : `${item.nome} has no recorded sale on the Steam Community Market.`,
+    );
+    partes.pt.push(
+      desde
+        ? `${item.nome} não tem venda no Mercado da Steam desde ${desde}; a última foi por ${usdPt(preco)}.`
+        : `${item.nome} não tem venda registrada no Mercado da Steam.`,
+    );
+  } else if (preco != null) {
     partes.en.push(`${item.nome} costs ${usd(preco)} on the Steam Community Market (${item.data_preco}).`);
     partes.pt.push(
       `${item.nome} custa ${usdPt(preco)} no Mercado da Steam${cambio ? ` (≈ ${brl(preco * cambio)})` : ""}, em ${item.data_preco}.`,
     );
   }
-  if (item.variacao_7d != null) {
+  if (item.variacao_7d != null && !parado) {
     partes.en.push(`Last 7 days: ${pct(item.variacao_7d)}.`);
     partes.pt.push(`Nos últimos 7 dias: ${pctPt(item.variacao_7d)}.`);
   }

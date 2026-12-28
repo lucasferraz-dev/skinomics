@@ -8,6 +8,8 @@ from app.models import Item, PrecoDiario
 from app.schemas.item import Direcao, FiltrosItens, Ordenacao
 
 JANELA_DIAS = 7
+# Sem venda real há mais que isto, o "preço atual" é só o último preço repetido dia a dia.
+SEM_VENDA_DIAS = 30
 
 
 def ultimo_preco(*condicoes: ColumnElement[bool]) -> Select:
@@ -21,6 +23,17 @@ def ultimo_preco(*condicoes: ColumnElement[bool]) -> Select:
         .where(*condicoes)
         .order_by(PrecoDiario.data.desc())
         .limit(1)
+    )
+
+
+def ultima_venda(item_id: ColumnElement[int]) -> ColumnElement[date]:
+    """Último dia com negociação de verdade (não preenchido) do item."""
+    return (
+        select(PrecoDiario.data)
+        .where(PrecoDiario.item_id == item_id, PrecoDiario.preenchido.is_(False))
+        .order_by(PrecoDiario.data.desc())
+        .limit(1)
+        .scalar_subquery()
     )
 
 
@@ -68,6 +81,7 @@ def resumo_dos_itens() -> Subquery:
             ultimo.c.data.label("data_preco"),
             (ultimo.c.preco / preco_uma_semana_antes - 1).label("variacao_7d"),
             volume_da_semana.label("volume_7d"),
+            ultima_venda(ultimo.c.item_id).label("data_ultima_venda"),
         )
         # outer join: item recém-catalogado, ainda sem preço, também aparece.
         .outerjoin(ultimo, ultimo.c.item_id == Item.id)

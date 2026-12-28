@@ -198,3 +198,23 @@ def test_historico_com_inicio_depois_do_fim_e_rejeitado(
 @pytest.mark.parametrize("rota", ["/itens/999999", "/itens/999999/historico"])
 def test_item_inexistente_da_404(cliente: TestClient, rota: str) -> None:
     assert cliente.get(rota).status_code == 404
+
+
+def test_item_parado_mostra_a_data_da_ultima_venda_real(
+    cliente: TestClient, sessao: Session
+) -> None:
+    item = _item(sessao, "Parado", [("10.00", 3)])
+    sessao.add_all(
+        PrecoDiario(
+            item_id=item.id,
+            data=DIA_1 + timedelta(days=i),
+            preco=Decimal("10.00"),
+            volume=0,
+            preenchido=True,
+        )
+        for i in range(1, 60)
+    )
+    sessao.flush()
+    dados = cliente.get(f"/itens/{item.id}").json()
+    assert dados["data_preco"] == (DIA_1 + timedelta(days=59)).isoformat()
+    assert dados["data_ultima_venda"] == DIA_1.isoformat()

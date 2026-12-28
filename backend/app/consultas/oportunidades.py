@@ -6,7 +6,7 @@ from sqlalchemy import Date, cast, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.coleta.steam import TF2
-from app.consultas.itens import ultimo_preco
+from app.consultas.itens import SEM_VENDA_DIAS, ultima_venda, ultimo_preco
 from app.consultas.previsoes import limite_de_validade
 from app.models import Item, ModeloAtivo, ModeloVersao, PrecoDiario, Previsao
 from app.schemas.oportunidade import Oportunidade, RankingOportunidades
@@ -61,6 +61,8 @@ def listar_oportunidades(
             Item.ativo.is_(True),
             Item.appid == TF2,
             func.abs(Previsao.preco_base - ultimo.c.preco) <= Decimal("0.00000001"),
+            # Item parado: o "preço atual" é velho e a margem prevista não quer dizer nada.
+            ultima_venda(Item.id) >= ultimo.c.data - SEM_VENDA_DIAS,
         )
     )
     quantidade = sessao.scalar(select(func.count()).select_from(compativeis.subquery())) or 0

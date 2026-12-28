@@ -263,3 +263,19 @@ def test_intervalo_contribui_para_o_risco(inferior, superior, nivel):
         superior=superior,
     )
     assert risco.nivel == nivel
+
+
+def test_item_sem_venda_recente_fica_fora_do_ranking(cliente, sessao, mercado):
+    adicionar, _ = mercado
+    vivo, _ = adicionar("Vivo", previsto=3)
+    parado, previsao = adicionar("Parado", previsto=5)
+    # Nenhuma venda de verdade na série: todo dia repete o último preço.
+    for ponto in sessao.query(PrecoDiario).filter(
+        PrecoDiario.item_id == parado.id,
+        PrecoDiario.data <= previsao.data_base,
+    ):
+        ponto.preenchido = True
+        ponto.volume = 0
+    sessao.flush()
+    dados = cliente.get("/oportunidades").json()
+    assert [r["item_id"] for r in dados["itens"]] == [vivo.id]

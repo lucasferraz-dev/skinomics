@@ -29,6 +29,7 @@ import { motivoDaVitrine } from "./inicio/dados";
 import { useDestaquesDaSemana } from "./inicio/Destaques";
 import { Medalha } from "./inicio/Medalha";
 import { Abas } from "./inicio/ui";
+import { semVendaRecente } from "../lib/venda";
 
 const PERIODOS = { "7d": 7, "30d": 30, "90d": 90, "1a": 365, tudo: null } as const;
 type Periodo = keyof typeof PERIODOS;
@@ -246,6 +247,7 @@ function Hero({ item, medalha }: { item: ItemResumo; medalha?: Parameters<typeof
           {item.data_preco && (
             <p className="font-mono text-[11px] text-apagado">{t(`Cotação de ${formatarData(item.data_preco)} no Mercado da Steam`, `Quote from ${formatarData(item.data_preco)} on the Steam Market`)}</p>
           )}
+          {semVendaRecente(item) && <AvisoSemVenda dataUltimaVenda={item.data_ultima_venda ?? null} />}
         </div>
 
         <div data-tour="item-acompanhar" className="flex flex-wrap items-start gap-3">
@@ -311,7 +313,13 @@ function Indicadores({ item }: { item: ItemResumo }) {
     {
       rotulo: t("Preço atual", "Current price"),
       valor: item.preco_atual !== null ? formatarPreco(item.preco_atual) : "—",
-      detalhe: item.data_preco ? t(`Cotação de ${formatarData(item.data_preco)}`, `Quote from ${formatarData(item.data_preco)}`) : t("Sem cotação ainda", "No quote yet"),
+      detalhe: semVendaRecente(item)
+        ? item.data_ultima_venda
+          ? t(`Última venda em ${formatarData(item.data_ultima_venda)}`, `Last sale on ${formatarData(item.data_ultima_venda)}`)
+          : t("Sem venda registrada", "No recorded sale")
+        : item.data_preco
+          ? t(`Cotação de ${formatarData(item.data_preco)}`, `Quote from ${formatarData(item.data_preco)}`)
+          : t("Sem cotação ainda", "No quote yet"),
       icone: "preco",
       verso: { rotulo: t("Moeda", "Currency"), valor: "US$", extra: t("Mercado da Comunidade Steam", "Steam Community Market") },
     },
@@ -388,5 +396,21 @@ function ResumoPeriodo({ pontos }: { pontos: PontoHistorico[] }) {
         ))}
       </dl>
     </div>
+  );
+}
+
+function AvisoSemVenda({ dataUltimaVenda }: { dataUltimaVenda: string | null }) {
+  return (
+    <p role="note" className="max-w-md text-xs text-suave">
+      {dataUltimaVenda
+        ? t(
+            `Ninguém vende este item desde ${formatarData(dataUltimaVenda)}. O preço acima é a última venda repetida, não o valor de hoje.`,
+            `Nobody has sold this item since ${formatarData(dataUltimaVenda)}. The price above is that last sale repeated, not today's value.`,
+          )
+        : t(
+            "Não há venda registrada deste item. O preço acima não reflete negociação recente.",
+            "There is no recorded sale of this item. The price above doesn't reflect recent trading.",
+          )}
+    </p>
   );
 }

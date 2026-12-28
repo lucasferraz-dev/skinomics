@@ -35,7 +35,12 @@ export function PrevisaoPreco({ consulta, horizonte, aoMudarHorizonte }: {
           <p className="mt-3 text-sm text-suave">
             {data?.motivo === "sem_modelo_ativo"
               ? t("Sem previsão para este horizonte.", "No forecast for this horizon.")
-              : t("Esperando a previsão de hoje.", "Waiting for today's forecast.")}
+              : data?.motivo === "sem_venda_recente"
+                ? t(
+                    "Sem previsão: o item não tem venda há mais de 30 dias, então não há preço de verdade para prever.",
+                    "No forecast: this item hasn't sold in over 30 days, so there's no real price to forecast.",
+                  )
+                : t("Esperando a previsão de hoje.", "Waiting for today's forecast.")}
           </p>
         ) : (
           <>
