@@ -686,6 +686,24 @@ export interface components {
             /** Dentro Da Faixa */
             dentro_da_faixa: number;
             /**
+             * Com Movimento
+             * @description Previsões em que o previsto e o real saíram do preço-base (régua do teste).
+             * @default 0
+             */
+            com_movimento: number;
+            /**
+             * Acertos Movimento
+             * @description Dessas, quantas acertaram se subia ou caía, como no teste do treino.
+             * @default 0
+             */
+            acertos_movimento: number;
+            /**
+             * Descartadas Base Corrigida
+             * @description Feitas sobre um preço-base que a coleta corrigiu depois; ficam de fora.
+             * @default 0
+             */
+            descartadas_base_corrigida: number;
+            /**
              * Rodadas
              * @description Da mais antiga para a mais recente.
              */
@@ -741,9 +759,19 @@ export interface components {
             preco_previsto: number;
             /**
              * Preco Real
-             * @description Preço do item na data-alvo.
+             * @description Média do preço na janela da previsão (janela_inicio a janela_fim).
              */
             preco_real: number;
+            /**
+             * Janela Inicio
+             * Format: date
+             */
+            janela_inicio: string;
+            /**
+             * Janela Fim
+             * Format: date
+             */
+            janela_fim: string;
             /** Intervalo Inferior */
             intervalo_inferior: number | null;
             /** Intervalo Superior */

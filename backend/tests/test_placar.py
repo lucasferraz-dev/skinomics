@@ -51,17 +51,24 @@ def _prever(sessao, modelo, execucao, nome, base, previsto, real, faixa=None, ap
         )
     )
     if real is not None:
+        _janela(sessao, item, modelo, [real] * (2 * modelo.meia_janela + 1))
+    sessao.flush()
+    return item
+
+
+def _janela(sessao, item, modelo, precos):
+    """Grava um preço por dia na janela da previsão, de janela_inicio em diante."""
+    inicio = BASE + timedelta(days=modelo.horizonte - modelo.meia_janela)
+    for indice, preco in enumerate(precos):
         sessao.add(
             PrecoDiario(
                 item_id=item.id,
-                data=BASE + timedelta(days=modelo.horizonte),
-                preco=real,
+                data=inicio + timedelta(days=indice),
+                preco=preco,
                 volume=10,
                 preenchido=False,
             )
         )
-    sessao.flush()
-    return item
 
 
 @pytest.mark.parametrize(
@@ -138,3 +145,53 @@ def test_placar_filtra_jogo_e_vale_a_ultima_previsao_do_dia(cliente, sessao):
     assert so_tf2["conferidas"][0]["preco_previsto"] == 9
     assert so_tf2["acertos_direcao"] == 0
     assert cliente.get("/placar", params={"appid": 730}).json()["acertos_direcao"] == 1
+
+
+def test_real_e_a_media_da_janela_prometida(cliente, sessao):
+    modelo, execucao = _modelo(sessao)
+    item = _prever(sessao, modelo, execucao, "Janela", 10, 11, None, faixa=(10.5, 11.5))
+    # Só o dia-alvo em 8 daria "errou"; a média da janela (11) é o que o modelo prometeu.
+    _janela(sessao, item, modelo, [12, 12, 8, 11.5, 11.5])
+    sessao.flush()
+
+    corpo = cliente.get("/placar", params={"horizonte": 7}).json()
+    conferida = corpo["conferidas"][0]
+    assert conferida["preco_real"] == 11
+    assert conferida["janela_inicio"] == (BASE + timedelta(days=5)).isoformat()
+    assert conferida["janela_fim"] == (BASE + timedelta(days=9)).isoformat()
+    assert (corpo["acertos_direcao"], corpo["dentro_da_faixa"]) == (1, 1)
+
+
+def test_janela_incompleta_ainda_nao_conta(cliente, sessao):
+    modelo, execucao = _modelo(sessao)
+    item = _prever(sessao, modelo, execucao, "Pela metade", 10, 11, None)
+    _janela(sessao, item, modelo, [11, 11, 11])
+    sessao.flush()
+
+    assert cliente.get("/placar", params={"horizonte": 7}).json()["total"] == 0
+
+
+def test_previsao_sobre_base_corrigida_fica_de_fora_e_e_contada(cliente, sessao):
+    modelo, execucao = _modelo(sessao)
+    item = _prever(sessao, modelo, execucao, "Em reais", 50, 55, 10)
+    # A série foi regravada em dólar depois: o preço-base de 50 não existe mais.
+    sessao.add(PrecoDiario(item_id=item.id, data=BASE, preco=10, volume=5, preenchido=False))
+    _prever(sessao, modelo, execucao, "Normal", 10, 11, 12)
+    sessao.flush()
+
+    corpo = cliente.get("/placar", params={"horizonte": 7}).json()
+    assert corpo["total"] == 1
+    assert corpo["descartadas_base_corrigida"] == 1
+
+
+def test_direcao_na_regua_do_teste_ignora_quem_nao_se_mexeu(cliente, sessao):
+    modelo, execucao = _modelo(sessao)
+    _prever(sessao, modelo, execucao, "Sobe pouco", 10, 10.05, 10.08)
+    _prever(sessao, modelo, execucao, "Cai", 10, 9, 11)
+    _prever(sessao, modelo, execucao, "Parado", 10, 11, 10)
+
+    corpo = cliente.get("/placar", params={"horizonte": 7}).json()
+    # Régua do site (1%): "Sobe pouco" vira "fica" e acerta; "Parado" erra.
+    assert corpo["acertos_direcao"] == 1
+    # Régua do teste: "Parado" não conta; acerta "Sobe pouco", erra "Cai".
+    assert (corpo["com_movimento"], corpo["acertos_movimento"]) == (2, 1)

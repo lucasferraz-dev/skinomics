@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Corrigido
+
+- Placar mede o que a previsão promete: o preço real agora é a média da janela em volta da data-alvo (a mesma "Preço médio estimado" da página do item), não o preço de um dia só, e a previsão só entra quando a janela inteira tem preço. Previsões feitas sobre um preço-base que a coleta corrigiu depois (o bug que gravou reais no lugar de dólares em out/2026) ficam de fora e são contadas. Ao lado do acerto de direção do site (sobe, cai ou fica, com 1%), o placar mostra a régua do teste do treino (só sobe ou cai), para os dois poderem ser comparados; na Transparência da landing, os números do teste ganharam ao lado os das previsões de 7 dias que já venceram. Com os dados de 28/12/2026: direção 65% na régua do teste (o teste dizia 65% no CS2 e 74% no TF2) e faixa de 80% acertando 64%, abaixo do prometido.
+
 ### Alterado
 
 - FAQ da landing: as respostas sobre jogos cobertos (agora TF2 e CS2) e coleta (já é diária) estavam velhas.

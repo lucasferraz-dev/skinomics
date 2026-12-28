@@ -153,6 +153,22 @@ function Veredito({ placar, horizonte }: { placar: DadosPlacar; horizonte: numbe
             `Of the ${formatarInteiro(placar.total)} ${horizonte}-day forecasts already due, ${formatarInteiro(placar.acertos_direcao)} got right whether the price went up, down or stayed.`,
           )}
         </p>
+        <p className="max-w-md text-sm text-suave">
+          {t(
+            "O preço que conta é a média dos dias em volta da data-alvo, que é o que a previsão promete.",
+            "The price that counts is the average over the days around the target date, which is what the forecast promises.",
+          )}
+          {placar.com_movimento > 0 &&
+            t(
+              ` Contando só se subiu ou caiu, como no teste do treino: ${porcento(placar.acertos_movimento / placar.com_movimento)}.`,
+              ` Counting only up or down, as in the training test: ${porcento(placar.acertos_movimento / placar.com_movimento)}.`,
+            )}
+          {placar.descartadas_base_corrigida > 0 &&
+            t(
+              ` ${formatarInteiro(placar.descartadas_base_corrigida)} previsões ficaram de fora porque foram feitas sobre um preço que a coleta corrigiu depois.`,
+              ` ${formatarInteiro(placar.descartadas_base_corrigida)} forecasts are left out because they were made on a price the collection later corrected.`,
+            )}
+        </p>
       </div>
       <dl className="grid grid-cols-2 gap-6">
         <Numero valor={porcento(taxa)} rotulo={t(`acertaram a direção; no chute, ${porcento(CHUTE)}`, `got the direction; guessing, ${porcento(CHUTE)}`)} />
@@ -272,7 +288,7 @@ function DePerto({ conferida, horizonte }: { conferida: PrevisaoConferida; horiz
             <dd className="mt-1 text-destaque">{formatarPreco(conferida.preco_previsto)}</dd>
           </div>
           <div>
-            <dt className="font-sans text-xs text-suave">{t("Foi", "Ended")}</dt>
+            <dt className="font-sans text-xs text-suave">{t("Foi (média)", "Ended (average)")}</dt>
             <dd className="mt-1" style={{ color: acertou ? "var(--color-destaque)" : "var(--color-queda)" }}>{formatarPreco(conferida.preco_real)}</dd>
           </div>
         </dl>
@@ -283,8 +299,8 @@ function DePerto({ conferida, horizonte }: { conferida: PrevisaoConferida; horiz
             <dd className="mt-1 font-mono text-xs">{formatarData(conferida.data_base)}</dd>
           </div>
           <div>
-            <dt className="text-xs text-suave">{t(`Data-alvo (+${horizonte} dias)`, `Target date (+${horizonte} days)`)}</dt>
-            <dd className="mt-1 font-mono text-xs">{formatarData(conferida.data_alvo)}</dd>
+            <dt className="text-xs text-suave">{t(`Janela da média (+${horizonte} dias)`, `Averaging window (+${horizonte} days)`)}</dt>
+            <dd className="mt-1 font-mono text-xs">{formatarDiaMes(conferida.janela_inicio)} – {formatarData(conferida.janela_fim)}</dd>
           </div>
         </dl>
 
