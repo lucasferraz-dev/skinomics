@@ -13,18 +13,18 @@ import { IconeTema } from "../componentes/chaveiro/IconeTema";
 import { categoriaDoItem, nomeDoTema, temasDoItem } from "../componentes/chaveiro/temas";
 import { GraficoHistorico } from "../componentes/GraficoHistorico";
 import { ItemGiravel } from "../componentes/ItemGiravel";
+import { VitrineRaridade } from "../componentes/Vitrine";
 import { analiseDoItem } from "../componentes/mascote/analise";
 import { MascotesFixos } from "../componentes/mascote/MascotesFixos";
 import { PrevisaoPreco } from "../componentes/PrevisaoPreco";
 import { MedidorSinal } from "../componentes/SinalModelo";
 import { t, useIdioma } from "../lib/idioma";
-import { Reticula } from "../componentes/Reticula";
 import { corDaRaridade } from "../lib/raridade";
-import { diasAntes, formatarData, formatarInteiro, formatarPreco, formatarVariacao } from "../lib/formato";
+import { diasAntes, formatarData, formatarDataNumerica, formatarInteiro, formatarPreco, formatarVariacao } from "../lib/formato";
 import { emReais, useCambio } from "../lib/cambio";
 import { jogoDoItem } from "../lib/jogos";
-import { sinalDoModelo } from "../lib/sinal";
-import { LinhaIndicadores, type Indicador } from "./inicio/CardIndicador";
+import { previsaoDesatualizada, sinalDoModelo } from "../lib/sinal";
+import { ICONES, type Indicador } from "./inicio/CardIndicador";
 import { motivoDaVitrine } from "./inicio/dados";
 import { useDestaquesDaSemana } from "./inicio/Destaques";
 import { Medalha } from "./inicio/Medalha";
@@ -51,7 +51,7 @@ export function DetalheItem() {
     return (
       <MensagemErro
         titulo={naoExiste ? t("Item não encontrado.", "Item not found.") : t("Não foi possível carregar o item.", "Couldn't load the item.")}
-        detalhe={naoExiste ? t("Ele pode ter saído do catálogo.", "It may have left the catalog.") : t("Confira se a API está no ar.", "Check that the API is up.")}
+        detalhe={naoExiste ? t("Ele pode ter saído do catálogo.", "It may have left the catalog.") : t("Recarregue a página em alguns segundos.", "Reload the page in a few seconds.")}
       />
     );
   }
@@ -84,7 +84,7 @@ function Conteudo({ item }: { item: ItemResumo }) {
         .sort((a, b) => (b.volume_7d ?? 0) - (a.volume_7d ?? 0))
         .slice(0, 4)
     : [];
-  const sinal = sinalDoModelo(previsao.data, item.volume_7d);
+  const sinal = sinalDoModelo(previsao.data, item.volume_7d, item.data_preco);
   const falas = analiseDoItem({
     item,
     sinal: previsao.isPending ? undefined : sinal,
@@ -99,8 +99,8 @@ function Conteudo({ item }: { item: ItemResumo }) {
 
   return (
     // pb: o fim da página não fica escondido atrás dos mascotes de plantão no canto.
-    <div className="mx-auto max-w-6xl space-y-10 pb-44">
-      <nav aria-label={t("Trilha", "Breadcrumb")} className="flex flex-wrap items-center gap-2 font-mono text-xs text-apagado">
+    <div className="mx-auto max-w-6xl space-y-4 pb-44">
+      <nav aria-label={t("Trilha", "Breadcrumb")} className="flex flex-wrap items-center gap-2 pb-2 font-mono text-xs text-apagado">
         <Link to="/itens" className="text-suave transition-colors hover:text-destaque">
           ← {t("Explorar itens", "Explore items")}
         </Link>
@@ -116,15 +116,14 @@ function Conteudo({ item }: { item: ItemResumo }) {
 
       <Hero item={item} medalha={medalhas.get(item.id) ?? motivoDaVitrine(item.id)} />
 
-      <Indicadores item={item} />
-
       <CompraOuEspera item={item} />
 
-      <div data-tv={t("Gráfico e previsão", "Chart and forecast")} className="grid gap-12 lg:grid-cols-[1fr_300px] lg:items-start lg:gap-14">
-        <section data-tour="item-grafico">
+      <div data-tv={t("Gráfico e previsão", "Chart and forecast")} className="grid gap-4 lg:grid-cols-12 lg:items-start">
+        <section data-tour="item-grafico" className="bloco min-w-0 p-5 sm:p-7 lg:col-span-8">
           <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
             <Rotulo destaque>{t("Histórico de preço", "Price history")}</Rotulo>
             <Abas
+              className="bg-fundo!"
               rotulo={t("Período do gráfico", "Chart period")}
               valor={periodo}
               aoMudar={(opcao) => alterarParametro("periodo", opcao)}
@@ -143,18 +142,20 @@ function Conteudo({ item }: { item: ItemResumo }) {
             ) : historico.isError ? (
               <MensagemErro titulo={t("Não foi possível carregar o histórico.", "Couldn't load the history.")} />
             ) : (
-              <GraficoHistorico pontos={historico.data} previsao={previsao.data} altura={500} />
+              <GraficoHistorico pontos={historico.data} previsao={previsao.data} dataPreco={item.data_preco} altura={460} />
             )}
           </div>
 
           {historico.data && historico.data.length > 0 && <ResumoPeriodo pontos={historico.data} />}
         </section>
 
-        <aside className="space-y-12">
-          <MedidorSinal sinal={sinal} horizonte={horizonte} dataBase={previsao.data?.data_base} carregando={previsao.isPending} />
-          <div data-tour="item-previsao">
+        <aside className="grid min-w-0 gap-4 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
+          <div className="bloco p-5 sm:p-6">
+            <MedidorSinal sinal={sinal} horizonte={horizonte} dataBase={previsao.data?.data_base} carregando={previsao.isPending} />
+          </div>
+          <div data-tour="item-previsao" className="bloco p-5 sm:p-6">
             <PrevisaoPreco
-              consulta={previsao} horizonte={horizonte}
+              consulta={previsao} horizonte={horizonte} dataPreco={item.data_preco}
               aoMudarHorizonte={(valor) => alterarParametro("horizonte", String(valor))}
             />
           </div>
@@ -162,7 +163,7 @@ function Conteudo({ item }: { item: ItemResumo }) {
       </div>
 
       {categoria && parecidos.length > 0 && (
-        <section data-tour="item-parecidos" data-tv={t("Itens parecidos", "Similar items")} className="space-y-6 pt-4">
+        <section data-tour="item-parecidos" data-tv={t("Itens parecidos", "Similar items")} className="space-y-5 pt-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 className="text-3xl leading-tight titulo sm:text-4xl">{t("Itens parecidos", "Similar items")}</h2>
             <Link
@@ -183,7 +184,7 @@ function Conteudo({ item }: { item: ItemResumo }) {
         </section>
       )}
 
-      <p className="text-xs text-apagado">
+      <p className="pt-4 text-xs text-apagado">
         {t(
           "Preços em US$ do Mercado da Steam, um por dia. Dia sem venda repete o último preço. Previsão não é recomendação de investimento.",
           "Prices in US$ from the Steam Market, one a day. A day with no sales repeats the last price. Forecasts aren't investment advice.",
@@ -195,11 +196,15 @@ function Conteudo({ item }: { item: ItemResumo }) {
   );
 }
 
-/** Topo da página no clima do hero da landing: nome grande à esquerda, o item numa vitrine à direita. */
+/**
+ * Topo da página em blocos: o nome, o preço e as ações num bloco; o item girando numa vitrine na cor da
+ * raridade ao lado (com os chaveiros pendurados embaixo); os números do item em blocos menores.
+ */
 function Hero({ item, medalha }: { item: ItemResumo; medalha?: Parameters<typeof Medalha>[0]["tipo"] }) {
   const card = useRef<HTMLDivElement>(null);
   const categoria = categoriaDoItem(item);
   const jogo = jogoDoItem(item.appid);
+  const cor = corDaRaridade(item);
   // Selos do evento e da qualidade (os mesmos dos chaveiros), sem repetir o jogo e a categoria.
   const selos = temasDoItem(item).filter((tema) => !tema.texto && tema.nome !== categoria?.nome);
   const urlSteam = `https://steamcommunity.com/market/listings/${item.appid}/${encodeURIComponent(item.market_hash_name)}`;
@@ -212,8 +217,8 @@ function Hero({ item, medalha }: { item: ItemResumo; medalha?: Parameters<typeof
       : undefined;
 
   return (
-    <section data-tv={t("O item", "The item")} className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
-      <div data-tour="item-topo" className="min-w-0 space-y-6">
+    <section data-tv={t("O item", "The item")} className="grid gap-4 lg:grid-cols-12">
+      <div data-tour="item-topo" className="bloco flex min-w-0 flex-col justify-between gap-8 p-6 sm:p-8 lg:col-span-7">
         <div className="space-y-4">
           <Rotulo destaque>
             {categoria && jogo
@@ -225,9 +230,13 @@ function Hero({ item, medalha }: { item: ItemResumo; medalha?: Parameters<typeof
             {item.nome}
           </h1>
           {selos.length > 0 && (
-            <div className="flex flex-wrap gap-x-4 gap-y-2">
+            <div className="flex flex-wrap gap-2">
               {selos.map((tema) => (
-                <span key={tema.nome} className="inline-flex items-center gap-1.5 text-xs" style={{ color: tema.cor }}>
+                <span
+                  key={tema.nome}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-bloco-borda bg-bloco-alto px-2.5 py-1 text-xs"
+                  style={{ color: tema.cor }}
+                >
                   <IconeTema tema={tema} tamanho={13} />
                   {nomeDoTema(tema.nome)}
                 </span>
@@ -236,69 +245,68 @@ function Hero({ item, medalha }: { item: ItemResumo; medalha?: Parameters<typeof
           )}
         </div>
 
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-baseline gap-3">
-            <span className="font-mono text-4xl sm:text-5xl">
-              {item.preco_atual !== null ? formatarPreco(item.preco_atual) : "—"}
-            </span>
-            <Variacao valor={item.variacao_7d} sufixo="7d" />
+        <div className="space-y-6">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-baseline gap-3">
+              <span className="font-mono text-4xl sm:text-5xl">
+                {item.preco_atual !== null ? formatarPreco(item.preco_atual) : "—"}
+              </span>
+              <Variacao valor={item.variacao_7d} sufixo="7d" />
+            </div>
+            {reais && <p className="font-mono text-sm text-suave">{reais}</p>}
+            {item.data_preco && (
+              <p className="font-mono text-[11px] text-apagado">{t(`Cotação de ${formatarData(item.data_preco)} no Mercado da Steam`, `Quote from ${formatarData(item.data_preco)} on the Steam Market`)}</p>
+            )}
           </div>
-          {reais && <p className="font-mono text-sm text-suave">{reais}</p>}
-          {item.data_preco && (
-            <p className="font-mono text-[11px] text-apagado">{t(`Cotação de ${formatarData(item.data_preco)} no Mercado da Steam`, `Quote from ${formatarData(item.data_preco)} on the Steam Market`)}</p>
-          )}
           {semVendaRecente(item) && <AvisoSemVenda dataUltimaVenda={item.data_ultima_venda ?? null} />}
-        </div>
 
-        <div data-tour="item-acompanhar" className="flex flex-wrap items-start gap-3">
-          <BotaoAcompanhar itemId={item.id} />
-          <BotaoCriarAlerta item={item} faixa={faixa} />
-          <a
-            href={urlSteam}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group/botao relative inline-flex items-center gap-2 overflow-hidden rounded-md bg-destaque px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-fundo active:translate-y-px"
-          >
-            <LuzBotao forte />
-            {t("Ver no Mercado da Steam", "View on the Steam Market")}
-            <span aria-hidden>↗</span>
-          </a>
+          <div data-tour="item-acompanhar" className="flex flex-wrap items-start gap-3">
+            <BotaoAcompanhar itemId={item.id} />
+            <BotaoCriarAlerta item={item} faixa={faixa} />
+            <a
+              href={urlSteam}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group/botao relative inline-flex items-center gap-2 overflow-hidden rounded-2xl bg-destaque px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-fundo active:translate-y-px"
+            >
+              <LuzBotao forte />
+              {t("Ver no Mercado da Steam", "View on the Steam Market")}
+              <span aria-hidden>↗</span>
+            </a>
+          </div>
         </div>
       </div>
 
-      {/* pb: espaço para os chaveiros, que pendem embaixo da vitrine (presos ao div relativo de dentro) */}
-      <div className="pb-24">
-        <div className="relative">
-          <div
-            ref={card}
-            data-poleiro
-            className="relative aspect-[5/4] select-none overflow-hidden rounded-2xl border border-borda bg-[radial-gradient(ellipse_at_60%_40%,#1b2119,var(--color-fundo)_70%)]"
-          >
-            <div className="absolute top-[18%] left-1/2 size-64 -translate-x-1/2 rounded-full opacity-30 blur-3xl" style={{ background: corDaRaridade(item) }} aria-hidden />
-            <Reticula cor={corDaRaridade(item)} />
-            <div className="absolute inset-x-0 bottom-0 h-1" style={{ background: corDaRaridade(item) }} aria-hidden />
-            {item.icon_url ? (
-              <ItemGiravel
-                key={item.id}
-                src={`${item.icon_url}/360fx360f`}
-                alt={item.nome}
-                className="absolute inset-x-[20%] top-[12%] bottom-[16%] transition duration-500 starting:scale-90 starting:opacity-0"
-              />
-            ) : (
-              <span className="absolute inset-0 grid place-items-center font-mono text-5xl text-apagado">
-                {item.nome.slice(0, 2).toUpperCase()}
-              </span>
-            )}
-            {medalha && <Medalha key={`medalha-${item.id}`} tipo={medalha} className="absolute top-3 left-4 z-10 -rotate-[8deg] sm:left-6" />}
-            {jogo && (
-              <span className="absolute top-4 right-5 font-mono text-[11px] text-suave">
-                {jogo.sigla}
-              </span>
-            )}
+      {/* A vitrine ocupa o bloco inteiro e os chaveiros pendem para fora; empilhado (celular), a margem evita que caiam sobre os números */}
+      <div className="bloco flex min-w-0 flex-col p-2.5 max-lg:mb-20 lg:col-span-5 lg:row-span-2">
+        <div className="relative flex-1">
+          <div ref={card} data-poleiro className="aspect-[5/4] select-none lg:aspect-auto lg:h-full lg:min-h-[24rem]">
+            <VitrineRaridade cor={cor} forte className="size-full">
+              {item.icon_url ? (
+                <ItemGiravel
+                  key={item.id}
+                  src={`${item.icon_url}/360fx360f`}
+                  alt={item.nome}
+                  className="absolute inset-x-[14%] top-[14%] bottom-[16%] transition duration-500 starting:scale-90 starting:opacity-0"
+                />
+              ) : (
+                <span className="absolute inset-0 grid place-items-center font-mono text-5xl text-apagado">
+                  {item.nome.slice(0, 2).toUpperCase()}
+                </span>
+              )}
+              {medalha && <Medalha key={`medalha-${item.id}`} tipo={medalha} className="absolute top-3 left-4 z-10 -rotate-[8deg] sm:left-6" />}
+              {jogo && (
+                <span className="absolute top-4 right-4 rounded-full border border-bloco-borda bg-bloco/80 px-2.5 py-1 font-mono text-[11px] text-suave">
+                  {jogo.sigla}
+                </span>
+              )}
+            </VitrineRaridade>
           </div>
           <ChaveirosDoItem item={item} parede={card} direita="1.5rem" />
         </div>
       </div>
+
+      <Indicadores item={item} />
     </section>
   );
 }
@@ -307,6 +315,8 @@ function Hero({ item, medalha }: { item: ItemResumo; medalha?: Parameters<typeof
 function Indicadores({ item }: { item: ItemResumo }) {
   const previsao = usePrevisao(item.id, 7);
   const prevista = previsao.data?.disponivel ? previsao.data : undefined;
+  // Previsão velha: o número dela não vira manchete de "previsão em 7 dias"; o adesivo diz de quando ela é.
+  const velha = previsaoDesatualizada(prevista, item.data_preco);
   const volume = item.volume_7d;
 
   const indicadores: Indicador[] = [
@@ -339,9 +349,11 @@ function Indicadores({ item }: { item: ItemResumo }) {
     },
     {
       rotulo: t("Previsão em 7 dias", "7-day forecast"),
-      valor: prevista?.preco_previsto != null ? formatarPreco(prevista.preco_previsto) : "—",
+      valor: velha ? t("Antiga", "Outdated") : prevista?.preco_previsto != null ? formatarPreco(prevista.preco_previsto) : "—",
       detalhe:
-        prevista?.variacao_prevista != null
+        velha && prevista?.data_base
+          ? t(`feita com o preço de ${formatarDataNumerica(prevista.data_base)}`, `made from the ${formatarDataNumerica(prevista.data_base)} price`)
+          : prevista?.variacao_prevista != null
           ? t(`${formatarVariacao(prevista.variacao_prevista)} sobre o preço-base`, `${formatarVariacao(prevista.variacao_prevista)} over the base price`)
           : previsao.isPending
             ? t("Carregando previsão…", "Loading forecast…")
@@ -365,7 +377,25 @@ function Indicadores({ item }: { item: ItemResumo }) {
   ];
 
   return (
-    <LinhaIndicadores data-tour="item-numeros" data-tv={t("Números", "Numbers")} indicadores={indicadores} />
+    // Blocos de número: o rótulo em cima, o número grande e o detalhe embaixo.
+    <dl data-tour="item-numeros" data-tv={t("Números", "Numbers")} className="grid grid-cols-2 gap-4 lg:col-span-7">
+      {indicadores.map(({ rotulo, valor, detalhe, icone }) => (
+        <div key={rotulo} className="bloco flex min-w-0 flex-col gap-3 p-4 sm:p-5">
+          <div className="flex items-start justify-between gap-2">
+            <dt className="font-rotulo text-[12px] font-semibold tracking-[0.06em] text-suave">{rotulo}</dt>
+            <span aria-hidden className="hidden size-8 shrink-0 place-items-center rounded-full bg-bloco-alto sm:grid">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-apagado)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <path d={ICONES[icone]} />
+              </svg>
+            </span>
+          </div>
+          <dd className="titulo text-2xl leading-tight text-texto sm:text-3xl">{valor}</dd>
+          <dd className="truncate font-mono text-[11px] text-apagado" title={detalhe}>
+            {detalhe}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -387,9 +417,9 @@ function ResumoPeriodo({ pontos }: { pontos: PontoHistorico[] }) {
       <p className="font-mono text-[11px] text-apagado">
         {t(`No período: ${formatarData(primeiro.data)} a ${formatarData(ultimo.data)}`, `In the period: ${formatarData(primeiro.data)} to ${formatarData(ultimo.data)}`)}
       </p>
-      <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+      <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {linhas.map(([rotulo, valor]) => (
-          <div key={rotulo}>
+          <div key={rotulo} className="rounded-2xl bg-bloco-alto px-4 py-3">
             <dt className="text-xs text-suave">{rotulo}</dt>
             <dd className="mt-0.5 font-mono text-sm">{valor}</dd>
           </div>
@@ -404,12 +434,12 @@ function AvisoSemVenda({ dataUltimaVenda }: { dataUltimaVenda: string | null }) 
     <p role="note" className="max-w-md text-xs text-suave">
       {dataUltimaVenda
         ? t(
-            `Ninguém vende este item desde ${formatarData(dataUltimaVenda)}. O preço acima é a última venda repetida, não o valor de hoje.`,
-            `Nobody has sold this item since ${formatarData(dataUltimaVenda)}. The price above is that last sale repeated, not today's value.`,
+            `Ninguém vende este item desde ${formatarData(dataUltimaVenda)}. O preço mostrado é a última venda repetida, não o valor de hoje.`,
+            `Nobody has sold this item since ${formatarData(dataUltimaVenda)}. The price shown is that last sale repeated, not today's value.`,
           )
         : t(
-            "Não há venda registrada deste item. O preço acima não reflete negociação recente.",
-            "There is no recorded sale of this item. The price above doesn't reflect recent trading.",
+            "Não há venda registrada deste item. O preço mostrado não reflete negociação recente.",
+            "There is no recorded sale of this item. The price shown doesn't reflect recent trading.",
           )}
     </p>
   );

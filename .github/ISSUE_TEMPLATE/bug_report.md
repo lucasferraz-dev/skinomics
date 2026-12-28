@@ -3,7 +3,6 @@ name: Bug
 about: Reporte um problema que você encontrou
 title: '[BUG]'
 labels: ["bug"]
-projects: ["CMCuritiba/10"]
 assignees: ''
 
 ---

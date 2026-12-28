@@ -18,7 +18,7 @@ const PONTA_MIRANDO = 38; // ... com o mouse em cima
 const PONTA_ACENO = 34; // ... no aceno
 const PARTE_COLADA = 0.15; // fração da largura (à esquerda) que nunca descola
 
-const RAIO_CANTO = 16; // o mesmo do rounded-2xl do adesivo
+const RAIO_CANTO = 28; // o mesmo do rounded-bloco do adesivo
 const PONTOS_POR_CANTO = 8;
 
 /**
@@ -222,12 +222,12 @@ export function Adesivo({
   }
 
   const classeFrente =
-    "group relative flex h-full items-center gap-3 overflow-hidden rounded-2xl border border-[var(--contorno)] bg-[var(--fundo)] px-4 py-3 shadow-[0_8px_18px_-8px_rgba(0,0,0,0.9)]";
+    "group relative flex h-full flex-col overflow-hidden rounded-bloco border border-[var(--contorno)] [border-style:var(--traco,solid)] bg-[var(--fundo)] p-5 transition-colors sm:p-6";
 
   return (
     <div ref={raiz} data-poleiro className="relative select-none" style={estilo}>
       {/* Embaixo do adesivo: um dado a mais, com a marca tracejada de onde ele está colado */}
-      <div className="absolute inset-[3px] flex flex-col items-center justify-center gap-0.5 rounded-2xl border-2 border-dashed border-destaque/35 px-4 text-center">
+      <div className="absolute inset-[3px] flex flex-col items-center justify-center gap-0.5 rounded-[25px] border-2 border-dashed border-destaque/35 px-4 text-center">
         <span className="font-rotulo text-[11px] font-bold tracking-[0.06em] text-suave">{verso.rotulo}</span>
         <span className="font-mono text-base leading-tight text-destaque">{verso.valor}</span>
         {verso.extra && <span className="max-w-full truncate font-mono text-[11px] text-suave">{verso.extra}</span>}

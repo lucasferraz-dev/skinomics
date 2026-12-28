@@ -5,17 +5,17 @@ import { type Alerta, quantoFalta, useAlertas, useAtualizarAlerta, useRemoverAle
 import { useUsuario } from "../api/auth";
 import { type ItemResumo, useItens } from "../api/itens";
 import { FormAlerta, IconeSino } from "../componentes/alertas/CriarAlerta";
-import { Carregando, IconeItem, MensagemErro, Rotulo } from "../componentes/Basicos";
+import { Carregando, MensagemErro, Rotulo } from "../componentes/Basicos";
 import { ChaveirosDoItem } from "../componentes/chaveiro/Chaveiro";
 import { categoriaDoItem, nomeDoTema } from "../componentes/chaveiro/temas";
 import { analiseDosAlertas } from "../componentes/mascote/analise";
 import { MascotesFixos } from "../componentes/mascote/MascotesFixos";
 import { t, useIdioma } from "../lib/idioma";
-import { Reticula } from "../componentes/Reticula";
+import { VitrineRaridade } from "../componentes/Vitrine";
 import { corDaRaridade } from "../lib/raridade";
 import { formatarDiaMes, formatarInstante, formatarPreco, formatarVariacao } from "../lib/formato";
 import { Medalha } from "./inicio/Medalha";
-import { CabecalhoSecao } from "./inicio/ui";
+import { BotaoPrimario, CabecalhoSecao } from "./inicio/ui";
 
 const semSinal = (fracao: number) => formatarVariacao(Math.abs(fracao)).replace(/^[+-]/, "");
 
@@ -28,6 +28,7 @@ export function Alertas() {
 
   const disparados = (alertas ?? []).filter((alerta) => alerta.estado === "disparado");
   const vigiando = (alertas ?? []).filter((alerta) => alerta.estado !== "disparado");
+  const pausados = vigiando.filter((alerta) => alerta.estado === "pausado").length;
 
   return (
     // pb: o fim da página não fica escondido atrás dos mascotes de plantão no canto.
@@ -43,13 +44,19 @@ export function Alertas() {
           titulo={t("Entre para criar alertas.", "Sign in to create alerts.")}
           texto={t("Os alertas ficam na sua conta Steam.", "Alerts are saved to your Steam account.")}
           acao={
-            <Link to="/entrar" className="inline-flex rounded-lg bg-destaque px-4 py-2.5 text-sm font-medium text-fundo transition-opacity hover:opacity-90">
-              {t("Entrar com a Steam", "Sign in with Steam")}
-            </Link>
+            <BotaoPrimario para="/entrar">{t("Entrar com a Steam", "Sign in with Steam")}</BotaoPrimario>
           }
         />
       ) : (
         <>
+          {alertas && alertas.length > 0 && (
+            <section aria-label={t("Resumo dos alertas", "Alerts summary")} className="grid grid-cols-3 gap-3 sm:gap-4">
+              <BlocoNumero rotulo={t("Disparados", "Triggered")} valor={disparados.length} acende={disparados.some((alerta) => !alerta.visto)} />
+              <BlocoNumero rotulo={t("Vigiando", "Watching")} valor={vigiando.length - pausados} />
+              <BlocoNumero rotulo={t("Pausados", "Paused")} valor={pausados} />
+            </section>
+          )}
+
           <section data-tv={t("Novo alerta", "New alert")} className="space-y-6">
             <CabecalhoSecao titulo={t("Novo alerta", "New alert")} />
             <NovoAlerta />
@@ -63,7 +70,7 @@ export function Alertas() {
             <Vazio
               titulo={t("Nenhum alerta ainda.", "No alerts yet.")}
               texto={t("Escolha um item acima para criar o primeiro.", "Pick an item above to create the first one.")}
-              acao={<Link to="/itens" className="text-sm text-destaque hover:underline">{t("Explorar itens →", "Explore items →")}</Link>}
+              acao={<BotaoPrimario para="/itens">{t("Explorar itens", "Explore items")}</BotaoPrimario>}
             />
           ) : (
             <>
@@ -98,9 +105,7 @@ export function Alertas() {
 /** O item numa vitrine, como no hero do detalhe: fundo escuro com brilho na cor da raridade e a imagem inclinada. */
 function Vitrine({ item, proporcao = "aspect-[16/10]", children }: { item: Pick<ItemResumo, "icon_url" | "nome" | "appid" | "raridade">; proporcao?: string; children?: ReactNode }) {
   return (
-    <div className={`relative select-none overflow-hidden bg-[radial-gradient(ellipse_at_60%_40%,#1b2119,var(--color-fundo)_70%)] ${proporcao}`}>
-      <div className="absolute top-1/4 left-1/2 size-48 -translate-x-1/2 rounded-full opacity-30 blur-3xl" style={{ background: corDaRaridade(item) }} aria-hidden />
-      <Reticula cor={corDaRaridade(item)} />
+    <VitrineRaridade cor={corDaRaridade(item)} className={`select-none ${proporcao}`}>
       {item.icon_url ? (
         <img
           src={`${item.icon_url}/256fx256f`}
@@ -112,6 +117,29 @@ function Vitrine({ item, proporcao = "aspect-[16/10]", children }: { item: Pick<
         <span className="absolute inset-0 grid place-items-center font-mono text-4xl text-apagado">{item.nome.slice(0, 2).toUpperCase()}</span>
       )}
       {children}
+    </VitrineRaridade>
+  );
+}
+
+/** Miniatura do item com o fundo de raridade (brilho, retícula e o traço embaixo). */
+function Miniatura({ item, tamanho = "size-12" }: { item: Pick<ItemResumo, "icon_url" | "nome" | "appid" | "raridade">; tamanho?: string }) {
+  return (
+    <VitrineRaridade cor={corDaRaridade(item)} className={`shrink-0 rounded-2xl! ${tamanho}`}>
+      {item.icon_url ? (
+        <img src={`${item.icon_url}/96fx96f`} alt="" className="absolute inset-[12%] size-[76%] object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.6)]" />
+      ) : (
+        <span className="absolute inset-0 grid place-items-center font-mono text-xs text-apagado">{item.nome.slice(0, 2).toUpperCase()}</span>
+      )}
+    </VitrineRaridade>
+  );
+}
+
+/** Um número do resumo, no seu próprio bloco. */
+function BlocoNumero({ rotulo, valor, acende = false }: { rotulo: string; valor: number; acende?: boolean }) {
+  return (
+    <div className={`bloco flex min-w-0 flex-col justify-between gap-3 p-4 sm:p-5 ${acende ? "border-destaque/40!" : ""}`}>
+      <Rotulo>{rotulo}</Rotulo>
+      <p className={`font-mono text-3xl leading-none ${acende ? "text-destaque" : "text-texto"}`}>{valor}</p>
     </div>
   );
 }
@@ -130,11 +158,11 @@ function Terminal({ rotulo, canto, destaque = false, apagado = false, caixa, chi
     <div
       ref={caixa}
       data-poleiro
-      className={`group flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-painel transition-[border-color,opacity] ${
-        destaque ? "border-destaque/50 shadow-[0_0_30px_rgba(198,243,107,0.12)]" : "border-borda hover:border-destaque/30"
+      className={`group bloco flex min-w-0 flex-col overflow-hidden transition-[border-color,opacity] duration-300 ${
+        destaque ? "border-destaque/50! shadow-[0_0_30px_rgba(198,243,107,0.12)]" : "hover:border-destaque/35"
       } ${apagado ? "opacity-60 hover:opacity-100" : ""}`}
     >
-      <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-borda px-4">
+      <div className="flex h-12 shrink-0 items-center justify-between gap-3 px-5">
         <span className="min-w-0 truncate">{rotulo}</span>
         {canto}
       </div>
@@ -158,8 +186,8 @@ function NovoAlerta() {
     // pb: com um item escolhido, os chaveiros dele pendem embaixo do card do preço-alvo.
     <div data-tour="alerta-novo" className={`grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] ${escolhido ? "pb-24" : ""}`}>
       <Terminal rotulo={<Rotulo destaque>{busca.trim() ? t("Resultado da busca", "Search results") : t("Mais negociados", "Most traded")}</Rotulo>}>
-        <div className="space-y-4 p-4">
-          <div className="flex items-center gap-2 border-b border-borda focus-within:border-destaque/60">
+        <div className="space-y-4 px-3 pb-3">
+          <div className="flex items-center gap-2.5 rounded-2xl border border-bloco-borda bg-fundo/60 px-4 transition-colors focus-within:border-destaque/60 focus-within:ring-2 focus-within:ring-destaque/15">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-apagado)" strokeWidth="1.9" strokeLinecap="round" aria-hidden>
               <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" />
             </svg>
@@ -169,7 +197,7 @@ function NovoAlerta() {
               onChange={(evento) => setBusca(evento.target.value)}
               placeholder={t("Buscar item pelo nome…", "Search an item by name…")}
               aria-label={t("Buscar item", "Search item")}
-              className="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-apagado"
+              className="w-full bg-transparent py-3 text-sm outline-none placeholder:text-apagado"
             />
           </div>
           <ul className={`grid gap-1 sm:grid-cols-2 transition-opacity ${isFetching ? "opacity-60" : ""}`}>
@@ -186,11 +214,11 @@ function NovoAlerta() {
                       setEscolhido(item);
                       setCriado(null);
                     }}
-                    className={`flex w-full items-center gap-3 rounded-lg py-2 pr-24 pl-2 text-left transition-colors ${
-                      ativo ? "bg-destaque-fundo text-destaque" : "hover:bg-painel-alto"
+                    className={`flex w-full items-center gap-3 rounded-2xl py-2 pr-24 pl-2 text-left transition-colors ${
+                      ativo ? "bg-destaque-fundo text-destaque ring-1 ring-destaque/30" : "hover:bg-bloco-alto"
                     }`}
                   >
-                    <IconeItem url={item.icon_url} nome={item.nome} tamanho={36} />
+                    <Miniatura item={item} tamanho="size-11" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm">{item.nome}</span>
                       <span className="font-mono text-[11px] text-apagado">{item.preco_atual !== null ? formatarPreco(item.preco_atual) : "—"}</span>
@@ -215,15 +243,17 @@ function NovoAlerta() {
         >
           {escolhido ? (
             <>
+              <div className="px-2.5">
               <Vitrine item={escolhido} proporcao="aspect-[16/9]">
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-painel via-painel/70 to-transparent px-4 pt-10 pb-3">
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-fundo/90 via-fundo/50 to-transparent px-4 pt-10 pb-4">
                   <p className="truncate text-sm">{escolhido.nome}</p>
                   <p className="font-mono text-xs text-suave">
                     {t("hoje", "today")} {escolhido.preco_atual !== null ? formatarPreco(escolhido.preco_atual) : "—"}
                   </p>
                 </div>
               </Vitrine>
-              <div className="p-4">
+              </div>
+              <div className="p-5">
                 {criado ? (
                   <div className="space-y-3 py-4 text-center">
                     <p className="text-sm">{t(`Alerta criado para ${criado}.`, `Alert created for ${criado}.`)}</p>
@@ -238,7 +268,7 @@ function NovoAlerta() {
             </>
           ) : (
             <div className="grid flex-1 place-items-center gap-3 px-6 py-14 text-center">
-              <span className="grid size-12 place-items-center rounded-full border border-borda text-apagado">
+              <span className="grid size-14 place-items-center rounded-2xl bg-bloco-alto text-apagado">
                 <IconeSino tamanho={20} />
               </span>
               <p className="max-w-56 text-sm text-suave">{t("Escolha um item.", "Pick an item.")}</p>
@@ -285,11 +315,11 @@ function CardVigiando({ alerta }: { alerta: Alerta }) {
         </span>
       }
     >
-      <div className="flex flex-1 flex-col gap-4 p-4">
+      <div className="flex flex-1 flex-col gap-4 px-5 pt-1 pb-5">
         {/* pr: o nome não passa por baixo dos chaveiros mini, que pendem do topo desta linha. */}
         <div className="relative flex min-w-0 items-center gap-3 pr-24">
-          <ChaveirosDoItem item={alerta.item} tamanho="mini" direita="0" className="-top-4!" />
-          <IconeItem url={alerta.item.icon_url} nome={alerta.item.nome} tamanho={40} />
+          <ChaveirosDoItem item={alerta.item} tamanho="mini" direita="0px" className="-top-4!" />
+          <Miniatura item={alerta.item} />
           <div className="min-w-0">
             <Link to={`/itens/${alerta.item.id}`} className="block truncate text-sm hover:text-destaque">{alerta.item.nome}</Link>
             <p className="truncate text-xs text-apagado">{categoria ? nomeDoTema(categoria.nome) : (alerta.item.tipo ?? " ")}</p>
@@ -312,16 +342,16 @@ function CardVigiando({ alerta }: { alerta: Alerta }) {
 
         <div className="space-y-1.5">
           <div
-            className="relative h-2 rounded-full bg-painel-alto"
+            className="relative h-2 rounded-full bg-bloco-alto"
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={andado === null ? undefined : Math.round(andado * 100)}
-            aria-label={t("Caminho até o alvo", "Way to the target")}
+            aria-label={t("Caminho até o alvo", "Progress to the target")}
           >
             <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${(andado ?? 0) * 100}%`, background: cor }} />
             {/* O alvo, como a bandeirinha no fim da pista. */}
-            <span className="absolute top-1/2 right-0 size-3 -translate-y-1/2 translate-x-1/2 rounded-full border-2 bg-painel" style={{ borderColor: cor }} aria-hidden />
+            <span className="absolute top-1/2 right-0 size-3 -translate-y-1/2 translate-x-1/2 rounded-full border-2 bg-bloco" style={{ borderColor: cor }} aria-hidden />
           </div>
           <div className="flex justify-between font-mono text-[10px] text-apagado">
             <span>{alerta.preco_criacao !== null ? t(`criado em ${formatarPreco(alerta.preco_criacao)}`, `set at ${formatarPreco(alerta.preco_criacao)}`) : ""}</span>
@@ -329,7 +359,7 @@ function CardVigiando({ alerta }: { alerta: Alerta }) {
           </div>
         </div>
 
-        <div className="mt-auto -ml-2 flex flex-wrap items-center gap-1 pt-1">
+        <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
           {editando ? (
             <EditorAlvo alerta={alerta} aoFechar={() => setEditando(false)} />
           ) : (
@@ -365,15 +395,15 @@ function CardDisparado({ alerta }: { alerta: Alerta }) {
       }
       canto={!alerta.visto ? <span className="font-mono text-[11px] text-destaque">{t("novo", "new")}</span> : undefined}
     >
-      <Link to={`/itens/${alerta.item.id}`} aria-label={alerta.item.nome}>
+      <Link to={`/itens/${alerta.item.id}`} aria-label={alerta.item.nome} className="block px-2.5">
         <Vitrine item={alerta.item}>
           <Medalha tipo={caiu ? "queda" : "alta"} tamanho="pequena" className="absolute top-3 left-3 z-10" />
         </Vitrine>
       </Link>
-      <div className="flex flex-1 flex-col gap-4 p-4">
+      <div className="flex flex-1 flex-col gap-4 p-5">
         <div className="relative">
           {/* Os chaveiros mini pendem da borda de baixo da vitrine, ao lado do nome. */}
-          <ChaveirosDoItem item={alerta.item} tamanho="mini" direita="0" className="-top-4!" />
+          <ChaveirosDoItem item={alerta.item} tamanho="mini" direita="0px" className="-top-4!" />
           <Link to={`/itens/${alerta.item.id}`} className="block truncate pr-24 text-sm hover:text-destaque">{alerta.item.nome}</Link>
           <p className="mt-3 text-xs text-suave">{caiu ? t("Caiu para", "Dropped to") : t("Subiu para", "Rose to")}</p>
           <p className={`font-mono text-4xl leading-none ${caiu ? "text-destaque" : "text-texto"}`}>
@@ -384,7 +414,7 @@ function CardDisparado({ alerta }: { alerta: Alerta }) {
             {alerta.item.preco_atual !== null && t(`, hoje ${formatarPreco(alerta.item.preco_atual)}`, `, today ${formatarPreco(alerta.item.preco_atual)}`)}
           </p>
         </div>
-        <div className="mt-auto -ml-2 flex flex-wrap items-center gap-1 pt-1">
+        <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
           {editando ? (
             <EditorAlvo alerta={alerta} aoFechar={() => setEditando(false)} />
           ) : (
@@ -415,7 +445,7 @@ function EditorAlvo({ alerta, aoFechar }: { alerta: Alerta; aoFechar: () => void
 
   return (
     <form onSubmit={salvar} className="flex w-full flex-wrap items-center gap-2">
-      <div className="flex items-center gap-1.5 rounded-lg border border-borda bg-fundo px-2 focus-within:border-destaque/60">
+      <div className="flex items-center gap-1.5 rounded-xl border border-bloco-borda bg-fundo/60 px-3 transition-colors focus-within:border-destaque/60 focus-within:ring-2 focus-within:ring-destaque/15">
         <span className="font-mono text-xs text-apagado">US$</span>
         <input
           autoFocus
@@ -433,7 +463,7 @@ function EditorAlvo({ alerta, aoFechar }: { alerta: Alerta; aoFechar: () => void
       <Acao onClick={aoFechar}>{t("Cancelar", "Cancel")}</Acao>
       {atualizar.isError && (
         <p role="alert" className="w-full text-xs text-queda">
-          {atualizar.error.message.startsWith("PATCH") ? t("Não deu certo. Tente de novo.", "That didn't work. Try again.") : atualizar.error.message}
+          {atualizar.error.message.startsWith("PATCH") ? t("Não deu para salvar o alvo. Tente de novo.", "Couldn't save the target. Try again.") : atualizar.error.message}
         </p>
       )}
     </form>
@@ -452,7 +482,7 @@ function Acao({ children, onClick, disabled, perigo = false, tipo = "button" }: 
       type={tipo}
       onClick={onClick}
       disabled={disabled}
-      className={`px-2 py-1.5 text-xs transition-colors disabled:opacity-40 ${
+      className={`cursor-pointer rounded-xl bg-bloco-alto px-3 py-1.5 text-xs transition-colors disabled:cursor-default disabled:opacity-40 ${
         perigo ? "text-apagado hover:text-queda" : "text-suave hover:text-destaque"
       }`}
     >
@@ -464,22 +494,25 @@ function Acao({ children, onClick, disabled, perigo = false, tipo = "button" }: 
 /** O que não dá para adivinhar olhando a página: quando confere, quantas vezes avisa e onde. */
 function ComoFunciona() {
   return (
-    <p data-tv={t("Como funciona", "How it works")} className="max-w-2xl pt-2 text-sm leading-relaxed text-suave">
+    <div data-tv={t("Como funciona", "How it works")} className="bloco flex items-start gap-4 p-5 sm:p-6">
+      <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-bloco-alto text-suave"><IconeSino tamanho={17} /></span>
+      <p className="max-w-2xl text-sm leading-relaxed text-suave">
       {t(
         "A Steam fecha um preço por dia, e os alertas são conferidos logo depois, de madrugada. Cada alerta avisa uma vez, no sino do topo, e para de vigiar. Não tem e-mail.",
         "Steam settles one price a day, and alerts are checked right after, overnight. Each alert notifies once, on the bell up top, and stops watching. There's no e-mail.",
       )}
-    </p>
+      </p>
+    </div>
   );
 }
 
 function Vazio({ titulo, texto, acao }: { titulo: string; texto: string; acao: ReactNode }) {
   return (
-    <div data-tour="alerta-vazio" className="flex flex-col items-center gap-3 px-6 py-14 text-center">
-      <span className="text-apagado"><IconeSino tamanho={26} /></span>
-      <p className="text-texto">{titulo}</p>
+    <div data-tour="alerta-vazio" className="flex flex-col items-center gap-3 rounded-bloco border border-dashed border-bloco-borda bg-bloco px-6 py-14 text-center">
+      <span className="mb-1 grid size-14 place-items-center rounded-2xl bg-bloco-alto text-apagado"><IconeSino tamanho={26} /></span>
+      <p className="text-lg text-texto">{titulo}</p>
       <p className="max-w-sm text-sm text-suave">{texto}</p>
-      <div className="mt-2">{acao}</div>
+      <div className="mt-3">{acao}</div>
     </div>
   );
 }

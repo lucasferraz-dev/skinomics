@@ -5,7 +5,8 @@ import { type Alerta, useAvisos, useMarcarVistos } from "../../api/alertas";
 import { useUsuario } from "../../api/auth";
 import { t } from "../../lib/idioma";
 import { formatarDiaMes, formatarPreco } from "../../lib/formato";
-import { IconeItem } from "../Basicos";
+import { corDaRaridade } from "../../lib/raridade";
+import { VitrineRaridade } from "../Vitrine";
 import { classeBotaoRedondo } from "../modoTv/ModoTv";
 import { IconeSino } from "./CriarAlerta";
 
@@ -74,23 +75,29 @@ export function SinoAlertas() {
       </button>
 
       {aberto && (
-        <div className="absolute top-full right-0 z-50 mt-3 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-borda bg-painel shadow-[0_18px_50px_rgba(0,0,0,0.6)] transition-[opacity,translate] duration-200 starting:-translate-y-1 starting:opacity-0">
-          <div className="flex items-center justify-between border-b border-borda px-4 py-3">
+        <div className="absolute top-full right-0 z-50 mt-3 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-vitrine border border-bloco-borda bg-bloco p-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.6)] transition-[opacity,translate] duration-200 starting:-translate-y-1 starting:opacity-0">
+          <div className="flex items-center justify-between px-3 pt-2 pb-3">
             <span className="text-sm">{t("Alertas", "Alerts")}</span>
             <span className="font-mono text-[11px] text-apagado">
               {mostrando.length ? t(`${mostrando.length} ${mostrando.length === 1 ? "novo" : "novos"}`, `${mostrando.length} new`) : ""}
             </span>
           </div>
           {mostrando.length ? (
-            <ul className="max-h-80 divide-y divide-borda/60 overflow-y-auto">
+            <ul className="max-h-80 space-y-1 overflow-y-auto">
               {mostrando.map((alerta) => (
                 <li key={alerta.id}>
                   <Link
                     to={`/itens/${alerta.item.id}`}
                     onClick={() => setAberto(false)}
-                    className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-painel-alto"
+                    className="flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-bloco-alto"
                   >
-                    <IconeItem url={alerta.item.icon_url} nome={alerta.item.nome} tamanho={36} />
+                    <VitrineRaridade cor={corDaRaridade(alerta.item)} className="size-11 shrink-0 rounded-2xl!">
+                      {alerta.item.icon_url ? (
+                        <img src={`${alerta.item.icon_url}/96fx96f`} alt="" className="absolute inset-[12%] size-[76%] object-contain" />
+                      ) : (
+                        <span className="absolute inset-0 grid place-items-center font-mono text-xs text-apagado">{alerta.item.nome.slice(0, 2).toUpperCase()}</span>
+                      )}
+                    </VitrineRaridade>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm">{alerta.item.nome}</p>
                       <p className="text-xs text-suave">
@@ -109,14 +116,14 @@ export function SinoAlertas() {
               ))}
             </ul>
           ) : (
-            <p className="px-4 py-6 text-center text-sm text-suave">
-              {t("Nenhum aviso novo. Os alertas são conferidos depois da coleta diária.", "No new alerts. Alerts are checked after the daily price collection.")}
+            <p className="mx-1 rounded-xl border border-dashed border-bloco-borda px-4 py-6 text-center text-sm text-suave">
+              {t("Nenhum aviso novo. Os alertas são conferidos depois da coleta diária.", "No new alerts. Alerts are checked after the daily price update.")}
             </p>
           )}
           <Link
             to="/alertas"
             onClick={() => setAberto(false)}
-            className="block border-t border-borda px-4 py-3 text-center text-sm text-destaque transition-colors hover:bg-painel-alto"
+            className="mt-1.5 block rounded-xl bg-bloco-alto px-4 py-3 text-center text-sm text-destaque transition-colors hover:bg-destaque-fundo"
           >
             {t("Ver todos os alertas →", "See all alerts →")}
           </Link>

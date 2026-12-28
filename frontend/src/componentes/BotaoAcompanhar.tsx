@@ -7,7 +7,7 @@ import { ErroApi } from "../api/cliente";
 import { useAlternarAcompanhamento, useMinhaLista } from "../api/minhaLista";
 
 const base =
-  "group/botao relative inline-flex cursor-pointer items-center gap-2 overflow-hidden rounded-md border px-4 py-2.5 text-sm whitespace-nowrap transition-colors active:translate-y-px disabled:opacity-60";
+  "group/botao relative inline-flex cursor-pointer items-center gap-2 overflow-hidden rounded-2xl border bg-bloco-alto px-4 py-2.5 text-sm whitespace-nowrap transition-colors active:translate-y-px disabled:opacity-60";
 
 function IconeMarcador({ cheio }: { cheio: boolean }) {
   return (
@@ -26,7 +26,7 @@ export function BotaoAcompanhar({ itemId }: { itemId: number }) {
   if (carregandoUsuario) return null;
   if (!usuario) {
     return (
-      <Link to="/entrar" className={`${base} border-white/20 text-suave`}>
+      <Link to="/entrar" className={`${base} border-bloco-borda text-suave hover:text-texto`}>
         <LuzBotao />
         <IconeMarcador cheio={false} />
         {t("Acompanhar", "Follow")}
@@ -48,7 +48,7 @@ export function BotaoAcompanhar({ itemId }: { itemId: number }) {
         className={`${base} ${
           acompanhando
             ? "border-destaque/50 text-destaque"
-            : "border-white/20 text-suave"
+            : "border-bloco-borda text-suave hover:text-texto"
         }`}
       >
         <LuzBotao />
@@ -57,7 +57,7 @@ export function BotaoAcompanhar({ itemId }: { itemId: number }) {
       </button>
       {alternar.isError && (
         <span role="alert" className="text-xs text-queda">
-          {listaCheia ? t("Sua lista está cheia.", "Your list is full.") : t("Não deu certo. Tente de novo.", "That didn't work. Try again.")}
+          {listaCheia ? t("Sua lista está cheia. Remova um item para acompanhar outro.", "Your list is full. Remove an item to follow another.") : t("Não deu para atualizar sua lista. Tente de novo.", "Couldn't update your list. Try again.")}
         </span>
       )}
     </div>

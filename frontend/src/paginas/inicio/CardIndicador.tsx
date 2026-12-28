@@ -20,41 +20,43 @@ export type Indicador = {
   detalhe: string;
   icone: keyof typeof ICONES;
   para?: string;
+  /** Dado em espera (ex.: previsões atrás dos preços): o bloco fica tracejado, sem fundo. */
+  espera?: boolean;
   /** O que aparece escrito embaixo do adesivo quando ele é descolado. */
   verso: { rotulo: string; valor: ReactNode; extra?: string };
 };
 
-// Os indicadores são adesivos compactos nas cores do site, alternando verde-limão e preto. Dá para
-// descolar puxando a ponta (ver Adesivo.tsx), e um reflexo de vinil passa ao mover o mouse.
+// Os indicadores são blocos da grade que também são adesivos: dá para descolar puxando a ponta (ver
+// Adesivo.tsx), e um reflexo de vinil passa ao mover o mouse. O verde fica para ganhos e ações; aqui
+// só o ícone leva a cor. Um dado em espera vira um bloco tracejado.
 const TINTAS = {
-  verde: {
-    "--fundo": "var(--color-destaque)",
-    "--contorno": "transparent",
-    "--numero": "#0b0d0c",
-    "--rotulo": "rgba(11, 13, 12, 0.72)",
-    "--detalhe": "rgba(11, 13, 12, 0.62)",
-    "--icone-fundo": "#0b0d0c",
-    "--icone-traco": "var(--color-destaque)",
-    "--verso": "#97bd4f",
-  },
-  preto: {
-    "--fundo": "#10140f",
-    "--contorno": "rgba(198, 243, 107, 0.35)",
-    "--numero": "var(--color-destaque)",
+  bloco: {
+    "--fundo": "var(--color-bloco)",
+    "--contorno": "var(--color-bloco-borda)",
+    "--numero": "var(--color-texto)",
     "--rotulo": "var(--color-suave)",
     "--detalhe": "var(--color-apagado)",
-    "--icone-fundo": "var(--color-destaque)",
-    "--icone-traco": "#0b0d0c",
+    "--icone-fundo": "var(--color-bloco-alto)",
+    "--icone-traco": "var(--color-destaque)",
+    "--verso": "#2b3427",
+  },
+  espera: {
+    "--fundo": "var(--color-fundo)",
+    "--contorno": "#3a413b",
+    "--traco": "dashed",
+    "--numero": "var(--color-texto)",
+    "--rotulo": "var(--color-suave)",
+    "--detalhe": "var(--color-suave)",
+    "--icone-fundo": "var(--color-bloco-alto)",
+    "--icone-traco": "var(--color-suave)",
     "--verso": "#2b3427",
   },
 } as const;
 
-export const ADESIVOS = ["verde", "preto", "verde", "preto"] as const;
-
-export function CardIndicador({ rotulo, valor, detalhe, icone, para, verso, adesivo }: Indicador & { adesivo: (typeof ADESIVOS)[number] }) {
+export function CardIndicador({ rotulo, valor, detalhe, icone, para, verso, espera }: Indicador) {
   return (
     <Adesivo
-      estilo={TINTAS[adesivo] as unknown as CSSProperties}
+      estilo={TINTAS[espera ? "espera" : "bloco"] as unknown as CSSProperties}
       para={para}
       titulo={detalhe}
       verso={verso}
@@ -65,18 +67,21 @@ export function CardIndicador({ rotulo, valor, detalhe, icone, para, verso, ades
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_38%,rgba(255,255,255,0.28)_47%,transparent_56%)] bg-[length:250%_100%] bg-[position:100%_0] transition-[background-position] duration-700 group-hover:bg-[position:0%_0]"
           />
-          <span className="relative grid size-9 shrink-0 place-items-center rounded-full bg-[var(--icone-fundo)]">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--icone-traco)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d={ICONES[icone]} />
-            </svg>
-          </span>
-          <div className="relative min-w-0">
-            <span className="block truncate font-rotulo text-[11px] font-bold tracking-[0.06em] text-[var(--rotulo)]">
+          {/* Ícone à esquerda do rótulo: o canto de cima à direita fica livre para os chaveiros da vitrine. */}
+          <div className="relative flex w-full items-center gap-2.5">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--icone-fundo)]">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--icone-traco)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d={ICONES[icone]} />
+              </svg>
+            </span>
+            <span className="min-w-0 truncate text-[15px] text-[var(--rotulo)]">
               {rotulo}
               {para && <span aria-hidden> ↗</span>}
             </span>
-            <p className="titulo text-xl leading-tight text-[var(--numero)] sm:text-2xl">{valor}</p>
-            <p className="truncate font-mono text-[10px] text-[var(--detalhe)]">{detalhe}</p>
+          </div>
+          <div className="relative mt-auto min-w-0 pt-4 pr-6">
+            <p className="titulo text-[2rem] leading-none text-[var(--numero)] sm:text-[2.3rem] lg:text-[1.9rem] xl:text-[2.2rem]">{valor}</p>
+            <p className="mt-2 truncate text-[13px] text-[var(--detalhe)]">{detalhe}</p>
           </div>
         </>
       }

@@ -54,35 +54,39 @@ export function BotaoComoUsar() {
   const passos = tutorial?.passos;
   const chave = tutorial?.chave ?? pathname;
   const [aberto, setAberto] = useState(false);
-
-  // Na primeira visita a uma página de tutorial automático (a landing), ele abre sozinho, depois de a
-  // página carregar os dados. Nas demais, só quando a pessoa pede.
-  useEffect(() => {
-    if (!passos || !tutorial?.automatico || jaViu(chave)) return;
-    const espera = window.setTimeout(() => setAberto(true), 1500);
-    return () => window.clearTimeout(espera);
-  }, [passos, chave, tutorial?.automatico]);
+  // O tutorial só abre pelo botão. Na primeira visita a uma página com aviso (a landing), um ponto
+  // pulsando no botão mostra que ele existe; some quando a pessoa abre o tutorial uma vez.
+  const [mostrarAviso, setMostrarAviso] = useState(() => Boolean(tutorial?.avisoPrimeiraVisita) && !jaViu(chave));
+  useEffect(() => setMostrarAviso(Boolean(tutorial?.avisoPrimeiraVisita) && !jaViu(chave)), [chave, tutorial?.avisoPrimeiraVisita]);
 
   if (!passos) return null;
 
-  const fechar = () => {
+  const abrir = () => {
     marcarVisto(chave);
-    setAberto(false);
+    setMostrarAviso(false);
+    setAberto(true);
   };
+  const fechar = () => setAberto(false);
 
   return (
     <>
       <button
         type="button"
         data-tour="como-usar"
-        onClick={() => setAberto(true)}
+        onClick={abrir}
         aria-label={t("Como usar esta página", "How to use this page")}
         title={t("Como usar", "How to use")}
-        className="group/ajuda grid size-8 shrink-0 cursor-pointer place-items-center rounded-full transition-colors duration-300 hover:text-texto"
+        className="group/ajuda relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-full transition-colors duration-300 hover:bg-bloco-alto hover:text-texto"
       >
         <span className="grid size-[14px] place-items-center rounded-full border border-destaque/45 bg-destaque-fundo font-mono text-[9px] leading-none font-semibold text-destaque transition-colors duration-300 group-hover/ajuda:border-destaque group-hover/ajuda:bg-destaque group-hover/ajuda:text-fundo motion-safe:animate-[interrogacao_5s_ease-in-out_infinite] group-hover/ajuda:[animation-duration:1.4s]">
           ?
         </span>
+        {mostrarAviso && (
+          <span aria-hidden className="pointer-events-none absolute top-1 right-1 grid size-2 place-items-center">
+            <span className="absolute size-2 rounded-full bg-destaque/60 motion-safe:animate-ping" />
+            <span className="size-1.5 rounded-full bg-destaque" />
+          </span>
+        )}
       </button>
       {aberto && <Tutorial passos={passosNaTela(passos)} aoFechar={fechar} />}
     </>
@@ -98,13 +102,14 @@ function passosNaTela(passos: Passo[]): Passo[] {
   return visiveis.length ? visiveis : passos;
 }
 
+// Já abriu o tutorial desta página: tira o ponto de aviso do botão.
 const CHAVE_VISTO = "skinomics:tutorial-visto:";
 
 function jaViu(pagina: string) {
   try {
     return localStorage.getItem(CHAVE_VISTO + pagina) === "1";
   } catch {
-    // Sem acesso ao armazenamento (aba anônima bloqueada etc.), não insiste em abrir a cada visita.
+    // Sem acesso ao armazenamento (aba anônima bloqueada etc.), não mostra o aviso a cada visita.
     return true;
   }
 }
@@ -225,7 +230,7 @@ function Tutorial({ passos, aoFechar }: { passos: Passo[]; aoFechar: () => void 
       {/* O buraco: a sombra gigante escurece tudo em volta, e ele deixa a parte explicada clara. */}
       <div
         aria-hidden
-        className="pointer-events-none fixed rounded-2xl shadow-[0_0_0_200vmax_rgba(0,0,0,0.78)] ring-2 ring-destaque/70"
+        className="pointer-events-none fixed rounded-vitrine shadow-[0_0_0_200vmax_rgba(0,0,0,0.78)] ring-2 ring-destaque/70"
         style={{ left: c.x, top: c.y, width: c.w, height: c.h }}
       />
 
@@ -233,7 +238,7 @@ function Tutorial({ passos, aoFechar }: { passos: Passo[]; aoFechar: () => void 
         ref={balao}
         key={indice}
         aria-live="polite"
-        className="fixed space-y-3 rounded-2xl border border-destaque/30 bg-painel p-5 shadow-[0_16px_48px_rgba(0,0,0,0.8)] transition-[opacity,translate] duration-300 starting:translate-y-1 starting:opacity-0"
+        className="fixed space-y-3 rounded-vitrine border border-bloco-borda bg-bloco p-5 shadow-[0_16px_48px_rgba(0,0,0,0.8)] transition-[opacity,translate] duration-300 starting:translate-y-1 starting:opacity-0"
         style={{ left: balaoX, top: balaoY, width: larguraBalao }}
       >
         {/* Em que etapa está, quantas faltam e a saída, sempre à vista. */}
@@ -248,7 +253,7 @@ function Tutorial({ passos, aoFechar }: { passos: Passo[]; aoFechar: () => void 
             <button
               type="button"
               onClick={aoFechar}
-              className="-my-1 -mr-2 cursor-pointer rounded-md px-2 py-1 text-xs text-suave underline-offset-4 transition-colors hover:text-texto hover:underline"
+              className="-my-1 -mr-2 cursor-pointer rounded-full px-2.5 py-1 text-xs text-suave underline-offset-4 transition-colors hover:text-texto hover:underline"
             >
               {t("Pular tutorial", "Skip tutorial")}
             </button>
@@ -259,7 +264,7 @@ function Tutorial({ passos, aoFechar }: { passos: Passo[]; aoFechar: () => void 
             <span
               key={p.alvo}
               className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
-                i < indice ? "bg-destaque/45" : i === indice ? "bg-destaque" : "bg-borda"
+                i < indice ? "bg-destaque/45" : i === indice ? "bg-destaque" : "bg-bloco-alto"
               }`}
             />
           ))}
@@ -272,7 +277,7 @@ function Tutorial({ passos, aoFechar }: { passos: Passo[]; aoFechar: () => void 
               <button
                 type="button"
                 onClick={voltar}
-                className="cursor-pointer px-2 py-1.5 text-sm text-suave transition-colors hover:text-texto"
+                className="cursor-pointer rounded-[14px] px-3 py-2 text-sm text-suave transition-colors hover:bg-bloco-alto hover:text-texto"
               >
                 {t("Voltar", "Back")}
               </button>
@@ -280,7 +285,7 @@ function Tutorial({ passos, aoFechar }: { passos: Passo[]; aoFechar: () => void 
             <button
               type="button"
               onClick={avancar}
-              className="group/botao relative cursor-pointer overflow-hidden rounded-md bg-destaque px-3 py-1.5 text-sm font-semibold text-fundo active:translate-y-px"
+              className="group/botao relative cursor-pointer overflow-hidden rounded-[14px] bg-destaque px-4 py-2 text-sm font-semibold text-fundo active:translate-y-px"
             >
               <LuzBotao forte />
               {ultimo ? t("Concluir", "Finish") : t("Próximo", "Next")}

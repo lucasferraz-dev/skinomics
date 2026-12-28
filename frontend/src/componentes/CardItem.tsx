@@ -1,5 +1,4 @@
 import { t } from "../lib/idioma";
-import { Reticula } from "./Reticula";
 import { corDaRaridade } from "../lib/raridade";
 import { Link } from "react-router";
 
@@ -10,6 +9,7 @@ import { semVendaRecente } from "../lib/venda";
 import { jogoDoItem } from "../lib/jogos";
 import { sinalDoModelo } from "../lib/sinal";
 import { Variacao } from "./Basicos";
+import { VitrineRaridade } from "./Vitrine";
 import { ChaveirosDoItem } from "./chaveiro/Chaveiro";
 import { IconeTema } from "./chaveiro/IconeTema";
 import { categoriaDoItem, nomeDoTema } from "./chaveiro/temas";
@@ -17,8 +17,8 @@ import { SeloSinal } from "./SinalModelo";
 import { Sparkline } from "./Sparkline";
 
 /**
- * Card de item: a imagem numa vitrine escura com o brilho roxo do hero e, embaixo dela, sem caixa em
- * volta, nome, preço, variação da semana e o gráfico de 30 dias. Os chaveiros mini pendem da borda de
+ * Card de item: um bloco da grade com a imagem sobre o fundo da raridade (brilho e retícula na
+ * cor dela) e, embaixo, nome, preço, variação da semana e o gráfico de 30 dias. Os chaveiros mini pendem da borda de
  * cima da vitrine (os normais cairiam no card da linha de baixo).
  */
 export function CardItem({ item, medalha }: { item: ItemResumo; medalha?: TipoMedalha }) {
@@ -31,16 +31,9 @@ export function CardItem({ item, medalha }: { item: ItemResumo; medalha?: TipoMe
 
   return (
     // Os chaveiros ficam fora do link: arrastar um deles não pode abrir o item ao soltar.
-    <div className="group relative flex min-w-0">
+    <div className="group bloco relative flex min-w-0 p-2.5 transition-colors duration-300 hover:border-destaque/35">
       <Link to={`/itens/${item.id}`} className="flex w-full min-w-0 flex-col">
-        <div className="relative h-40 overflow-hidden rounded-xl bg-[radial-gradient(ellipse_at_50%_45%,#1b2119,var(--color-painel)_75%)] transition-shadow duration-300 group-hover:shadow-[inset_0_0_0_1px_rgba(198,243,107,0.35)]">
-          <div
-            aria-hidden
-            className="absolute top-1/2 left-1/2 size-32 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25 blur-2xl transition-opacity duration-500 group-hover:opacity-45"
-            style={{ background: cor }}
-          />
-          <div aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 opacity-80" style={{ background: cor }} />
-          <Reticula cor={cor} />
+        <VitrineRaridade cor={cor} className="h-40">
           {item.icon_url ? (
             <img
               src={`${item.icon_url}/192fx192f`}
@@ -55,9 +48,9 @@ export function CardItem({ item, medalha }: { item: ItemResumo; medalha?: TipoMe
             </span>
           )}
           {medalha && <Medalha tipo={medalha} tamanho="pequena" className="absolute top-3 left-3 -rotate-[8deg]" />}
-        </div>
+        </VitrineRaridade>
 
-        <div className="flex flex-1 flex-col gap-2 px-1 pt-3">
+        <div className="flex flex-1 flex-col gap-2 px-2 pt-3 pb-1">
           <div className="min-w-0">
             <p className="truncate text-sm transition-colors group-hover:text-destaque" title={item.nome}>
               {item.nome}
@@ -88,7 +81,7 @@ export function CardItem({ item, medalha }: { item: ItemResumo; medalha?: TipoMe
                   ? t(`${formatarInteiro(item.volume_7d)} vendas em 7d`, `${formatarInteiro(item.volume_7d)} sales in 7d`)
                   : t("Sem vendas", "No sales")}
             </p>
-            <SeloSinal sinal={sinalDoModelo(previsao, item.volume_7d)} />
+            <SeloSinal sinal={sinalDoModelo(previsao, item.volume_7d, item.data_preco)} />
           </div>
         </div>
       </Link>
@@ -100,8 +93,8 @@ export function CardItem({ item, medalha }: { item: ItemResumo; medalha?: TipoMe
 /** Lugar de um card enquanto a lista carrega. */
 export function CardItemCarregando() {
   return (
-    <div className="animate-pulse space-y-3">
-      <div className="h-40 rounded-xl bg-painel" />
+    <div className="bloco animate-pulse space-y-3 p-2.5">
+      <div className="h-40 rounded-vitrine bg-bloco-alto" />
       <div className="h-3 w-3/4 rounded bg-painel" />
       <div className="h-5 w-1/3 rounded bg-painel" />
     </div>

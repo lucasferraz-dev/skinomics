@@ -23,7 +23,7 @@ type Fase = "indo" | "topo" | "descendo" | "fim";
 type Estacao = { el: HTMLElement; nome: string };
 
 export const classeBotaoRedondo =
-  "grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-destaque transition-colors duration-300 hover:text-texto";
+  "grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-destaque transition-colors duration-300 hover:bg-bloco-alto hover:text-texto";
 
 export const icone = (d: string, tamanho = 18) => (
   <svg width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -262,7 +262,7 @@ function ModoTv({ aoSair }: { aoSair: () => void }) {
         ocioso ? "pointer-events-none translate-y-2 opacity-0" : ""
       }`}
     >
-      <div className="relative flex items-center gap-1 overflow-hidden rounded-full border border-borda bg-painel/90 py-1.5 pr-1.5 pl-5 shadow-[0_12px_40px_rgba(0,0,0,0.7)] backdrop-blur">
+      <div className="relative flex items-center gap-1 overflow-hidden rounded-full border border-bloco-borda bg-bloco/90 py-1.5 pr-1.5 pl-5 shadow-[0_12px_40px_rgba(0,0,0,0.7)] backdrop-blur">
         <span className="mr-3 flex items-center gap-2.5 text-sm whitespace-nowrap">
           <span className={`size-2 rounded-full ${pausado ? "bg-apagado" : "bg-destaque motion-safe:animate-pulse"}`} aria-hidden />
           {estacao.nome}
@@ -279,7 +279,7 @@ function ModoTv({ aoSair }: { aoSair: () => void }) {
         <Controle rotulo={t("Próximo", "Next")} aoClicar={() => irPara(indice + 1)}>
           {icone("M9 6l6 6-6 6", 16)}
         </Controle>
-        <span className="mx-1 h-5 w-px bg-borda" aria-hidden />
+        <span className="mx-1 h-5 w-px bg-bloco-borda" aria-hidden />
         <Controle rotulo={t("Sair do modo TV", "Exit TV mode")} aoClicar={aoSair}>
           {icone("M6 6l12 12M18 6 6 18", 15)}
         </Controle>
@@ -299,7 +299,7 @@ function Controle({ rotulo, aoClicar, destaque = false, children }: { rotulo: st
       aria-label={rotulo}
       title={rotulo}
       className={`grid size-9 cursor-pointer place-items-center rounded-full transition active:scale-90 ${
-        destaque ? "bg-destaque text-fundo hover:brightness-110" : "text-suave hover:bg-painel-alto hover:text-texto"
+        destaque ? "bg-destaque text-fundo hover:brightness-110" : "text-suave hover:bg-bloco-alto hover:text-texto"
       }`}
     >
       {children}

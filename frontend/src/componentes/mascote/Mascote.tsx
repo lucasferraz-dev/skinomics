@@ -160,6 +160,8 @@ export function Mascote({ especie = "corvo" }: { especie?: "corvo" | "coruja" })
     const pai = el?.parentElement;
     if (!el || !pai) return;
     const calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // No celular o balão cobriria os botões: ali eles só falam quando alguém toca neles (ou no tutorial).
+    const celular = window.matchMedia("(max-width: 639px)");
 
     let poleiros: Poleiro[] = [];
     let obstaculos: Caixa[] = [];
@@ -735,7 +737,7 @@ export function Mascote({ especie = "corvo" }: { especie?: "corvo" | "coruja" })
             const outro = rival();
             if (outro) {
               virarPara(outro.x - x);
-              dizerRef.current(provocacao(especie));
+              if (!celular.matches) dizerRef.current(provocacao(especie));
               outro.enxotar();
             }
             ate = Math.max(ate, agora + 2500);
@@ -814,7 +816,7 @@ export function Mascote({ especie = "corvo" }: { especie?: "corvo" | "coruja" })
           }
           if (agora > proximaFalaEm && !falando.current && !emTutorial && visivel(atual, ref)) {
             // Pousado, parado e à vista: grasna e conta um dado; fica no lugar enquanto fala.
-            falarRef.current();
+            if (!celular.matches) falarRef.current();
             proximaFalaEm = agora + sortear(30000, 60000);
             ate = Math.max(ate, agora + 2500);
           } else if (agora > ate && !falando.current) {
@@ -881,6 +883,13 @@ export function Mascote({ especie = "corvo" }: { especie?: "corvo" | "coruja" })
           if (bate(dx, dy)) {
             const paraEsquerda = r.left + r.width / 2 < doOutro.left + doOutro.width / 2;
             dx = paraEsquerda ? doOutro.left - 8 - r.right : doOutro.right + 8 - r.left;
+            // Tela estreita (celular): de lado ele sairia da tela. Fica dentro dela, empilhado acima
+            // do balão do corvo.
+            const dentro = limitar(dx, 8 - r.left, window.innerWidth - 8 - r.right);
+            if (dentro !== dx) {
+              dx = dentro;
+              if (bate(dx, dy)) dy = doOutro.top - 6 - r.bottom;
+            }
           }
         }
         if (dx || dy) b.style.transform = `translate(${dx}px, ${dy}px)`;

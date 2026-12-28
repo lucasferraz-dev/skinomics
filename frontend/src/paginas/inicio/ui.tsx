@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { LuzBotao, Rotulo } from "../../componentes/Basicos";
 
 export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`mx-auto w-full max-w-6xl px-4 sm:px-6 ${className}`}>{children}</div>;
+  return <div className={`mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10 ${className}`}>{children}</div>;
 }
 
 /** Seta que anda um pouco para a direita quando o mouse passa no botão. */
@@ -21,7 +21,7 @@ export function BotaoPrimario({ para, children }: { para: string; children: Reac
   return (
     <Link
       to={para}
-      className="group/botao relative inline-flex items-center gap-3 overflow-hidden rounded-md bg-destaque px-5 py-3 text-sm font-semibold whitespace-nowrap text-fundo active:translate-y-px"
+      className="group/botao relative inline-flex items-center gap-3 overflow-hidden rounded-2xl bg-destaque px-6 py-3.5 text-sm font-semibold whitespace-nowrap text-fundo active:translate-y-px"
     >
       <LuzBotao forte />
       {children}
@@ -31,8 +31,8 @@ export function BotaoPrimario({ para, children }: { para: string; children: Reac
 }
 
 const CLASSE_SECUNDARIO = {
-  md: "px-5 py-3 text-sm",
-  sm: "px-3 py-1.5 text-xs",
+  md: "px-5 py-3.5 text-sm",
+  sm: "px-3 py-1.5 text-xs rounded-xl!",
 };
 
 /**
@@ -56,7 +56,7 @@ export function BotaoSecundario({
   className?: string;
   children: ReactNode;
 }) {
-  const classe = `group/botao inline-flex shrink-0 cursor-pointer items-center gap-2 relative overflow-hidden rounded-md border border-white/20 whitespace-nowrap text-suave active:translate-y-px ${CLASSE_SECUNDARIO[tamanho]} ${className}`;
+  const classe = `group/botao inline-flex shrink-0 cursor-pointer items-center gap-2 relative overflow-hidden rounded-2xl bg-bloco-alto whitespace-nowrap text-texto active:translate-y-px ${CLASSE_SECUNDARIO[tamanho]} ${className}`;
   const conteudo = (
     <>
       <LuzBotao />
@@ -123,8 +123,8 @@ export function CabecalhoSecao({
 }
 
 /**
- * Escolha entre poucas opções (período, horizonte, grade ou lista): só texto, a escolhida em verde com
- * um traço embaixo. Fica no lugar das pílulas com fundo, que todo site gerado tem.
+ * Escolha entre poucas opções (período, horizonte, grade ou lista): pílulas numa trilha escura, como o
+ * menu do layout em grade. A escolhida fica clara; as outras, apagadas.
  */
 export function Abas<T extends string | number>({
   opcoes,
@@ -143,7 +143,7 @@ export function Abas<T extends string | number>({
   "data-tour"?: string;
 }) {
   return (
-    <div role="group" aria-label={rotulo} className={`flex items-center gap-4 ${className}`} {...resto}>
+    <div role="group" aria-label={rotulo} className={`inline-flex items-center gap-1 rounded-2xl bg-bloco p-1 ${className}`} {...resto}>
       {opcoes.map((opcao) => {
         const ativa = opcao.valor === valor;
         return (
@@ -153,8 +153,8 @@ export function Abas<T extends string | number>({
             aria-pressed={ativa}
             title={opcao.titulo}
             onClick={() => aoMudar(opcao.valor)}
-            className={`inline-flex items-center gap-1.5 border-b py-1 font-mono text-xs transition-colors ${
-              ativa ? "border-destaque text-destaque" : "border-transparent text-apagado hover:text-texto"
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 font-mono text-xs transition-colors ${
+              ativa ? "bg-bloco-alto text-texto" : "text-apagado hover:text-texto"
             }`}
           >
             {opcao.rotulo}

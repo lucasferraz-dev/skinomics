@@ -13,7 +13,7 @@ export function nomeDoUsuario(usuario: UsuarioAtual) {
 export function AvatarSteam({ usuario, tamanho = 28, redondo = false }: { usuario: UsuarioAtual; tamanho?: number; redondo?: boolean }) {
   return (
     <span
-      className={`grid shrink-0 place-items-center overflow-hidden border border-borda bg-painel-alto ${redondo ? "rounded-full" : "rounded-md"}`}
+      className={`grid shrink-0 place-items-center overflow-hidden border border-bloco-borda bg-bloco-alto ${redondo ? "rounded-full" : "rounded-xl"}`}
       style={{ width: tamanho, height: tamanho }}
     >
       {usuario.avatar_url ? (
@@ -30,7 +30,7 @@ export function MenuConta({ redondo = false }: { redondo?: boolean }) {
   const { data: usuario, isPending } = useUsuario();
 
   if (isPending) {
-    return <span className={`block animate-pulse bg-painel-alto ${redondo ? "size-8 rounded-full" : "size-7 rounded-md"}`} aria-hidden />;
+    return <span className={`block animate-pulse bg-bloco-alto ${redondo ? "size-8 rounded-full" : "size-7 rounded-xl"}`} aria-hidden />;
   }
   if (!usuario && redondo) {
     return (
@@ -38,7 +38,7 @@ export function MenuConta({ redondo = false }: { redondo?: boolean }) {
         to="/entrar"
         aria-label={t("Entrar com a Steam", "Sign in with Steam")}
         title={t("Entrar", "Sign in")}
-        className="grid size-8 place-items-center rounded-full text-destaque transition-colors duration-300 hover:text-texto"
+        className="grid size-8 place-items-center rounded-full text-destaque transition-colors duration-300 hover:bg-bloco-alto hover:text-texto"
       >
         <IconeConta />
       </Link>
@@ -48,7 +48,7 @@ export function MenuConta({ redondo = false }: { redondo?: boolean }) {
     return (
       <Link
         to="/entrar"
-        className="group/botao relative overflow-hidden rounded-md bg-destaque px-3 py-1.5 text-sm font-semibold text-fundo"
+        className="group/botao relative overflow-hidden rounded-2xl bg-destaque px-4 py-1.5 text-sm font-semibold text-fundo active:translate-y-px"
       >
         <LuzBotao forte />
         {t("Entrar", "Sign in")}
@@ -77,7 +77,7 @@ function MenuUsuario({ usuario, redondo }: { usuario: UsuarioAtual; redondo: boo
     };
   }, [aberto]);
 
-  const opcao = "block w-full rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-painel-alto";
+  const opcao = "block w-full cursor-pointer rounded-xl px-3 py-2.5 text-left text-sm transition-colors hover:bg-bloco-alto";
 
   return (
     <div ref={raiz} className="relative">
@@ -88,8 +88,8 @@ function MenuUsuario({ usuario, redondo }: { usuario: UsuarioAtual; redondo: boo
         aria-haspopup="menu"
         title={redondo ? nomeDoUsuario(usuario) : undefined}
         className={redondo
-          ? "grid size-8 cursor-pointer place-items-center rounded-full transition-colors duration-300 hover:text-texto"
-          : "flex items-center gap-2.5 rounded-lg py-1 pr-2 pl-1 transition-colors hover:bg-painel-alto"}
+          ? "grid size-8 cursor-pointer place-items-center rounded-full transition-colors duration-300 hover:bg-bloco-alto hover:text-texto"
+          : "flex cursor-pointer items-center gap-2.5 rounded-2xl py-1 pr-2.5 pl-1 transition-colors hover:bg-bloco-alto"}
       >
         <AvatarSteam usuario={usuario} tamanho={redondo ? 24 : 28} redondo={redondo} />
         {!redondo && <span className="hidden max-w-40 truncate text-sm sm:block">{nomeDoUsuario(usuario)}</span>}
@@ -99,10 +99,13 @@ function MenuUsuario({ usuario, redondo }: { usuario: UsuarioAtual; redondo: boo
       </button>
 
       {aberto && (
-        <div role="menu" className="absolute right-0 z-20 mt-2 w-60 rounded-xl border border-borda bg-painel p-1.5 shadow-2xl shadow-black/50">
-          <div className="border-b border-borda px-3 pt-2 pb-3">
+        <div role="menu" className="absolute right-0 z-20 mt-2 w-64 rounded-vitrine border border-bloco-borda bg-bloco p-1.5 shadow-2xl shadow-black/50 transition-[opacity,translate] duration-200 starting:-translate-y-1 starting:opacity-0">
+          <div className="flex items-center gap-3 rounded-xl bg-bloco-alto px-3 py-3">
+            <AvatarSteam usuario={usuario} tamanho={36} redondo={redondo} />
+            <div className="min-w-0">
             <p className="truncate text-sm">{nomeDoUsuario(usuario)}</p>
             <p className="mt-0.5 font-mono text-[11px] text-apagado">{usuario.steam_id}</p>
+            </div>
           </div>
           <div className="pt-1.5">
             <a

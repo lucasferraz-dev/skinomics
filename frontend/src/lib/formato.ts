@@ -76,9 +76,13 @@ export function diasAntes(iso: string, dias: number): string {
   return data.toISOString().slice(0, 10);
 }
 
-const dataNumerica = porIdioma((locale) => new Intl.DateTimeFormat(locale, { dateStyle: "short", timeZone: "UTC" }));
+// Em inglês, "12/5/26" engana (5 de dezembro ou 12 de maio?): lá vai o mês por extenso, "Dec 5, 2026".
+const dataNumerica = porIdioma((locale) => new Intl.DateTimeFormat(locale, {
+  ...(locale === "pt-BR" ? { day: "2-digit", month: "2-digit", year: "numeric" } : { dateStyle: "medium" }),
+  timeZone: "UTC",
+}));
 
-/** "2026-11-21" → "21/11/2026" (cabe numa linha em cards estreitos) */
+/** "2026-11-21" → "21/11/2026", ou "Nov 21, 2026" em inglês (cabe numa linha em cards estreitos) */
 export function formatarDataNumerica(iso: string): string {
   return dataNumerica().format(paraData(iso));
 }

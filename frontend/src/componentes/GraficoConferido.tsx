@@ -44,7 +44,7 @@ function Dica({ active, payload, conferida }: TooltipContentProps<TooltipValueTy
   const alvo = ponto.data === conferida.data_alvo;
   const base = ponto.data === conferida.data_base;
   return (
-    <div className="max-w-60 rounded-lg border border-borda bg-painel-alto px-3 py-2 shadow-xl">
+    <div className="max-w-60 rounded-2xl border border-bloco-borda bg-bloco-alto px-3.5 py-2.5 shadow-xl">
       <p className="font-mono text-[11px] text-suave">{formatarData(ponto.data)}</p>
       <p className="mt-1 font-mono text-sm">{formatarPreco(ponto.preco)}</p>
       {base && <p className="mt-1 font-mono text-[11px] text-destaque">{t("Dia em que a previsão foi feita", "Day the forecast was made")}</p>}
@@ -119,7 +119,7 @@ export function GraficoConferido({ conferida, pontos, altura = 360 }: { conferid
       </div>
       <ResponsiveContainer width="100%" height={altura}>
         <ComposedChart data={dados} margin={{ top: 22, right: 0, bottom: 0, left: 0 }} barCategoryGap={1}>
-          <CartesianGrid vertical={false} stroke="var(--color-borda)" />
+          <CartesianGrid vertical={false} stroke="var(--color-bloco-borda)" />
           <XAxis
             dataKey="instante"
             type="number"
@@ -190,7 +190,7 @@ export function GraficoConferido({ conferida, pontos, altura = 360 }: { conferid
             y={conferida.preco_real}
             r={5}
             fill={cor}
-            stroke="var(--color-fundo)"
+            stroke="var(--color-bloco)"
             strokeWidth={2}
             label={{ ...ROTULO, fill: "var(--color-texto)", value: t(`Foi ${formatarPreco(conferida.preco_real)}`, `Ended ${formatarPreco(conferida.preco_real)}`), position: realAcima ? "top" : "bottom" }}
           />

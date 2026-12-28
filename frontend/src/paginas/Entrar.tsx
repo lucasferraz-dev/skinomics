@@ -1,7 +1,7 @@
 import { Navigate, useSearchParams } from "react-router";
 
 import { URL_LOGIN_STEAM, useUsuario } from "../api/auth";
-import { Carregando } from "../componentes/Basicos";
+import { Carregando, LuzBotao } from "../componentes/Basicos";
 import { Logo } from "../componentes/Logo";
 import { AcessoAnalise } from "../componentes/MenuAnalise";
 import { t, useIdioma } from "../lib/idioma";
@@ -30,7 +30,7 @@ export function Entrar() {
       </header>
 
       <main className="grid flex-1 place-items-center px-4 pb-16">
-        {isPending ? <Carregando /> : <div className="w-full max-w-md space-y-8">
+        {isPending ? <Carregando /> : <div className="bloco w-full max-w-lg space-y-7 p-6 sm:p-10">
           <div className="space-y-4">
             <h1 className="text-4xl leading-[1.05] titulo sm:text-5xl">
               {t("Entre com a", "Sign in with")} <span className="text-destaque">Steam.</span>
@@ -39,7 +39,7 @@ export function Entrar() {
           </div>
 
           {falhou && (
-            <p role="alert" className="text-sm text-queda">
+            <p role="alert" className="rounded-2xl border border-queda/30 bg-queda/10 px-4 py-3 text-sm text-queda">
               {t("Não foi possível entrar com a Steam. Tente de novo em instantes.", "Couldn't sign in with Steam. Try again in a moment.")}
             </p>
           )}
@@ -47,14 +47,15 @@ export function Entrar() {
           {/* <a>, não <Link>: a ida para a Steam precisa ser uma navegação de página inteira. */}
           <a
             href={URL_LOGIN_STEAM}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-destaque px-4 py-3 font-medium text-fundo transition-opacity hover:opacity-90"
+            className="group/botao relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-destaque px-4 py-4 font-semibold text-fundo active:translate-y-px"
           >
+            <LuzBotao forte />
             {t("Continuar na Steam", "Continue on Steam")} <span aria-hidden>↗</span>
           </a>
 
-          <dl className="space-y-1">
+          <dl className="space-y-2">
             {O_QUE_LEMOS().map(([titulo, texto]) => (
-              <div key={titulo} className="grid grid-cols-[6rem_1fr] gap-4 py-3 text-sm">
+              <div key={titulo} className="grid grid-cols-[5.5rem_1fr] gap-4 rounded-2xl bg-bloco-alto px-4 py-3.5 text-sm sm:grid-cols-[6.5rem_1fr]">
                 <dt className="text-texto">{titulo}</dt>
                 <dd className="text-suave">{texto}</dd>
               </div>

@@ -1,23 +1,29 @@
 import type { HorizontePrevisao, usePrevisao } from "../api/itens";
 import { formatarData, formatarInstante, formatarPreco } from "../lib/formato";
 import { t } from "../lib/idioma";
+import { previsaoDesatualizada } from "../lib/sinal";
 import { Carregando, Rotulo, Variacao } from "./Basicos";
 import { ConfiancaPrevisao } from "./ConfiancaPrevisao";
 import { Abas } from "../paginas/inicio/ui";
 
-export function PrevisaoPreco({ consulta, horizonte, aoMudarHorizonte }: {
+export function PrevisaoPreco({ consulta, horizonte, dataPreco, aoMudarHorizonte }: {
   consulta: ReturnType<typeof usePrevisao>;
   horizonte: HorizontePrevisao;
+  /** Dia do último preço do item, para saber se a previsão ficou para trás. */
+  dataPreco?: string | null;
   aoMudarHorizonte: (valor: HorizontePrevisao) => void;
 }) {
   const { data, isPending, isError, refetch } = consulta;
   const disponivel = !isPending && !isError && data?.disponivel && data.preco_previsto != null;
+  // Previsão velha: o aviso vem primeiro e a estimativa antiga fica apagada, sem a variação, que
+  // seria lida como "em relação a hoje".
+  const velha = Boolean(disponivel) && previsaoDesatualizada(data, dataPreco);
 
   return (
     <section>
       <Rotulo destaque>{t("Previsão", "Forecast")}</Rotulo>
       <Abas
-        className="mt-2"
+        className="mt-3 bg-fundo!"
         rotulo={t("Horizonte da previsão", "Forecast horizon")}
         valor={horizonte}
         aoMudar={aoMudarHorizonte}
@@ -42,6 +48,15 @@ export function PrevisaoPreco({ consulta, horizonte, aoMudarHorizonte }: {
                   )
                 : t("Esperando a previsão de hoje.", "Waiting for today's forecast.")}
           </p>
+        ) : velha ? (
+          <>
+            <p role="status" className="text-sm text-texto">
+              {t("Esta previsão é anterior ao preço de hoje. A próxima sai depois da coleta de preços.", "This forecast predates today's price. The next one comes after the price update.")}
+            </p>
+            <p className="text-xs text-apagado">
+              {t(`A última publicada, só como referência: ${formatarPreco(data.preco_previsto)}.`, `The last one published, for reference only: ${formatarPreco(data.preco_previsto)}.`)}
+            </p>
+          </>
         ) : (
           <>
             <p className="text-xs text-suave">{t("Preço médio estimado", "Estimated average price")}</p>
@@ -51,16 +66,16 @@ export function PrevisaoPreco({ consulta, horizonte, aoMudarHorizonte }: {
             </div>
           </>
         )}
-        <ConfiancaPrevisao previsao={data} carregando={isPending} erro={isError} />
+        {!velha && <ConfiancaPrevisao previsao={data} carregando={isPending} erro={isError} />}
         {disponivel && data && (
           <>
             {data.data_base && data.data_alvo && (
-              <dl className="grid grid-cols-2 gap-3">
-                <div>
+              <dl className="grid grid-cols-2 gap-2">
+                <div className="rounded-2xl bg-bloco-alto px-3 py-2.5">
                   <dt className="text-xs text-suave">{t("Data-base", "Base date")}</dt>
                   <dd className="mt-1 font-mono text-xs">{formatarData(data.data_base)}</dd>
                 </div>
-                <div>
+                <div className="rounded-2xl bg-bloco-alto px-3 py-2.5">
                   <dt className="text-xs text-suave">{t(`Data-alvo (+${data.horizonte} dias)`, `Target date (+${data.horizonte} days)`)}</dt>
                   <dd className="mt-1 font-mono text-xs">{formatarData(data.data_alvo)}</dd>
                 </div>
@@ -77,13 +92,10 @@ export function PrevisaoPreco({ consulta, horizonte, aoMudarHorizonte }: {
             {data.data_base && data.preco_base != null && (
               <p className="text-xs text-suave">{t(`Sobre ${formatarPreco(data.preco_base)}.`, `From ${formatarPreco(data.preco_base)}.`)}</p>
             )}
-            {data.desatualizada && (
-              <p role="status" className="text-sm text-queda">{t("Previsão desatualizada.", "Outdated forecast.")}</p>
-            )}
-            {data.historico_curto && (
+            {!velha && data.historico_curto && (
               <p className="text-sm text-suave">{t("Pouco histórico para confiar nesta estimativa.", "Too little history to trust this estimate.")}</p>
             )}
-            {data.incerteza_elevada && (
+            {!velha && data.incerteza_elevada && (
               <p role="status" className="text-sm text-amber-300">{t("Faixa larga: incerteza alta.", "Wide range: high uncertainty.")}</p>
             )}
             <details className="text-xs text-apagado">
