@@ -3,11 +3,15 @@ import { useRef } from "react";
 import { Link } from "react-router";
 
 import { useCatalogo, usePrevisao } from "../../api/itens";
-import { Carregando, IconeItem, Painel, Rotulo, Variacao } from "../../componentes/Basicos";
+import { Carregando, Painel, Rotulo, Variacao } from "../../componentes/Basicos";
+import { VitrineRaridade } from "../../componentes/Vitrine";
+import { corDaRaridade } from "../../lib/raridade";
 import { ChaveirosDoItem } from "../../componentes/chaveiro/Chaveiro";
+import { textoPrevisaoAntiga } from "../../componentes/PrevisaoAntiga";
 import { GraficoHistorico } from "../../componentes/GraficoHistorico";
 import { MarcaLogo } from "../../componentes/Logo";
 import { formatarData, formatarDiaMes, formatarPreco } from "../../lib/formato";
+import { previsaoDesatualizada } from "../../lib/sinal";
 import { LinhaItem } from "../ExplorarItens";
 import { useItemVitrine } from "./dados";
 import { BotaoSecundario, CabecalhoSecao, Container, SetaTrocando } from "./ui";
@@ -18,8 +22,8 @@ export function PreviaDaPlataforma() {
   const card = useRef<HTMLDivElement>(null);
 
   return (
-    <section id="plataforma" data-tv={t("Prévia", "Preview")} data-tv-chave="previa" className="scroll-mt-24 py-14 sm:py-28">
-      <Container className="space-y-10">
+    <section id="plataforma" data-tv={t("Prévia", "Preview")} data-tv-chave="previa" className="scroll-mt-24 pt-16 sm:pt-24">
+      <Container className="space-y-6">
         <CabecalhoSecao
           titulo={
             <>
@@ -31,8 +35,8 @@ export function PreviaDaPlataforma() {
         />
 
         <div data-tour="previa" className="relative">
-          <div ref={card} data-poleiro className="overflow-hidden rounded-2xl border border-borda bg-painel">
-            <div className="flex h-12 items-center justify-between border-b border-borda px-4">
+          <div ref={card} data-poleiro className="bloco overflow-hidden">
+            <div className="flex h-14 items-center justify-between border-b border-bloco-borda px-5 sm:px-6">
               <span className="flex items-center gap-2.5 text-sm font-semibold">
                 <MarcaLogo tamanho={18} />
                 Terminal
@@ -40,11 +44,15 @@ export function PreviaDaPlataforma() {
               <span className="font-mono text-[11px] text-apagado">{t("90 dias", "90 days")}</span>
             </div>
 
-            <div className="grid gap-5 p-4 sm:p-6 lg:grid-cols-[1fr_280px] lg:gap-6">
+            <div className="grid gap-5 p-4 sm:p-6 lg:grid-cols-[1fr_300px] lg:gap-6">
               <div className="min-w-0 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
                   <div className="flex min-w-0 items-center gap-3">
-                    {item && <IconeItem url={item.icon_url} nome={item.nome} tamanho={44} />}
+                    {item && (
+                      <VitrineRaridade cor={corDaRaridade(item)} className="size-14 shrink-0 rounded-2xl!">
+                        {item.icon_url && <img src={`${item.icon_url}/112fx112f`} alt="" className="absolute inset-0 m-auto size-11 object-contain" />}
+                      </VitrineRaridade>
+                    )}
                     <div className="min-w-0">
                       <p className="truncate text-lg">{item?.nome ?? " "}</p>
                       <Rotulo>{item?.tipo ?? "Item"}</Rotulo>
@@ -70,10 +78,10 @@ export function PreviaDaPlataforma() {
                 </div>
               </div>
 
-              <PrevisaoVitrine itemId={item?.id} />
+              <PrevisaoVitrine itemId={item?.id} dataPreco={item?.data_preco} />
             </div>
 
-            <p className="px-4 py-3 text-xs text-apagado sm:px-6">
+            <p className="border-t border-bloco-borda px-5 py-4 text-xs text-apagado sm:px-6">
               {t("Dados reais do Mercado da Comunidade Steam", "Real data from the Steam Community Market")}
               {item?.data_preco ? t(`, atualizados até ${formatarData(item.data_preco)}`, `, updated through ${formatarData(item.data_preco)}`) : ""}{t(". Preços em dólar (US$).", ". Prices in US dollars.")}
             </p>
@@ -87,8 +95,10 @@ export function PreviaDaPlataforma() {
 }
 
 /** Painel lateral da prévia: a previsão de 7 dias publicada para o item. */
-function PrevisaoVitrine({ itemId }: { itemId: number | undefined }) {
+function PrevisaoVitrine({ itemId, dataPreco }: { itemId: number | undefined; dataPreco: string | null | undefined }) {
   const { data: previsao } = usePrevisao(itemId ?? 0, 7, itemId !== undefined);
+  // Previsão velha não vira "x% em relação a hoje": a variação dela é sobre um preço de outro dia.
+  const velha = previsaoDesatualizada(previsao, dataPreco);
   const linhas: [string, string][] =
     previsao?.disponivel && previsao.preco_previsto != null
       ? [
@@ -109,10 +119,15 @@ function PrevisaoVitrine({ itemId }: { itemId: number | undefined }) {
       : [];
 
   return (
-    <aside className="space-y-4 pt-5 lg:pt-0 lg:pl-6">
+    <aside className="space-y-4 rounded-vitrine bg-bloco-alto p-5 sm:p-6">
       <Rotulo>{t("Previsão para 7 dias", "7-day forecast")}</Rotulo>
       {!previsao ? (
         <Carregando />
+      ) : velha ? (
+        <div className="space-y-2">
+          <p className="text-2xl leading-tight titulo text-suave">{t("Previsão antiga", "Outdated forecast")}</p>
+          <p className="text-sm leading-relaxed text-suave">{textoPrevisaoAntiga(previsao.data_base)}</p>
+        </div>
       ) : previsao.disponivel && previsao.preco_previsto != null ? (
         <>
           <div className="space-y-1">
@@ -150,8 +165,8 @@ export function Radar() {
   };
 
   return (
-    <section data-tv={t("Mais negociados", "Most traded")} data-tv-chave="radar" className="py-14 sm:py-28">
-      <Container className="space-y-10">
+    <section data-tv={t("Mais negociados", "Most traded")} data-tv-chave="radar" className="pt-16 sm:pt-32">
+      <Container className="space-y-6">
         <CabecalhoSecao
           titulo={
             <>
@@ -169,9 +184,9 @@ export function Radar() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[800px] text-left">
                 <thead className="whitespace-nowrap">
-                  <tr className="border-b border-borda">
+                  <tr className="border-b border-bloco-borda">
                     {["Item", t("Preço", "Price"), t("Var. 7d", "7d chg."), t("Tendência 30d", "30d trend"), t("Volume 7d", "7d volume"), ""].map((titulo, i) => (
-                      <th key={i} className={`px-4 py-3 ${i === 1 || i === 2 || i === 4 ? "text-right" : ""}`}>
+                      <th key={i} className={`px-4 py-4 first:pl-6 ${i === 1 || i === 2 || i === 4 ? "text-right" : ""}`}>
                         <Rotulo>{titulo}</Rotulo>
                       </th>
                     ))}
@@ -190,7 +205,7 @@ export function Radar() {
         </Painel>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-apagado">
+        <div className="flex flex-wrap items-center justify-between gap-4 px-2 text-xs text-apagado">
           <p>{t("Preços em US$ do Mercado da Comunidade Steam. Efeitos e qualidades alteram o valor de um item.", "Prices in US$ from the Steam Community Market. Effects and qualities change an item's value.")}</p>
           <Link to="/itens" className="group/botao inline-flex items-center gap-1.5 text-sm text-destaque">
             <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-300 group-hover/botao:bg-[length:100%_1px]">

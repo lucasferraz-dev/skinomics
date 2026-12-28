@@ -7,7 +7,7 @@ import { ErroApi } from "../api/cliente";
 import { useAlternarAcompanhamento, useMinhaLista } from "../api/minhaLista";
 
 const base =
-  "group/botao relative inline-flex cursor-pointer items-center gap-2 overflow-hidden rounded-md border px-4 py-2.5 text-sm whitespace-nowrap transition-colors active:translate-y-px disabled:opacity-60";
+  "group/botao relative inline-flex cursor-pointer items-center gap-2 overflow-hidden rounded-2xl border bg-bloco-alto px-4 py-2.5 text-sm whitespace-nowrap transition-colors active:translate-y-px disabled:opacity-60";
 
 function IconeMarcador({ cheio }: { cheio: boolean }) {
   return (
@@ -26,7 +26,7 @@ export function BotaoAcompanhar({ itemId }: { itemId: number }) {
   if (carregandoUsuario) return null;
   if (!usuario) {
     return (
-      <Link to="/entrar" className={`${base} border-white/20 text-suave`}>
+      <Link to="/entrar" className={`${base} border-bloco-borda text-suave hover:text-texto`}>
         <LuzBotao />
         <IconeMarcador cheio={false} />
         {t("Acompanhar", "Follow")}
@@ -48,7 +48,7 @@ export function BotaoAcompanhar({ itemId }: { itemId: number }) {
         className={`${base} ${
           acompanhando
             ? "border-destaque/50 text-destaque"
-            : "border-white/20 text-suave"
+            : "border-bloco-borda text-suave hover:text-texto"
         }`}
       >
         <LuzBotao />

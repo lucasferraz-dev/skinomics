@@ -35,7 +35,7 @@ function Dica({ active, payload, metrica }: TooltipContentProps<TooltipValueType
   const ponto = payload?.[0]?.payload as Ponto | undefined;
   if (!active || !ponto) return null;
   return (
-    <div className="max-w-60 rounded-lg border border-borda bg-painel-alto px-3 py-2 shadow-xl">
+    <div className="max-w-60 rounded-2xl border border-bloco-borda bg-bloco-alto px-3.5 py-2.5 shadow-xl">
       <p className="font-mono text-[11px] text-suave">{t(`Previsões de ${formatarData(ponto.data)}`, `Forecasts from ${formatarData(ponto.data)}`)}</p>
       {ponto.taxa === null ? (
         <p className="mt-1 text-xs text-suave">{t("Sem faixa nesta rodada.", "No range in this round.")}</p>
@@ -95,7 +95,7 @@ export function GraficoRodadas({ placar, metrica, altura = 320 }: { placar: Plac
       </div>
       <ResponsiveContainer width="100%" height={altura}>
         <ComposedChart data={dados} margin={{ top: 22, right: 0, bottom: 0, left: 0 }}>
-          <CartesianGrid vertical={false} stroke="var(--color-borda)" />
+          <CartesianGrid vertical={false} stroke="var(--color-bloco-borda)" />
           {/* Rodada é um evento, não um dia do calendário: ficam a distâncias iguais, mesmo com semanas sem previsão no meio. */}
           <XAxis
             dataKey="data"
@@ -132,13 +132,13 @@ export function GraficoRodadas({ placar, metrica, altura = 320 }: { placar: Plac
             strokeWidth={1.75}
             connectNulls
             dot={{ r: 2.5, fill: "var(--color-destaque)", strokeWidth: 0 }}
-            activeDot={{ r: 4, fill: "var(--color-destaque)", stroke: "var(--color-fundo)", strokeWidth: 2 }}
+            activeDot={{ r: 4, fill: "var(--color-destaque)", stroke: "var(--color-bloco)", strokeWidth: 2 }}
             isAnimationActive={false}
           />
-          {maior && <ReferenceDot x={maior.data} y={maior.taxa} r={3} fill="var(--color-destaque)" stroke="var(--color-fundo)" strokeWidth={2} label={{ ...ROTULO_PONTO, value: porcento(maior.taxa), position: "top" }} />}
-          {menor && menor !== maior && <ReferenceDot x={menor.data} y={menor.taxa} r={3} fill="var(--color-destaque)" stroke="var(--color-fundo)" strokeWidth={2} label={{ ...ROTULO_PONTO, value: porcento(menor.taxa), position: "bottom" }} />}
+          {maior && <ReferenceDot x={maior.data} y={maior.taxa} r={3} fill="var(--color-destaque)" stroke="var(--color-bloco)" strokeWidth={2} label={{ ...ROTULO_PONTO, value: porcento(maior.taxa), position: "top" }} />}
+          {menor && menor !== maior && <ReferenceDot x={menor.data} y={menor.taxa} r={3} fill="var(--color-destaque)" stroke="var(--color-bloco)" strokeWidth={2} label={{ ...ROTULO_PONTO, value: porcento(menor.taxa), position: "bottom" }} />}
           {ultimo && ultimo !== maior && ultimo !== menor && (
-            <ReferenceDot x={ultimo.data} y={ultimo.taxa} r={3} fill="var(--color-destaque)" stroke="var(--color-fundo)" strokeWidth={2} label={{ ...ROTULO_PONTO, value: porcento(ultimo.taxa), position: "top" }} />
+            <ReferenceDot x={ultimo.data} y={ultimo.taxa} r={3} fill="var(--color-destaque)" stroke="var(--color-bloco)" strokeWidth={2} label={{ ...ROTULO_PONTO, value: porcento(ultimo.taxa), position: "top" }} />
           )}
         </ComposedChart>
       </ResponsiveContainer>

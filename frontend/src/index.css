@@ -17,10 +17,26 @@
   --color-destaque: #c6f36b;
   --color-destaque-fundo: #1d2614;
   --color-queda: #f2876b;
+
+  /* Blocos do layout em grade (bento): cada assunto num bloco arredondado, um pouco mais claro que o fundo. */
+  --color-bloco: #0d100d;
+  --color-bloco-borda: #1c211c;
+  --color-bloco-alto: #161a16;
+  --radius-bloco: 1.75rem;
+  --radius-vitrine: 1.25rem;
 }
 
 body {
   @apply bg-fundo font-sans text-texto antialiased;
+}
+
+/* Foco do teclado à vista em links, botões e cards. Só no foco por teclado (:focus-visible), então o
+   clique do mouse não deixa contorno. Campos com caixa própria tiram o contorno e acendem a caixa. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-destaque);
+    outline-offset: 2px;
+  }
 }
 
 /* Títulos: Archivo larga e pesada (eixo de largura da fonte variável). */
@@ -28,6 +44,13 @@ body {
   font-weight: 800;
   font-stretch: 112%;
   letter-spacing: -0.03em;
+}
+
+/* Bloco da grade: fundo, borda fina e canto bem arredondado. Base de painéis, cards e números. */
+@utility bloco {
+  background: var(--color-bloco);
+  border: 1px solid var(--color-bloco-borda);
+  border-radius: var(--radius-bloco);
 }
 
 /* Bolinha do "Como usar": parada a maior parte do tempo, depois dá um pulinho e gira de lado no ar, como

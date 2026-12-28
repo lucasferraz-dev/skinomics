@@ -4,6 +4,9 @@
 
 ### Alterado
 
+- Previsão feita dois dias ou mais antes do último preço do item não vira mais sinal de alta ou baixa: as telas avisam de quando ela é.
+- Visual novo em todas as páginas, em grade de blocos (bento): cada assunto num bloco arredondado um pouco mais claro que o fundo, números em blocos próprios, menu lateral e botões em pílula, botões com canto de 16px. A imagem de cada item fica sobre o fundo da cor da raridade (brilho e retícula de pontinhos) em cards, listas, pódio, placar, alertas e Minha lista; o item que vira em 3D continua no hero e na página do item. Minha lista e Alertas ganharam números de resumo no topo. Os mascotes não cobrem mais "Vendas em 7 dias" na página do item. No celular, os mascotes de plantão ficam recolhidos num botão redondo no canto (tocar abre e mostra as falas) e os da landing só falam quando alguém toca neles.
+- Alertas: os chaveiros mini dos cards caíam por cima do nome do item (`direita="0"` virava um `calc` inválido).
 - FAQ da landing: as respostas sobre jogos cobertos (agora TF2 e CS2) e coleta (já é diária) estavam velhas.
 - Bot do Discord: as sugestões do /preco mostram as skins primeiro. Caixas, cápsulas e chaves do CS2 vão para o fim da lista, mas continuam aparecendo para quem digita o nome delas.
 - Header mais baixo: 80 px em vez de 128 px, com logo e ícones centralizados na altura.

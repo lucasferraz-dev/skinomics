@@ -2,18 +2,18 @@ import { useRef } from "react";
 import { Link, useSearchParams } from "react-router";
 
 import type { HorizontePrevisao } from "../api/itens";
-import { type Oportunidade, type RankingOportunidades, useOportunidades } from "../api/oportunidades";
-import { Carregando, IconeItem, MensagemErro, Rotulo } from "../componentes/Basicos";
+import { type Oportunidade, type RankingOportunidades, useAtrasoDasPrevisoes, useOportunidades } from "../api/oportunidades";
+import { Carregando, MensagemErro, Rotulo } from "../componentes/Basicos";
 import { ChaveirosDoItem } from "../componentes/chaveiro/Chaveiro";
 import { categoriaDoItem, nomeDoTema } from "../componentes/chaveiro/temas";
 import { analiseDasOportunidades, margemDepoisDaTaxa } from "../componentes/mascote/analise";
 import { MascotesFixos } from "../componentes/mascote/MascotesFixos";
 import { t, useIdioma } from "../lib/idioma";
-import { Reticula } from "../componentes/Reticula";
+import { VitrineRaridade } from "../componentes/Vitrine";
 import { corDaRaridade } from "../lib/raridade";
-import { formatarData, formatarDiaMes, formatarInteiro, formatarPreco, formatarVariacao } from "../lib/formato";
+import { formatarData, formatarDataNumerica, formatarDiaMes, formatarInteiro, formatarPreco, formatarVariacao } from "../lib/formato";
 import { TAXA_STEAM } from "../lib/sinal";
-import { LinhaIndicadores, type Indicador } from "./inicio/CardIndicador";
+import { ICONES, type Indicador } from "./inicio/CardIndicador";
 import { Medalha } from "./inicio/Medalha";
 import { Abas, CabecalhoSecao } from "./inicio/ui";
 
@@ -48,8 +48,8 @@ export function Oportunidades() {
 
   return (
     // pb: o fim da página não fica escondido atrás dos mascotes de plantão no canto.
-    <div className="mx-auto max-w-6xl space-y-14 pb-44">
-      <section data-tv={t("Oportunidades", "Opportunities")} className="space-y-8">
+    <div className="mx-auto grid max-w-6xl grid-cols-12 gap-4 pb-44">
+      <section data-tv={t("Oportunidades", "Opportunities")} className="bloco col-span-12 space-y-6 p-6 sm:p-8">
         <CabecalhoSecao
           nivel={1}
           titulo={t("Oportunidades", "Opportunities")}
@@ -67,16 +67,19 @@ export function Oportunidades() {
             valor={horizonte}
             aoMudar={(h) => mudar(h)}
             opcoes={HORIZONTES.map((h) => ({ valor: h, rotulo: t(`${h} dias`, `${h} days`) }))}
+            className="bg-fundo!"
           />
         </div>
-
-        {data && itens.length > 0 && <Numeros ranking={data} horizonte={horizonte} pagina={pagina} />}
       </section>
 
+      {data && itens.length > 0 && <Numeros ranking={data} horizonte={horizonte} pagina={pagina} />}
+
       {isPending ? (
-        <Carregando texto={t("Buscando oportunidades…", "Looking for opportunities…")} />
+        <div className="col-span-12 rounded-bloco border border-dashed border-bloco-borda">
+          <Carregando texto={t("Buscando oportunidades…", "Looking for opportunities…")} />
+        </div>
       ) : isError ? (
-        <div className="pb-6 text-center">
+        <div className="col-span-12 rounded-bloco border border-dashed border-bloco-borda pb-6 text-center">
           <MensagemErro titulo={t("Não foi possível carregar o ranking.", "Couldn't load the ranking.")} />
           <button type="button" onClick={() => void refetch()} className="text-sm text-destaque hover:underline">
             {t("Tentar novamente", "Try again")}
@@ -87,7 +90,7 @@ export function Oportunidades() {
       ) : (
         <>
           {data.itens_desatualizados > 0 && (
-            <p role="status" className="text-xs text-suave">
+            <p role="status" className="col-span-12 px-2 text-xs text-suave">
               {t(
                 `${formatarInteiro(data.itens_desatualizados)} usam preço de mais de uma semana atrás.`,
                 `${formatarInteiro(data.itens_desatualizados)} use a price older than a week.`,
@@ -96,8 +99,10 @@ export function Oportunidades() {
           )}
 
           {podio.length > 0 && (
-            <section data-tv={t("Pódio", "Podium")} className="space-y-6">
-              <CabecalhoSecao titulo={t("As maiores margens", "The biggest margins")} extra={t(`em ${horizonte} dias`, `in ${horizonte} days`)} />
+            <section data-tv={t("Pódio", "Podium")} className="col-span-12 space-y-4">
+              <div className="px-2 pt-6">
+                <CabecalhoSecao titulo={t("As maiores margens", "The biggest margins")} extra={t(`em ${horizonte} dias`, `in ${horizonte} days`)} />
+              </div>
               {/* md:pb: espaço para os chaveiros que pendem embaixo das vitrines (só com as três lado a lado). */}
               <div data-tour="oport-podio" className="grid gap-4 md:grid-cols-3 md:items-end md:pb-24">
                 {podio.map((item) => (
@@ -108,25 +113,27 @@ export function Oportunidades() {
           )}
 
           {resto.length > 0 && (
-            <section data-tv={t("Ranking", "Ranking")} className="space-y-6">
-              <CabecalhoSecao
-                titulo={pagina === 1 ? t("Ranking", "Ranking") : t(`Ranking, página ${pagina}`, `Ranking, page ${pagina}`)}
-                extra={<span aria-live="polite">{t(`${formatarInteiro(data.total)} itens`, `${formatarInteiro(data.total)} items`)}</span>}
-              />
+            <section data-tv={t("Ranking", "Ranking")} className="bloco col-span-12 min-w-0">
+              <div className="p-6 pb-4 sm:px-8">
+                <CabecalhoSecao
+                  titulo={pagina === 1 ? t("Ranking", "Ranking") : t(`Ranking, página ${pagina}`, `Ranking, page ${pagina}`)}
+                  extra={<span aria-live="polite">{t(`${formatarInteiro(data.total)} itens`, `${formatarInteiro(data.total)} items`)}</span>}
+                />
+              </div>
               <ListaRanking itens={resto} horizonte={horizonte} />
-            </section>
-          )}
 
-          {data.total > data.por_pagina && (
-            <nav aria-label={t("Páginas do ranking", "Ranking pages")} className="flex items-center justify-between pt-4 font-mono text-xs text-suave">
-              <button type="button" disabled={pagina <= 1} onClick={() => mudar(horizonte, pagina - 1)} className="transition-colors enabled:hover:text-destaque disabled:opacity-30">
-                ← {t("Anterior", "Previous")}
-              </button>
-              <span className="text-apagado">{pagina} / {Math.ceil(data.total / data.por_pagina)}</span>
-              <button type="button" disabled={pagina * data.por_pagina >= data.total} onClick={() => mudar(horizonte, pagina + 1)} className="transition-colors enabled:hover:text-destaque disabled:opacity-30">
-                {t("Próxima", "Next")} →
-              </button>
-            </nav>
+              {data.total > data.por_pagina && (
+                <nav aria-label={t("Páginas do ranking", "Ranking pages")} className="flex items-center justify-between border-t border-bloco-borda px-6 py-4 font-mono text-xs text-suave sm:px-8">
+                  <button type="button" disabled={pagina <= 1} onClick={() => mudar(horizonte, pagina - 1)} className="rounded-xl px-3 py-1.5 transition-colors enabled:hover:bg-bloco-alto enabled:hover:text-destaque disabled:opacity-30">
+                    ← {t("Anterior", "Previous")}
+                  </button>
+                  <span className="text-apagado">{pagina} / {Math.ceil(data.total / data.por_pagina)}</span>
+                  <button type="button" disabled={pagina * data.por_pagina >= data.total} onClick={() => mudar(horizonte, pagina + 1)} className="rounded-xl px-3 py-1.5 transition-colors enabled:hover:bg-bloco-alto enabled:hover:text-destaque disabled:opacity-30">
+                    {t("Próxima", "Next")} →
+                  </button>
+                </nav>
+              )}
+            </section>
           )}
         </>
       )}
@@ -177,7 +184,24 @@ function Numeros({ ranking, horizonte, pagina }: { ranking: RankingOportunidades
   ];
 
   return (
-    <LinhaIndicadores data-tour="oport-numeros" indicadores={indicadores} />
+    <dl data-tour="oport-numeros" className="col-span-12 grid grid-cols-12 gap-4">
+      {indicadores.map(({ rotulo, valor, detalhe, icone, verso }, i) => (
+        <div key={rotulo} className="bloco col-span-6 flex min-w-0 flex-col gap-3 p-5 lg:col-span-3">
+          <div className="flex items-center justify-between gap-2">
+            <dt className="truncate text-xs text-suave">{rotulo}</dt>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-apagado">
+              <path d={ICONES[icone]} />
+            </svg>
+          </div>
+          {/* Só a maior margem é ganho: é o único número em verde. */}
+          <dd className={`truncate font-mono text-2xl leading-none sm:text-3xl ${i === 1 ? "text-destaque" : "text-texto"}`}>{valor}</dd>
+          <dd className="truncate text-xs text-apagado" title={detalhe}>{detalhe}</dd>
+          <dd className="mt-auto truncate border-t border-bloco-borda pt-3 font-mono text-[11px] text-apagado" title={verso.extra}>
+            {verso.rotulo}: <span className="text-suave">{verso.valor}</span>
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -198,22 +222,20 @@ function VitrineOportunidade({ item, horizonte }: { item: Oportunidade; horizont
         ref={card}
         to={`/itens/${item.item_id}?horizonte=${horizonte}`}
         data-poleiro
-        className={`group flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-painel transition-colors hover:border-destaque/50 ${
-          primeiro ? "border-destaque/40" : "border-borda"
+        className={`group flex min-w-0 flex-col overflow-hidden rounded-bloco border bg-bloco p-2 transition-colors hover:border-destaque/50 ${
+          primeiro ? "border-destaque/40" : "border-bloco-borda"
         }`}
       >
-        <div className="flex h-10 items-center justify-between border-b border-borda px-4">
-          <Rotulo destaque>{t(`${item.posicao}º lugar`, `#${item.posicao}`)}</Rotulo>
+        <div className="flex h-10 items-center justify-between px-3">
+          <Rotulo destaque={primeiro}>{t(`${item.posicao}º lugar`, `#${item.posicao}`)}</Rotulo>
           <span className="font-mono text-sm text-apagado transition-colors group-hover:text-destaque" aria-hidden>↗</span>
         </div>
 
-        <div
-          className={`relative select-none overflow-hidden bg-[radial-gradient(ellipse_at_60%_40%,#1b2119,var(--color-fundo)_70%)] ${
-            primeiro ? "aspect-[4/3]" : "aspect-[16/10]"
-          }`}
+        <VitrineRaridade
+          cor={corDaRaridade(item)}
+          forte={primeiro}
+          className={`select-none ${primeiro ? "aspect-[4/3]" : "aspect-[16/10]"}`}
         >
-          <div className="absolute top-1/4 left-1/2 size-48 -translate-x-1/2 rounded-full opacity-30 blur-3xl" style={{ background: corDaRaridade(item) }} aria-hidden />
-          <Reticula cor={corDaRaridade(item)} />
           {item.icon_url ? (
             <img
               src={`${item.icon_url}/256fx256f`}
@@ -226,13 +248,13 @@ function VitrineOportunidade({ item, horizonte }: { item: Oportunidade; horizont
           )}
           {primeiro && <Medalha tipo="margem" className="absolute top-2 left-4 z-10 -rotate-[8deg]" />}
           {categoria && (
-            <span className="absolute top-3 right-4 font-mono text-[11px] text-suave">
+            <span className="absolute top-3 right-4 rounded-full bg-fundo/60 px-2.5 py-1 font-mono text-[11px] text-suave backdrop-blur-sm">
               {nomeDoTema(categoria.nome)}
             </span>
           )}
-        </div>
+        </VitrineRaridade>
 
-        <div className="flex flex-1 flex-col gap-4 p-5">
+        <div className="flex flex-1 flex-col gap-4 px-3 pt-5 pb-3">
           <p className="line-clamp-2 text-base leading-snug">{item.nome}</p>
           <div>
             <p className={`font-mono leading-none text-destaque ${primeiro ? "text-5xl" : "text-4xl"}`}>{formatarVariacao(item.margem_estimada)}</p>
@@ -284,7 +306,7 @@ function SeloRisco({ risco, titulo }: { risco: NivelRisco; titulo?: string }) {
 function ListaRanking({ itens, horizonte }: { itens: Oportunidade[]; horizonte: HorizontePrevisao }) {
   return (
     <div data-tour="oport-ranking">
-      <div className="hidden grid-cols-[3rem_minmax(0,1fr)_7rem_7rem_7rem_10rem] items-center gap-4 border-b border-borda px-4 pb-3 md:grid">
+      <div className="hidden grid-cols-[3rem_minmax(0,1fr)_7rem_7rem_7rem_10rem] items-center gap-4 border-y border-bloco-borda px-6 py-3 md:grid sm:px-8">
         <Rotulo>#</Rotulo>
         <Rotulo>{t("Item", "Item")}</Rotulo>
         <span className="text-right"><Rotulo>{t("Hoje", "Today")}</Rotulo></span>
@@ -292,7 +314,7 @@ function ListaRanking({ itens, horizonte }: { itens: Oportunidade[]; horizonte: 
         <span className="text-right"><Rotulo>{t("Margem ↓", "Margin ↓")}</Rotulo></span>
         <Rotulo>{t("Risco", "Risk")}</Rotulo>
       </div>
-      <ol className="divide-y divide-borda/60">
+      <ol className="divide-y divide-bloco-borda px-2 pb-2">
         {itens.map((item) => (
           <LinhaRanking key={item.item_id} item={item} horizonte={horizonte} />
         ))}
@@ -304,13 +326,13 @@ function ListaRanking({ itens, horizonte }: { itens: Oportunidade[]; horizonte: 
 function LinhaRanking({ item, horizonte }: { item: Oportunidade; horizonte: HorizontePrevisao }) {
   const categoria = categoriaDoItem(item);
   return (
-    <li className="group relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 gap-y-3 px-4 py-4 transition-colors hover:bg-painel-alto md:grid-cols-[3rem_minmax(0,1fr)_7rem_7rem_7rem_10rem] md:items-center md:gap-4">
+    <li className="group relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 gap-y-3 rounded-2xl px-3 py-3.5 transition-colors hover:bg-bloco-alto sm:px-6 md:grid-cols-[3rem_minmax(0,1fr)_7rem_7rem_7rem_10rem] md:items-center md:gap-4">
       <span className="font-mono text-sm text-apagado">{String(item.posicao).padStart(2, "0")}</span>
 
       {/* sm:pr: o nome não passa por baixo dos chaveiros mini, que pendem do topo desta coluna. */}
       <div className="relative flex min-w-0 items-center gap-3 sm:pr-24">
         <ChaveirosDoItem item={{ ...item, id: item.item_id }} tamanho="mini" direita="0.25rem" className="-top-4! hidden sm:block" />
-        <IconeItem url={item.icon_url} nome={item.nome} />
+        <Miniatura item={item} />
         <div className="min-w-0">
           {/* A linha inteira é clicável, menos o risco (que abre os motivos). */}
           <Link to={`/itens/${item.item_id}?horizonte=${horizonte}`} className="block truncate text-sm after:absolute after:inset-0 group-hover:text-destaque">
@@ -343,6 +365,19 @@ function LinhaRanking({ item, horizonte }: { item: Oportunidade; horizonte: Hori
         <MotivosRisco item={item} />
       </div>
     </li>
+  );
+}
+
+/** A imagem do item pequena, no mesmo fundo de raridade (brilho, pontinhos e traço) das vitrines. */
+function Miniatura({ item }: { item: Oportunidade }) {
+  return (
+    <VitrineRaridade cor={corDaRaridade(item)} className="h-12 w-16 shrink-0 rounded-xl">
+      {item.icon_url ? (
+        <img src={`${item.icon_url}/128fx128f`} alt="" draggable={false} className="absolute inset-0 size-full object-contain p-1.5 drop-shadow-[0_4px_8px_rgba(0,0,0,0.6)]" />
+      ) : (
+        <span className="absolute inset-0 grid place-items-center font-mono text-xs text-apagado">{item.nome.slice(0, 2).toUpperCase()}</span>
+      )}
+    </VitrineRaridade>
   );
 }
 
@@ -396,12 +431,12 @@ function ComoLer({ ranking }: { ranking: RankingOportunidades | undefined }) {
   ];
 
   return (
-    <section data-tv={t("Como ler", "How to read it")} className="space-y-6 pt-4">
-      <h2 className="text-2xl titulo">{t("Como ler o ranking", "How to read the ranking")}</h2>
-      <dl className="grid gap-x-10 gap-y-5 pt-2 md:grid-cols-3">
+    <section data-tv={t("Como ler", "How to read it")} className="col-span-12 space-y-4 pt-6">
+      <h2 className="px-2 text-2xl titulo">{t("Como ler o ranking", "How to read the ranking")}</h2>
+      <dl className="grid gap-4 md:grid-cols-3">
         {termos.map(({ termo, texto }) => (
-          <div key={termo} data-poleiro className="space-y-1.5">
-            <dt className="text-sm text-texto">{termo}</dt>
+          <div key={termo} data-poleiro className="bloco space-y-2 p-6">
+            <dt><Rotulo>{termo}</Rotulo></dt>
             <dd className="text-sm leading-relaxed text-suave">{texto}</dd>
           </div>
         ))}
@@ -411,14 +446,24 @@ function ComoLer({ ranking }: { ranking: RankingOportunidades | undefined }) {
 }
 
 function EstadoVazio({ data, voltar }: { data: RankingOportunidades; voltar: () => void }) {
+  // Sem previsão compatível com o último preço: diz de quando são as últimas, em vez de prometer que saem logo.
+  const { dataPrevisao, dataPreco } = useAtrasoDasPrevisoes(data.motivo === "aguardando_previsoes");
   const mensagens = {
     sem_modelo_ativo: [
       t("Previsão ainda indisponível para este horizonte.", "Forecast not available for this horizon yet."),
       t("O modelo deste horizonte ainda não foi publicado. Tente outro horizonte.", "The model for this horizon hasn't been published yet. Try another horizon."),
     ],
     aguardando_previsoes: [
-      t("Aguardando previsões para os preços de hoje.", "Waiting for forecasts for today's prices."),
-      t("Elas saem logo depois da coleta diária.", "They come out right after the daily price update."),
+      t("As previsões estão atrás dos preços mais recentes.", "Forecasts are behind the latest prices."),
+      dataPrevisao && dataPreco
+        ? t(
+            `As últimas previsões usam preços de ${formatarDataNumerica(dataPrevisao)}, e já há preços até ${formatarDataNumerica(dataPreco)}. O ranking volta quando sair a próxima rodada de previsões.`,
+            `The latest forecasts use prices from ${formatarDataNumerica(dataPrevisao)}, and prices now run through ${formatarDataNumerica(dataPreco)}. The ranking returns with the next round of forecasts.`,
+          )
+        : t(
+            "O ranking volta quando sair a próxima rodada de previsões.",
+            "The ranking returns with the next round of forecasts.",
+          ),
     ],
     sem_margem_positiva: [
       t("Nenhuma oportunidade neste cenário.", "No opportunities in this scenario."),
@@ -429,7 +474,7 @@ function EstadoVazio({ data, voltar }: { data: RankingOportunidades; voltar: () 
     ? mensagens[data.motivo]
     : [t("Nenhum item nesta página.", "No items on this page."), t("Volte ao início do ranking.", "Go back to the start of the ranking.")];
   return (
-    <div className="flex flex-col items-center pb-8">
+    <div className="col-span-12 flex flex-col items-center rounded-bloco border border-dashed border-bloco-borda px-4 pb-8">
       <MensagemErro titulo={titulo} detalhe={detalhe} />
       {data.motivo ? (
         <Link to="/itens" className="text-sm text-destaque hover:underline">{t("Explorar itens →", "Explore items →")}</Link>

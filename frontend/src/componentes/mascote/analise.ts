@@ -4,8 +4,8 @@ import type { ItemAcompanhado } from "../../api/minhaLista";
 import type { RankingOportunidades } from "../../api/oportunidades";
 import type { Placar } from "../../api/placar";
 import { t } from "../../lib/idioma";
-import { formatarData, formatarInteiro, formatarPreco, formatarVariacao } from "../../lib/formato";
-import { type NivelSinal, type Sinal, TAXA_STEAM } from "../../lib/sinal";
+import { formatarData, formatarDataNumerica, formatarInteiro, formatarPreco, formatarVariacao } from "../../lib/formato";
+import { type NivelSinal, previsaoDesatualizada, type Sinal, TAXA_STEAM } from "../../lib/sinal";
 import type { TipoMedalha } from "../../paginas/inicio/Medalha";
 import { rotuloDoNivel } from "../SinalModelo";
 
@@ -49,7 +49,9 @@ export function analiseDoItem({ item, sinal, previsao, previsaoCarregando, horiz
   const coruja: Falas = { linhas: [] };
   const variacao = item.variacao_7d;
   const volume = item.volume_7d;
-  const prevista = previsao?.disponivel && previsao.preco_previsto != null ? previsao : undefined;
+  // Previsão velha não entra nas falas: os números dela são sobre um preço de outro dia.
+  const velha = previsaoDesatualizada(previsao, item.data_preco);
+  const prevista = !velha && previsao?.disponivel && previsao.preco_previsto != null ? previsao : undefined;
   const inferior = prevista?.intervalo_inferior;
   const superior = prevista?.intervalo_superior;
   const temFaixa = prevista != null && inferior != null && superior != null;
@@ -72,6 +74,12 @@ export function analiseDoItem({ item, sinal, previsao, previsaoCarregando, horiz
       );
     } else if (prevista) {
       coruja.abertura = t(`${horizonte} dias: cerca de ${formatarPreco(prevista.preco_previsto!)}.`, `${horizonte} days: about ${formatarPreco(prevista.preco_previsto!)}.`);
+    } else if (velha) {
+      const base = previsao?.data_base ? formatarDataNumerica(previsao.data_base) : "";
+      coruja.abertura = t(
+        `A previsão${base ? ` de ${base}` : ""} é anterior ao preço de hoje. Não leio nada nela. Leia o histórico.`,
+        `The forecast${base ? ` from ${base}` : ""} predates today's price. I read nothing into it. Read the history.`,
+      );
     } else {
       coruja.abertura = t("Sem previsão para este horizonte agora. Leia o histórico.", "No forecast for this horizon right now. Read the history.");
     }
@@ -79,17 +87,16 @@ export function analiseDoItem({ item, sinal, previsao, previsaoCarregando, horiz
   if (sinal?.tipo === "leitura") {
     if (coruja.abertura) coruja.linhas.unshift(coruja.abertura);
     coruja.abertura = t(
-      `Leitura de ${horizonte} dias: ${rotuloDoNivel(sinal.nivel).toLowerCase()}. ${LEITURA_CURTA[sinal.nivel]()}${sinal.desatualizado ? " Leitura antiga. Desconfie." : ""}`,
-      `${horizonte}-day reading: ${rotuloDoNivel(sinal.nivel).toLowerCase()}. ${LEITURA_CURTA[sinal.nivel]()}${sinal.desatualizado ? " An old reading. Be wary." : ""}`,
+      `Leitura de ${horizonte} dias: ${rotuloDoNivel(sinal.nivel).toLowerCase()}. ${LEITURA_CURTA[sinal.nivel]()}`,
+      `${horizonte}-day reading: ${rotuloDoNivel(sinal.nivel).toLowerCase()}. ${LEITURA_CURTA[sinal.nivel]()}`,
     );
   } else if (sinal?.tipo === "sem" && sinal.motivo === "piso") {
     coruja.abertura = t("No piso do mercado. Não cai. Também não paga a taxa se subir um centavo.", "At the market floor. It won't fall. Nor will a one-cent rise pay the fee.");
   } else if (sinal?.tipo === "sem" && sinal.motivo === "pouco_volume") {
     coruja.linhas.push(t("Sem leitura: pouca venda. Não confio nesse preço.", "No reading: few sales. I don't trust that price."));
   }
-  if (prevista?.desatualizada) {
-    const base = prevista.data_base ? formatarData(prevista.data_base) : "";
-    coruja.linhas.push(t(`Previsão desatualizada${base ? `, base de ${base}` : ""}. Desconfie.`, `Outdated forecast${base ? `, based on ${base}` : ""}. Be wary.`));
+  if (velha) {
+    corvo.linhas.push(t("Previsão velha! A próxima sai depois da coleta! Eu aviso! Eu sempre aviso!", "Old forecast! The next one comes after the price update! I'll tell you! I always do!"));
   }
   if (volume == null || volume === 0) {
     coruja.linhas.push(t("Sem vendas na semana. Preço sem lastro.", "No sales this week. A price with nothing behind it."));
@@ -288,6 +295,9 @@ export function analiseDasOportunidades({ ranking, horizonte, pagina }: DadosOpo
   if (ranking.motivo === "sem_margem_positiva") {
     corvo.abertura = t("Nada barato hoje! Tudo no preço! Tenta outro horizonte!", "Nothing cheap today! All fairly priced! Try another horizon!");
     coruja.abertura = t(`Em ${horizonte} dias, nenhum item fica acima do preço de hoje. Isso também é informação.`, `In ${horizonte} days, no item ends above today's price. That's information too.`);
+  } else if (ranking.motivo === "aguardando_previsoes") {
+    corvo.abertura = t("Os preços andaram e as previsões ficaram para trás! Espera! Espera!", "Prices moved on and the forecasts fell behind! Wait! Wait!");
+    coruja.abertura = t("Previsões mais velhas que os preços. Comparar as duas coisas engana. Sem ranking por ora.", "Forecasts older than the prices. Comparing them misleads. No ranking for now.");
   } else if (ranking.motivo) {
     corvo.abertura = t("Os números ainda estão chegando! Espera! Espera!", "The numbers are still coming! Wait! Wait!");
     coruja.abertura = t("Sem previsão para este horizonte ainda. Sem previsão, sem ranking.", "No forecast for this horizon yet. No forecast, no ranking.");

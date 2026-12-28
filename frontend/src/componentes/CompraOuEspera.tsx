@@ -2,8 +2,9 @@ import { type HorizontePrevisao, type ItemResumo, useHistorico, usePrevisao } fr
 import { type Decisao, decidir, type MotivoSemLeitura, type Veredito } from "../lib/decisao";
 import { diasAntes } from "../lib/formato";
 import { t } from "../lib/idioma";
-import { sinalDoModelo, TAXA_STEAM } from "../lib/sinal";
+import { previsaoDesatualizada, sinalDoModelo, TAXA_STEAM } from "../lib/sinal";
 import { Rotulo } from "./Basicos";
+import { textoPrevisaoAntiga } from "./PrevisaoAntiga";
 
 const HORIZONTE: HorizontePrevisao = 7;
 const JANELA_DIAS = 90;
@@ -19,6 +20,7 @@ const VEREDITO: Record<Veredito, { titulo: () => string; cor: string }> = {
 
 const SEM_LEITURA: Record<MotivoSemLeitura, () => string> = {
   sem_previsao: () => t("Ainda não há previsão de 7 dias com faixa para este item.", "There's no 7-day forecast with a range for this item yet."),
+  desatualizada: () => textoPrevisaoAntiga(),
   pouco_historico: () => t("O item tem pouco histórico para comparar com os últimos 90 dias.", "The item has too little history to compare with the last 90 days."),
   piso: () => t("Está no menor preço do mercado: não cai, mas também não dá lucro depois da taxa.", "It's at the market's lowest price: it can't fall, but it won't profit after the fee either."),
   pouco_volume: () => t("Vende pouco: o preço de item pouco negociado engana.", "It sells little: a thinly traded price is misleading."),
@@ -40,7 +42,7 @@ function explicacao(decisao: Decisao): string {
 function Numero({ valor, rotulo }: { valor: string; rotulo: string }) {
   return (
     // dt antes do dd no HTML (leitor de tela lê o nome primeiro); na tela o número vem em cima.
-    <div className="flex flex-col-reverse justify-end gap-1.5">
+    <div className="flex flex-col-reverse justify-end gap-2 rounded-2xl bg-bloco-alto p-4 sm:p-5">
       <dt className="text-sm text-suave">{rotulo}</dt>
       <dd className="titulo text-3xl leading-none">{valor}</dd>
     </div>
@@ -63,24 +65,36 @@ export function CompraOuEspera({ item }: { item: ItemResumo }) {
     item.preco_atual,
     (historico.data ?? []).map((ponto) => ponto.preco),
     previsao.data,
-    sinalDoModelo(previsao.data, item.volume_7d),
+    sinalDoModelo(previsao.data, item.volume_7d, item.data_preco),
     TAXA_STEAM,
   );
-  const visual = VEREDITO[decisao.veredito];
+  // Previsão velha: no lugar do veredito, de quando ela é. Comparar com o preço de hoje daria uma
+  // resposta com cara de atual feita sobre outro preço.
+  const velha = previsaoDesatualizada(previsao.data, item.data_preco);
+  const visual = velha ? { titulo: () => t("Previsão antiga", "Outdated forecast"), cor: "var(--color-suave)" } : VEREDITO[decisao.veredito];
   const comNumeros = !carregando && decisao.veredito !== "sem_leitura";
 
   return (
-    <section data-tour="item-decisao" data-tv={t("Compro ou espero?", "Buy or wait?")} className="grid gap-8 lg:grid-cols-2 lg:items-end">
+    <section data-tour="item-decisao" data-tv={t("Compro ou espero?", "Buy or wait?")} className="bloco grid gap-6 p-6 sm:p-8 lg:grid-cols-2 lg:items-center lg:gap-8">
       <div className="space-y-2">
         <Rotulo destaque>{t("Compro agora ou espero?", "Buy now or wait?")}</Rotulo>
         <p className="text-4xl leading-tight titulo" style={{ color: carregando ? "var(--color-apagado)" : visual.cor }}>
           {carregando ? t("Pensando…", "Thinking…") : visual.titulo()}
         </p>
-        <p className="max-w-md text-suave">{carregando ? " " : explicacao(decisao)}</p>
+        <p className="max-w-md text-suave">
+          {carregando ? " " : velha ? textoPrevisaoAntiga(previsao.data?.data_base) : explicacao(decisao)}
+        </p>
       </div>
 
+      {/* O histórico de 90 dias não depende da previsão: continua valendo com ela velha. */}
+      {!carregando && velha && decisao.maisBaratoQue != null && (
+        <dl className="grid grid-cols-2 gap-3 sm:gap-4">
+          <Numero valor={porcento(decisao.maisBaratoQue)} rotulo={t("dos últimos 90 dias foram mais caros", "of the last 90 days were pricier")} />
+        </dl>
+      )}
+
       {comNumeros && (
-        <dl className="grid grid-cols-2 gap-6">
+        <dl className="grid grid-cols-2 gap-3 sm:gap-4">
           {decisao.maisBaratoQue != null && (
             <Numero valor={porcento(decisao.maisBaratoQue)} rotulo={t("dos últimos 90 dias foram mais caros", "of the last 90 days were pricier")} />
           )}

@@ -1,8 +1,8 @@
-import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
 import { type FiltrosItens, type ItemResumo, type PontoHistorico, useCatalogo, useHistorico, useItens, usePrevisoes } from "../api/itens";
-import { Carregando, IconeItem, MensagemErro, Rotulo, Variacao } from "../componentes/Basicos";
+import { Carregando, MensagemErro, Rotulo, Variacao } from "../componentes/Basicos";
 import { CardItem, CardItemCarregando } from "../componentes/CardItem";
 import { ChaveirosDoItem } from "../componentes/chaveiro/Chaveiro";
 import { IconeTema } from "../componentes/chaveiro/IconeTema";
@@ -10,6 +10,8 @@ import { categoriaDoItem, nomeDaCategoria, nomeDoTema, type TemaChaveiro } from 
 import { analiseDoExplorar } from "../componentes/mascote/analise";
 import { MascotesFixos } from "../componentes/mascote/MascotesFixos";
 import { Sparkline } from "../componentes/Sparkline";
+import { VitrineRaridade } from "../componentes/Vitrine";
+import { corDaRaridade } from "../lib/raridade";
 import { t, useIdioma } from "../lib/idioma";
 import { diasAntes, formatarData, formatarInteiro, formatarPreco, formatarVariacao } from "../lib/formato";
 import { JOGOS, jogoDoItem } from "../lib/jogos";
@@ -135,7 +137,7 @@ export function ExplorarItens() {
   const previsoes = usePrevisoes((itens ?? []).map((item) => item.id));
   const sinais = (itens ?? []).flatMap((item, i) => {
     const previsao = previsoes[i]?.data;
-    return previsao ? [sinalDoModelo(previsao, item.volume_7d)] : [];
+    return previsao ? [sinalDoModelo(previsao, item.volume_7d, item.data_preco)] : [];
   });
   const falas = analiseDoExplorar({ sinais, catalogo, resultado: itens, total, categoria: filtros.categoria, filtrando });
   const limpar = () => {
@@ -151,7 +153,7 @@ export function ExplorarItens() {
       {/* Sem filtro, a página abre com o que mais se mexeu na semana, como na landing. */}
       {!filtrando && filtros.pagina === 1 && (
         // lg:pb: espaço para os chaveiros dos terminais, que pendem embaixo deles (só aparecem do lg em diante).
-        <section data-tv={t("Destaques da semana", "Weekly highlights")} className="space-y-4 lg:pb-16">
+        <section data-tv={t("Destaques da semana", "Weekly highlights")} className="space-y-4 max-sm:overflow-x-clip lg:pb-16">
           <Rotulo destaque>{t("Destaques da semana", "Weekly highlights")}</Rotulo>
           <TerminaisDestaque tour="destaques-explorar" />
         </section>
@@ -264,21 +266,28 @@ function BarraFiltros({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pb-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-3 pb-3">
         <CampoBusca key={limpezas} valorInicial={filtros.busca ?? ""} aoBuscar={(busca) => atualizar({ busca })} />
         <button
           type="button"
           data-tour="filtros"
           onClick={() => setAberto(!aberto)}
           aria-expanded={aberto}
-          className={`inline-flex items-center gap-2 text-sm transition-colors ${aberto || ativos ? "text-destaque" : "text-suave hover:text-texto"}`}
+          className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-2xl border px-4 text-sm transition-colors ${
+            aberto || ativos ? "border-destaque/50 bg-destaque-fundo text-destaque" : "border-bloco-borda bg-bloco text-texto hover:border-suave/40"
+          }`}
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
             <path d="M4 6h16M7 12h10M10 18h4" />
           </svg>
           {t("Filtros", "Filters")}
-          {ativos > 0 && <span className="font-mono text-xs">{ativos}</span>}
-          <span aria-hidden className={`text-[10px] transition-transform duration-300 ${aberto ? "rotate-180" : ""}`}>▾</span>
+          {ativos > 0 && (
+            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-destaque px-1.5 font-mono text-[11px] leading-none font-semibold text-fundo">
+              {ativos}
+              <span className="sr-only">{t(" ativos", " active")}</span>
+            </span>
+          )}
+          <span aria-hidden className={`text-[10px] text-suave transition-transform duration-300 ${aberto ? "rotate-180" : ""}`}>▾</span>
         </button>
         <AlternarVisao visao={filtros.visao} aoMudar={(visao) => atualizar({ visao: visao === "grade" ? "" : visao })} />
       </div>
@@ -286,7 +295,7 @@ function BarraFiltros({
       {/* Abre e fecha deslizando: a linha da grade vai de 0fr a 1fr. */}
       <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${aberto ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
         <div className="overflow-hidden">
-          <div className="grid gap-6 py-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="bloco mt-1 mb-2 grid gap-6 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4">
             <ColunaOpcoes
               rotulo={t("Jogo", "Game")}
               opcoes={[
@@ -367,8 +376,8 @@ function ColunaOpcoes({ rotulo, opcoes }: { rotulo: string; opcoes: Opcao[] }) {
             type="button"
             aria-pressed={opcao.ativa}
             onClick={opcao.aoEscolher}
-            className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-painel-alto ${
-              opcao.ativa ? "text-destaque" : "text-suave hover:text-texto"
+            className={`flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-sm transition-colors hover:bg-bloco-alto ${
+              opcao.ativa ? "bg-bloco-alto text-destaque" : "text-suave hover:text-texto"
             }`}
           >
             {opcao.icone}
@@ -385,7 +394,7 @@ function ColunaOpcoes({ rotulo, opcoes }: { rotulo: string; opcoes: Opcao[] }) {
 /** Filtro ativo em texto verde, com o × para tirar. */
 function EtiquetaFiltro({ aoTirar, children }: { aoTirar: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={aoTirar} title={t("Tirar filtro", "Remove filter")} className="group inline-flex items-center gap-1 text-xs text-destaque">
+    <button type="button" onClick={aoTirar} title={t("Tirar filtro", "Remove filter")} className="group inline-flex items-center gap-1.5 rounded-full border border-destaque/30 bg-bloco px-3 py-1 text-xs text-destaque transition-colors hover:border-destaque/60">
       <span className="group-hover:line-through">{children}</span>
       <span aria-hidden className="text-apagado group-hover:text-destaque">×</span>
     </button>
@@ -415,6 +424,7 @@ function AlternarVisao({ visao, aoMudar }: { visao: Visao; aoMudar: (visao: Visa
 
 function CampoBusca({ valorInicial, aoBuscar }: { valorInicial: string; aoBuscar: (busca: string) => void }) {
   const [texto, setTexto] = useState(valorInicial);
+  const campo = useRef<HTMLInputElement>(null);
   // useEffectEvent: chama sempre o aoBuscar mais recente sem reiniciar a espera a cada render.
   const buscar = useEffectEvent((termo: string) => aoBuscar(termo));
 
@@ -425,21 +435,44 @@ function CampoBusca({ valorInicial, aoBuscar }: { valorInicial: string; aoBuscar
     return () => clearTimeout(espera);
   }, [texto, valorInicial]);
 
+  // Campo com caixa, como os dos Alertas: borda que acende no foco e um × para limpar.
   return (
-    <label data-tour="busca" className="flex w-full items-center gap-2 py-1.5 text-apagado transition-colors focus-within:text-destaque sm:w-72">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-        <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-3.5-3.5" />
-      </svg>
-      <input
-        type="search"
-        value={texto}
-        onChange={(evento) => setTexto(evento.target.value)}
-        placeholder={t("Buscar item…", "Search item…")}
-        aria-label={t("Buscar item", "Search item")}
-        className="w-full bg-transparent text-sm text-texto outline-none placeholder:text-apagado"
-      />
-    </label>
+    <div
+      data-tour="busca"
+      className="flex h-11 w-full items-center gap-2 rounded-2xl border border-bloco-borda bg-bloco px-3.5 text-suave transition-colors focus-within:border-destaque/70 focus-within:text-destaque focus-within:ring-2 focus-within:ring-destaque/25 hover:border-suave/40 sm:w-80"
+    >
+      <label className="flex min-w-0 flex-1 items-center gap-2">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden className="shrink-0">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          ref={campo}
+          type="search"
+          value={texto}
+          onChange={(evento) => setTexto(evento.target.value)}
+          onKeyDown={(evento) => evento.key === "Escape" && texto && setTexto("")}
+          placeholder={t("Buscar item…", "Search item…")}
+          aria-label={t("Buscar item", "Search item")}
+          className="w-full bg-transparent text-sm text-texto outline-none placeholder:text-suave [&::-webkit-search-cancel-button]:hidden"
+        />
+      </label>
+      {texto && (
+        <button
+          type="button"
+          onClick={() => {
+            setTexto("");
+            campo.current?.focus();
+          }}
+          aria-label={t("Limpar busca", "Clear search")}
+          className="-mr-1 grid size-7 shrink-0 cursor-pointer place-items-center rounded-xl text-suave transition-colors hover:bg-bloco-alto hover:text-texto"
+        >
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -455,10 +488,12 @@ function TabelaItens({
   medalhas: Map<number, TipoMedalha>;
 }) {
   return (
-    <div className="overflow-x-auto">
+    // A tabela num bloco: no celular ela rola de lado dentro dele, sem empurrar a página.
+    <div className="bloco overflow-hidden p-2">
+      <div className="overflow-x-auto">
       <table className="w-full min-w-[800px] text-left">
         <thead className="whitespace-nowrap">
-          <tr className="border-b border-borda">
+          <tr className="border-b border-bloco-borda">
             <Cabecalho rotulo={t("Item", "Item")} coluna="nome" filtros={filtros} atualizar={atualizar} />
             <Cabecalho rotulo={t("Preço", "Price")} coluna="preco" filtros={filtros} atualizar={atualizar} alinharDireita />
             <Cabecalho rotulo={t("Var. 7d", "7d change")} coluna="variacao_7d" filtros={filtros} atualizar={atualizar} alinharDireita />
@@ -473,6 +508,7 @@ function TabelaItens({
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
@@ -518,12 +554,18 @@ export function LinhaItem({ item, chaveiros = false, medalha }: { item: ItemResu
 
   return (
     // A linha inteira é clicável: o link do nome se estende sobre ela (after:absolute).
-    <tr className="relative border-b border-borda/60 transition-colors last:border-0 hover:bg-painel-alto">
+    <tr className="relative border-b border-bloco-borda transition-colors last:border-0 hover:bg-bloco-alto">
       <td className="relative px-4 py-3">
         {chaveiros && <ChaveirosDoItem item={item} tamanho="mini" direita="0.75rem" className="hidden sm:block" />}
         <div className="flex items-center gap-3">
           <span className="relative shrink-0">
-            <IconeItem url={item.icon_url} nome={item.nome} />
+            <VitrineRaridade cor={corDaRaridade(item)} className="size-12 rounded-2xl!">
+              {item.icon_url ? (
+                <img src={`${item.icon_url}/96fx96f`} alt="" loading="lazy" className="absolute inset-0 size-full object-contain p-1.5 drop-shadow-[0_4px_6px_rgba(0,0,0,0.6)]" />
+              ) : (
+                <span className="absolute inset-0 grid place-items-center font-mono text-xs text-apagado">{item.nome.slice(0, 2).toUpperCase()}</span>
+              )}
+            </VitrineRaridade>
             {medalha && <Medalha tipo={medalha} tamanho="pequena" className="absolute -top-2 -right-2 scale-75" />}
           </span>
           <div className="min-w-0">
@@ -576,7 +618,7 @@ export function Tendencia({ pontos }: { pontos: PontoHistorico[] | undefined }) 
 
 function Paginacao({ pagina, total, aoMudar }: { pagina: number; total: number; aoMudar: (pagina: number) => void }) {
   const ultima = Math.ceil(total / POR_PAGINA);
-  const botao = "transition-colors enabled:hover:text-destaque disabled:opacity-30";
+  const botao = "rounded-2xl border border-bloco-borda bg-bloco px-4 py-2.5 transition-colors enabled:cursor-pointer enabled:hover:text-destaque disabled:opacity-30";
   return (
     <nav aria-label={t("Páginas", "Pages")} className="flex items-center justify-between pt-4 font-mono text-xs text-suave">
       <button type="button" className={botao} disabled={pagina <= 1} onClick={() => aoMudar(pagina - 1)}>

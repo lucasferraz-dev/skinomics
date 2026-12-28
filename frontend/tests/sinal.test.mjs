@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { sinalDoModelo } from "../src/lib/sinal.ts";
+import { diasEntre, previsaoDesatualizada, sinalDoModelo } from "../src/lib/sinal.ts";
 
 const previsao = (previsto, inferior, superior, extra = {}) => ({
   disponivel: true, preco_base: 1, preco_previsto: previsto, intervalo_inferior: inferior, intervalo_superior: superior, ...extra,
@@ -34,8 +34,27 @@ test("item no piso de preço da Steam fica sem leitura, mesmo com o pior caso ac
   assert.deepEqual(sinalDoModelo(piso, 5000), { tipo: "sem", motivo: "piso" });
 });
 
-test("previsão desatualizada ainda dá leitura, marcada como tal", () => {
-  const sinal = sinalDoModelo(previsao(1.1, 1.02, 1.2, { desatualizada: true }), 500);
-  assert.equal(sinal.tipo, "leitura");
-  assert.equal(sinal.desatualizado, true);
+test("previsão marcada como desatualizada pela API fica sem leitura", () => {
+  assert.deepEqual(sinalDoModelo(previsao(1.1, 1.02, 1.2, { desatualizada: true }), 500), { tipo: "sem", motivo: "desatualizada" });
+});
+
+test("previsão atrás do último preço do item fica sem leitura", () => {
+  const antiga = previsao(1.1, 1.02, 1.2, { data_base: "2026-12-05" });
+  assert.deepEqual(sinalDoModelo(antiga, 500, "2026-12-26"), { tipo: "sem", motivo: "desatualizada" });
+  // Com o preço de ontem a previsão ainda vale: o dia de hoje pode estar incompleto na série.
+  assert.equal(sinalDoModelo(previsao(1.1, 1.02, 1.2, { data_base: "2026-12-25" }), 500, "2026-12-26").tipo, "leitura");
+  assert.equal(sinalDoModelo(antiga, 500).tipo, "leitura");
+});
+
+test("regra de previsão desatualizada", () => {
+  const base = (data_base, extra = {}) => ({ disponivel: true, data_base, ...extra });
+  assert.equal(diasEntre("2026-12-05", "2026-12-26"), 21);
+  assert.equal(diasEntre("2026-12-31", "2027-01-01"), 1);
+  assert.equal(previsaoDesatualizada(base("2026-12-26"), "2026-12-26"), false);
+  assert.equal(previsaoDesatualizada(base("2026-12-25"), "2026-12-26"), false);
+  assert.equal(previsaoDesatualizada(base("2026-12-24"), "2026-12-26"), true);
+  assert.equal(previsaoDesatualizada(base("2026-12-26", { desatualizada: true }), "2026-12-26"), true);
+  assert.equal(previsaoDesatualizada(base("2026-12-05")), false);
+  assert.equal(previsaoDesatualizada(undefined, "2026-12-26"), false);
+  assert.equal(previsaoDesatualizada({ disponivel: false, desatualizada: true }, "2026-12-26"), false);
 });

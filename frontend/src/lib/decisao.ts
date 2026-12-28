@@ -10,7 +10,7 @@
 import type { Sinal } from "./sinal";
 
 export type Veredito = "comprar" | "esperar" | "sem_pressa" | "sem_leitura";
-export type MotivoSemLeitura = "sem_previsao" | "pouco_historico" | "piso" | "pouco_volume" | "incerteza_alta";
+export type MotivoSemLeitura = "sem_previsao" | "desatualizada" | "pouco_historico" | "piso" | "pouco_volume" | "incerteza_alta";
 
 export type Decisao = {
   veredito: Veredito;
