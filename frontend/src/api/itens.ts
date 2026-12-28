@@ -58,10 +58,11 @@ export function useCatalogo(filtros: Omit<FiltrosItens, "pagina" | "por_pagina">
   };
 }
 
-export function useItem(id: number) {
+export function useItem(id: number, habilitado = true) {
   return useQuery({
     queryKey: ["item", id],
     queryFn: () => obter<ItemResumo>(`/itens/${id}`),
+    enabled: habilitado,
   });
 }
 

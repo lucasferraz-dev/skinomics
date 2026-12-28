@@ -1,11 +1,16 @@
 // Gera depois do `vite build` o que o Google precisa para achar o site:
+// título, descrição e etiquetas de compartilhamento em português de cada rota (textos em src/lib/seo.json),
 // uma página HTML pronta por item (dist/itens/<id>/index.html), a lista de itens,
 // sitemap.xml e robots.txt. O React assume a página normalmente quando carrega.
 // Se a API ou o câmbio falharem, segue sem eles: o deploy nunca quebra por causa disso.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-const SITE = (process.env.SKINOMICS_SITE_URL ?? "https://skinomics.ferrazdeveloper.com").replace(/\/$/, "");
+const SEO = JSON.parse(await readFile(new URL("../src/lib/seo.json", import.meta.url), "utf8"));
+const SITE = (process.env.SKINOMICS_SITE_URL ?? SEO.site).replace(/\/$/, "");
+const IMAGEM_PADRAO = `${SITE}${SEO.imagem}`;
+// Rotas sem conteúdo próprio no HTML: só ganham título e etiquetas; o React desenha a página.
+const ROTAS_FIXAS = ["/oportunidades", "/placar", "/alertas", "/minha-lista", "/entrar"];
 const API = (process.env.SKINOMICS_API_URL ?? "https://skinomics-api.onrender.com").replace(/\/$/, "");
 const DIST = new URL("../dist/", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const JOGOS = { 730: "CS2", 440: "TF2" };
@@ -50,6 +55,7 @@ async function comLimite(lista, limite, fn) {
   );
 }
 
+// Sem imagem própria vai a de compartilhamento do site (1200x630, cartão grande); com a do item, cartão pequeno.
 function blocoSeo({ titulo, descricao, url, imagem }) {
   return [
     "<!--seo-->",
@@ -59,23 +65,22 @@ function blocoSeo({ titulo, descricao, url, imagem }) {
     `<meta property="og:title" content="${esc(titulo)}" />`,
     `<meta property="og:description" content="${esc(descricao)}" />`,
     `<meta property="og:url" content="${esc(url)}" />`,
-    `<meta property="og:type" content="website" />`,
-    imagem ? `<meta property="og:image" content="${esc(imagem)}" />` : "",
-    `<meta name="twitter:card" content="summary" />`,
+    `<meta property="og:image" content="${esc(imagem || IMAGEM_PADRAO)}" />`,
+    `<meta name="twitter:card" content="${imagem ? "summary" : "summary_large_image"}" />`,
     "<!--/seo-->",
-  ]
-    .filter(Boolean)
-    .join("\n    ");
+  ].join("\n    ");
 }
+
+/** Bloco de SEO de uma rota do seo.json (em português, o idioma do HTML servido). */
+const seoDaRota = (rota) => blocoSeo({ ...SEO.rotas[rota].pt, url: `${SITE}${rota}` });
 
 // Conteúdo estático dentro do #root: o Google lê sem rodar o JS; o React troca ao montar.
 const estiloConteudo =
   "max-width:720px;margin:48px auto;padding:0 16px;font-family:system-ui,sans-serif;color:#e8e6e3;line-height:1.6";
 
 function montar(base, seo, corpo) {
-  return base
-    .replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, seo)
-    .replace('<div id="root"></div>', `<div id="root"><main style="${estiloConteudo}">${corpo}</main></div>`);
+  const html = base.replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, seo);
+  return corpo ? html.replace('<div id="root"></div>', `<div id="root"><main style="${estiloConteudo}">${corpo}</main></div>`) : html;
 }
 
 function textoItem(item, prev, cambio) {
@@ -103,7 +108,18 @@ function textoItem(item, prev, cambio) {
 
 async function main() {
   const base = await readFile(join(DIST, "index.html"), "utf8");
-  const urls = [`${SITE}/`, `${SITE}/itens`, `${SITE}/oportunidades`];
+  const urls = [`${SITE}/`, `${SITE}/itens`, `${SITE}/oportunidades`, `${SITE}/placar`];
+
+  // A home é o próprio dist/index.html, que a Vercel também serve nas rotas sem arquivo (inclusive a 404,
+  // que ganha o noindex no navegador, pelo src/lib/seo.ts).
+  await writeFile(join(DIST, "index.html"), montar(base, seoDaRota("/"), ""));
+  for (const rota of ROTAS_FIXAS) {
+    await mkdir(join(DIST, rota.slice(1)), { recursive: true });
+    await writeFile(join(DIST, rota.slice(1), "index.html"), montar(base, seoDaRota(rota), ""));
+  }
+  // A lista de itens sai com o seo da rota mesmo sem a API; com ela, ganha a lista logo abaixo.
+  await mkdir(join(DIST, "itens"), { recursive: true });
+  await writeFile(join(DIST, "itens", "index.html"), montar(base, seoDaRota("/itens"), ""));
 
   await writeFile(
     join(DIST, "robots.txt"),
@@ -134,15 +150,15 @@ async function main() {
     }
     const t = textoItem(item, prev, cambio);
     const url = `${SITE}/itens/${item.id}`;
-    const titulo = `${item.nome}: price, history and forecast (${t.jogo}) | Skinomics`;
+    const titulo = `${item.nome} | Preço, histórico e previsão (${t.jogo}) | Skinomics`;
     const corpo = [
       `<h1>${esc(item.nome)}</h1>`,
-      `<p>${esc(t.en)}</p>`,
-      `<p lang="pt-BR">${esc(t.pt)}</p>`,
+      `<p>${esc(t.pt)}</p>`,
+      `<p lang="en">${esc(t.en)}</p>`,
       item.icon_url ? `<img src="${esc(item.icon_url)}" alt="${esc(item.nome)}" width="256" height="192" />` : "",
-      `<p><a href="/itens" style="color:#c6f36b">All items / Todos os itens</a></p>`,
+      `<p><a href="/itens" style="color:#c6f36b">Todos os itens / All items</a></p>`,
     ].join("");
-    const html = montar(base, blocoSeo({ titulo, descricao: t.en || titulo, url, imagem: item.icon_url }), corpo);
+    const html = montar(base, blocoSeo({ titulo, descricao: t.pt || titulo, url, imagem: item.icon_url }), corpo);
     await mkdir(join(DIST, "itens", String(item.id)), { recursive: true });
     await writeFile(join(DIST, "itens", String(item.id), "index.html"), html);
     gerados.push(item);
@@ -154,13 +170,7 @@ async function main() {
     const lista = gerados
       .map((i) => `<li><a href="/itens/${i.id}" style="color:#c6f36b">${esc(i.nome)}</a>${i.preco_atual != null ? ` ${usd(i.preco_atual)}` : ""}</li>`)
       .join("");
-    const titulo = "CS2 and TF2 items: prices and forecasts | Skinomics";
-    const html = montar(
-      base,
-      blocoSeo({ titulo, descricao: `Steam Market prices, history and 7-day forecasts for ${gerados.length} CS2 and TF2 items.`, url: `${SITE}/itens` }),
-      `<h1>Items / Itens</h1><ul>${lista}</ul>`,
-    );
-    await mkdir(join(DIST, "itens"), { recursive: true });
+    const html = montar(base, seoDaRota("/itens"), `<h1>Itens / Items</h1><ul>${lista}</ul>`);
     await writeFile(join(DIST, "itens", "index.html"), html);
   }
 
