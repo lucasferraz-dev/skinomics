@@ -22,7 +22,9 @@ Configure:
 - `SKINOMICS_SITE_URL`: domínio HTTPS público e canônico do frontend, sem barra final.
   No ambiente atual: `https://skinomics.ferrazdeveloper.com`.
 - `SKINOMICS_ENVIRONMENT=production`.
-- Health check: `/health/ready`, que também verifica o acesso ao banco.
+- Health check: `/health`. O Render o chama a cada poucos segundos; com `/health/ready`, que consulta
+  o banco, o Neon nunca dorme e a cota gratuita de 100 CU-h acaba antes do fim do mês. Banco fora do
+  ar no deploy continua barrado, porque as migrações rodam antes de a API subir.
 
 O container aplica migrações antes de iniciar a API e respeita `PORT` (padrão 8080).
 `/health` verifica apenas se o processo responde. Respostas da API têm `no-store`,

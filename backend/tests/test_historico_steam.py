@@ -1,17 +1,26 @@
 from collections.abc import Callable
+from contextlib import nullcontext
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
 
 import httpx2 as httpx
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, text
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from app.coleta.gravacao import ItemCatalogo, PrecoDia, gravar_itens, gravar_precos
+from app.coleta.espera import arquivos, ler
+from app.coleta.gravacao import (
+    ItemCatalogo,
+    PrecoDia,
+    gravar_itens,
+    gravar_precos,
+    substituir_series,
+)
 from app.coleta.historico_steam import (
     ativar_itens,
-    baixar_historico,
+    coletar,
     itens_pendentes,
     ler_lista,
     serie_diaria,
@@ -203,7 +212,7 @@ def test_pendentes_sao_os_itens_cuja_serie_nao_chega_a_ontem(sessao: Session) ->
     assert itens_pendentes(sessao, date(2026, 10, 30)) == []
 
 
-def test_cada_jogo_coleta_so_os_seus_itens(sessao: Session) -> None:
+def test_cada_jogo_coleta_so_os_seus_itens(sessao: Session, tmp_path: Path) -> None:
     ids = _catalogo(sessao)
     pedidos: list[str] = []
 
@@ -218,7 +227,9 @@ def test_cada_jogo_coleta_so_os_seus_itens(sessao: Session) -> None:
     assert itens_pendentes(sessao, ontem, appid=CS2) == []
     assert itens_pendentes(sessao, ontem, [flashback], appid=CS2) == [flashback]
 
-    resumo = baixar_historico(sessao, _mercado(responder), AGORA, [flashback], appid=CS2)
+    resumo = coletar(
+        lambda: nullcontext(sessao), _mercado(responder), tmp_path, AGORA, [flashback], appid=CS2
+    )
 
     assert (resumo.itens_ok, resumo.falhas) == (1, {})
     assert pedidos == ["730"]
@@ -229,7 +240,9 @@ def test_cada_jogo_coleta_so_os_seus_itens(sessao: Session) -> None:
     assert itens_pendentes(sessao, ontem, appid=CS2) == []
 
 
-def test_imagem_do_cs2_sai_do_csgo_api_e_so_a_que_falta_vai_a_steam(sessao: Session) -> None:
+def test_imagem_do_cs2_sai_do_csgo_api_e_so_a_que_falta_vai_a_steam(
+    sessao: Session, tmp_path: Path
+) -> None:
     faca, luva = "★ Karambit | Night (Field-Tested)", "★ Sport Gloves | Occult (Battle-Scarred)"
     paginas: list[str] = []
 
@@ -239,9 +252,10 @@ def test_imagem_do_cs2_sai_do_csgo_api_e_so_a_que_falta_vai_a_steam(sessao: Sess
             return httpx.Response(200, text='<script>{\\"icon_url\\":\\"da-steam\\"}</script>')
         return _resposta([["Nov 01 2026 01: +0", 150.0, "3"]])
 
-    baixar_historico(
-        sessao,
+    coletar(
+        lambda: nullcontext(sessao),
         _mercado(steam),
+        tmp_path,
         AGORA,
         [faca, luva],
         appid=CS2,
@@ -258,7 +272,7 @@ def test_imagem_do_cs2_sai_do_csgo_api_e_so_a_que_falta_vai_a_steam(sessao: Sess
     assert cores[luva] is None
 
 
-def test_csgo_api_fora_do_ar_cai_na_steam(sessao: Session) -> None:
+def test_csgo_api_fora_do_ar_cai_na_steam(sessao: Session, tmp_path: Path) -> None:
     faca = "★ Karambit | Night (Field-Tested)"
 
     def steam(pedido: httpx.Request) -> httpx.Response:
@@ -269,13 +283,21 @@ def test_csgo_api_fora_do_ar_cai_na_steam(sessao: Session) -> None:
     def fora_do_ar() -> dict[str, str]:
         raise httpx.ConnectError("sem rede")
 
-    baixar_historico(sessao, _mercado(steam), AGORA, [faca], appid=CS2, imagens_cs2=fora_do_ar)
+    coletar(
+        lambda: nullcontext(sessao),
+        _mercado(steam),
+        tmp_path,
+        AGORA,
+        [faca],
+        appid=CS2,
+        imagens_cs2=fora_do_ar,
+    )
 
     item = sessao.scalars(select(Item).where(Item.market_hash_name == faca)).one()
     assert item.icon_url.endswith("/da-steam")
 
 
-def test_treino_cria_itens_inativos_e_nao_busca_imagem(sessao: Session) -> None:
+def test_treino_cria_itens_inativos_e_nao_busca_imagem(sessao: Session, tmp_path: Path) -> None:
     _catalogo(sessao)
     caminhos: list[str] = []
 
@@ -284,7 +306,15 @@ def test_treino_cria_itens_inativos_e_nao_busca_imagem(sessao: Session) -> None:
         return _resposta([["Nov 01 2026 01: +0", 2.2, "50"]])
 
     nome = "AK-47 | Redline (Field-Tested)"
-    resumo = baixar_historico(sessao, _mercado(responder), AGORA, [nome], appid=CS2, treino=True)
+    resumo = coletar(
+        lambda: nullcontext(sessao),
+        _mercado(responder),
+        tmp_path,
+        AGORA,
+        [nome],
+        appid=CS2,
+        treino=True,
+    )
 
     assert resumo.itens_ok == 1
     novo = sessao.scalars(select(Item).where(Item.market_hash_name == nome)).one()
@@ -307,7 +337,7 @@ def test_item_de_treino_que_entra_na_lista_do_site_volta_a_ficar_ativo(sessao: S
     assert ativos[vulcan] is False
 
 
-def test_troca_a_serie_inteira_do_item(sessao: Session) -> None:
+def test_troca_a_serie_inteira_do_item(sessao: Session, tmp_path: Path) -> None:
     ids = _catalogo(sessao)
     # Série antiga (em reais, mais longa): nenhum dia dela pode sobrar.
     antigos = [date(2026, 10, 30), date(2026, 10, 31)]
@@ -315,8 +345,11 @@ def test_troca_a_serie_inteira_do_item(sessao: Session) -> None:
         sessao, [PrecoDia(ids[KEY], d, Decimal("11.00"), 9, False, AGORA) for d in antigos]
     )
 
-    resumo = baixar_historico(
-        sessao, _mercado(lambda _: _resposta([["Nov 01 2026 01: +0", 2.2, "50"]])), AGORA
+    resumo = coletar(
+        lambda: nullcontext(sessao),
+        _mercado(lambda _: _resposta([["Nov 01 2026 01: +0", 2.2, "50"]])),
+        tmp_path,
+        AGORA,
     )
 
     assert (resumo.itens_ok, resumo.precos, resumo.falhas) == (2, 4, {})
@@ -327,11 +360,13 @@ def test_troca_a_serie_inteira_do_item(sessao: Session) -> None:
     assert _ultima_execucao(sessao).status is StatusExecucao.SUCESSO
 
 
-def test_no_429_grava_o_que_ja_baixou_e_para(sessao: Session) -> None:
+def test_no_429_grava_o_que_ja_baixou_e_para(sessao: Session, tmp_path: Path) -> None:
     ids = _catalogo(sessao)
     respostas = iter([_resposta([["Nov 01 2026 01: +0", 2.2, "50"]]), httpx.Response(429)])
 
-    resumo = baixar_historico(sessao, _mercado(lambda _: next(respostas)), AGORA)
+    resumo = coletar(
+        lambda: nullcontext(sessao), _mercado(lambda _: next(respostas)), tmp_path, AGORA
+    )
 
     assert resumo.itens_ok == 1
     assert resumo.falhas == {CAIXA: "não coletado"}
@@ -345,25 +380,36 @@ def test_no_429_grava_o_que_ja_baixou_e_para(sessao: Session) -> None:
     ]
 
 
-def test_processo_que_morre_no_meio_nao_perde_os_itens_ja_baixados(sessao: Session) -> None:
+def test_processo_que_morre_no_meio_nao_perde_os_itens_ja_baixados(
+    sessao: Session, tmp_path: Path
+) -> None:
     ids = _catalogo(sessao)
+    pedidos: list[str] = []
 
-    def responder(requisicao: httpx.Request) -> httpx.Response:
+    def morre_na_caixa(requisicao: httpx.Request) -> httpx.Response:
         if CAIXA.split()[0] in str(requisicao.url):
             raise RuntimeError("o PC dormiu")
         return _resposta([["Nov 01 2026 01: +0", 2.2, "50"]])
 
+    def anota(requisicao: httpx.Request) -> httpx.Response:
+        pedidos.append(requisicao.url.params["market_hash_name"])
+        return _resposta([["Nov 01 2026 01: +0", 0.5, "9"]])
+
     with pytest.raises(RuntimeError):
-        baixar_historico(sessao, _mercado(responder), AGORA)
+        coletar(lambda: nullcontext(sessao), _mercado(morre_na_caixa), tmp_path, AGORA)
+    assert not _serie(sessao, ids[KEY])
 
-    assert _serie(sessao, ids[KEY]) == {
-        date(2026, 11, 1): Decimal("2.2000"),
-        date(2026, 11, 2): Decimal("2.2000"),
-    }
-    assert not _serie(sessao, ids[CAIXA])
+    resumo = coletar(lambda: nullcontext(sessao), _mercado(anota), tmp_path, AGORA, pendentes=True)
+
+    # O item que ficou no PC entrou no banco e não custou outro pedido à Steam.
+    assert pedidos == [CAIXA]
+    assert _serie(sessao, ids[KEY])[date(2026, 11, 1)] == Decimal("2.2000")
+    assert _serie(sessao, ids[CAIXA])
+    assert (resumo.itens_ok, resumo.baixados) == (2, 1)
+    assert not arquivos(tmp_path, TF2)
 
 
-def test_sem_nenhum_item_coletado_a_execucao_e_falha(sessao: Session) -> None:
+def test_sem_nenhum_item_coletado_a_execucao_e_falha(sessao: Session, tmp_path: Path) -> None:
     ids = _catalogo(sessao)
     gravar_precos(
         sessao, [PrecoDia(ids[KEY], date(2026, 10, 30), Decimal("11.00"), 9, False, AGORA)]
@@ -371,13 +417,18 @@ def test_sem_nenhum_item_coletado_a_execucao_e_falha(sessao: Session) -> None:
     sessao.commit()
 
     with pytest.raises(LoginSteamError):
-        baixar_historico(sessao, _mercado(lambda _: httpx.Response(400, text="[]")), AGORA)
+        coletar(
+            lambda: nullcontext(sessao),
+            _mercado(lambda _: httpx.Response(400, text="[]")),
+            tmp_path,
+            AGORA,
+        )
 
     assert _ultima_execucao(sessao).status is StatusExecucao.FALHA
     assert _serie(sessao, ids[KEY]) == {date(2026, 10, 30): Decimal("11.0000")}
 
 
-def test_somente_os_itens_pedidos_e_cria_os_novos(sessao: Session) -> None:
+def test_somente_os_itens_pedidos_e_cria_os_novos(sessao: Session, tmp_path: Path) -> None:
     _catalogo(sessao)
     pedidos: list[httpx.Request] = []
 
@@ -388,8 +439,12 @@ def test_somente_os_itens_pedidos_e_cria_os_novos(sessao: Session) -> None:
             return httpx.Response(200, text='<script>{\\"icon_url\\":\\"abc-123_X\\"}</script>')
         return _resposta([["Nov 01 2026 01: +0", 1.5, "20"]])
 
-    resumo = baixar_historico(
-        sessao, _mercado(steam), AGORA, somente=["Taunt: The Schadenfreude", KEY]
+    resumo = coletar(
+        lambda: nullcontext(sessao),
+        _mercado(steam),
+        tmp_path,
+        AGORA,
+        somente=["Taunt: The Schadenfreude", KEY],
     )
 
     assert resumo.itens_ok == 2
@@ -408,7 +463,7 @@ def test_somente_os_itens_pedidos_e_cria_os_novos(sessao: Session) -> None:
     assert _ultima_execucao(sessao).itens_novos == 1
 
 
-def test_item_novo_sem_vendas_nao_fica_no_catalogo(sessao: Session) -> None:
+def test_item_novo_sem_vendas_nao_fica_no_catalogo(sessao: Session, tmp_path: Path) -> None:
     _catalogo(sessao)
     respostas = iter(
         [
@@ -419,8 +474,12 @@ def test_item_novo_sem_vendas_nao_fica_no_catalogo(sessao: Session) -> None:
         ]
     )
 
-    resumo = baixar_historico(
-        sessao, _mercado(lambda _: next(respostas)), AGORA, somente=[KEY, "Nome Errado"]
+    resumo = coletar(
+        lambda: nullcontext(sessao),
+        _mercado(lambda _: next(respostas)),
+        tmp_path,
+        AGORA,
+        somente=[KEY, "Nome Errado"],
     )
 
     assert resumo.falhas == {"Nome Errado": "nenhuma venda antes de hoje"}
@@ -433,3 +492,178 @@ def test_item_novo_sem_vendas_nao_fica_no_catalogo(sessao: Session) -> None:
     assert (execucao.itens_novos, execucao.itens_falha) == (0, 1)
     assert execucao.status is StatusExecucao.PARCIAL
     assert execucao.falhas[0].market_hash_name == "Nome Errado"
+
+
+# --- banco só no começo e no fim ----------------------------------------------------------
+
+
+class _Banco:
+    """Abre a sessão do teste contando as vezes, ou falha como o Neon sem cota."""
+
+    def __init__(self, sessao: Session, falhas: list[bool] | None = None) -> None:
+        self.sessao, self.falhas, self.aberto, self.vezes = sessao, falhas or [], False, 0
+
+    def __call__(self):
+        return self
+
+    def __enter__(self) -> Session:
+        self.vezes += 1
+        if self.falhas and self.falhas.pop(0):
+            raise OperationalError("select 1", {}, Exception("exceeded the quota"))
+        self.aberto = True
+        return self.sessao
+
+    def __exit__(self, *_: object) -> None:
+        self.aberto = False
+
+
+def test_o_banco_fica_fechado_enquanto_baixa_da_steam(sessao: Session, tmp_path: Path) -> None:
+    _catalogo(sessao)
+    banco = _Banco(sessao)
+    aberto_no_pedido: list[bool] = []
+
+    def steam(_: httpx.Request) -> httpx.Response:
+        aberto_no_pedido.append(banco.aberto)
+        return _resposta([["Nov 01 2026 01: +0", 2.2, "50"]])
+
+    resumo = coletar(banco, _mercado(steam), tmp_path, AGORA)
+
+    assert aberto_no_pedido == [False, False]
+    assert banco.vezes == 2
+    assert resumo.itens_ok == 2
+    assert _ultima_execucao(sessao).iniciada_em == AGORA
+
+
+def test_banco_fora_do_ar_guarda_no_pc_e_a_proxima_execucao_envia(
+    sessao: Session, tmp_path: Path
+) -> None:
+    ids = _catalogo(sessao)
+    pedidos: list[str] = []
+    esperas: list[float] = []
+
+    def steam(pedido: httpx.Request) -> httpx.Response:
+        if "pricehistory" in pedido.url.path:
+            pedidos.append(pedido.url.params["market_hash_name"])
+            return _resposta([["Nov 01 2026 01: +0", 2.2, "50"]])
+        return httpx.Response(200, text="<html></html>")
+
+    def rodar(falhas: list[bool]):
+        return coletar(
+            _Banco(sessao, falhas),
+            _mercado(steam),
+            tmp_path,
+            AGORA,
+            [KEY, CAIXA],
+            pendentes=True,
+            esperar=esperas.append,
+        )
+
+    primeira = rodar([True] * 4)
+    assert (primeira.baixados, primeira.itens_ok, primeira.banco_fora) == (2, 0, True)
+    assert len(esperas) == 2
+    assert len(arquivos(tmp_path, TF2)) == 2
+
+    # Ainda fora do ar, no mesmo dia: nada de pedir outra vez à Steam.
+    segunda = rodar([True] * 4)
+    assert (segunda.baixados, segunda.banco_fora) == (0, True)
+    assert sorted(pedidos) == sorted([KEY, CAIXA])
+
+    terceira = rodar([])
+    assert (terceira.itens_ok, terceira.banco_fora) == (2, False)
+    assert len(pedidos) == 2
+    assert _serie(sessao, ids[KEY]) and _serie(sessao, ids[CAIXA])
+    assert not arquivos(tmp_path, TF2)
+    assert _ultima_execucao(sessao).status is StatusExecucao.PARCIAL
+
+
+def test_banco_que_cai_uma_vez_no_fim_e_tentado_de_novo(sessao: Session, tmp_path: Path) -> None:
+    ids = _catalogo(sessao)
+    esperas: list[float] = []
+
+    resumo = coletar(
+        _Banco(sessao, [False, True]),
+        _mercado(lambda _: _resposta([["Nov 01 2026 01: +0", 2.2, "50"]])),
+        tmp_path,
+        AGORA,
+        esperar=esperas.append,
+    )
+
+    assert len(esperas) == 1
+    assert (resumo.itens_ok, resumo.banco_fora) == (2, False)
+    assert _serie(sessao, ids[KEY])
+
+
+def test_sobra_enviada_conta_mesmo_se_a_steam_recusa_o_resto(
+    sessao: Session, tmp_path: Path
+) -> None:
+    _catalogo(sessao)
+    respostas = iter([_resposta([["Nov 01 2026 01: +0", 2.2, "50"]]), httpx.Response(429)])
+    fora = [False, True, True, True]
+    coletar(
+        _Banco(sessao, fora),
+        _mercado(lambda _: next(respostas)),
+        tmp_path,
+        AGORA,
+        esperar=lambda _: None,
+    )
+
+    resumo = coletar(
+        _Banco(sessao), _mercado(lambda _: httpx.Response(429)), tmp_path, AGORA, pendentes=True
+    )
+
+    assert (resumo.itens_ok, resumo.baixados) == (1, 0)
+    assert isinstance(resumo.interrupcao, LimiteDaSteamError)
+
+
+def test_arquivo_estragado_e_posto_de_lado(tmp_path: Path) -> None:
+    (tmp_path / "440").mkdir()
+    ruim = tmp_path / "440" / "abc.json.gz"
+    ruim.write_bytes(b"pela metade")
+
+    assert ler(ruim) is None
+    assert arquivos(tmp_path, TF2) == []
+
+
+def test_dia_que_nao_mudou_nao_e_regravado(sessao: Session) -> None:
+    ids = _catalogo(sessao)
+    dias = [date(2026, 10, 30), date(2026, 10, 31), date(2026, 11, 1)]
+    antes = datetime(2026, 11, 2, 12, 0, tzinfo=UTC)
+    substituir_series(
+        sessao, [PrecoDia(ids[KEY], d, Decimal("2.2"), 5, False, antes) for d in dias]
+    )
+    outro = PrecoDia(ids[CAIXA], dias[0], Decimal("0.03"), 1, False, antes)
+    substituir_series(sessao, [outro])
+
+    # O dia 30 saiu da fonte, o 31 mudou de preço e o 1º continua igual; o dia 2 é novo.
+    substituir_series(
+        sessao,
+        [
+            PrecoDia(ids[KEY], dias[1], Decimal("2.5"), 5, False, AGORA),
+            PrecoDia(ids[KEY], dias[2], Decimal("2.2"), 5, False, AGORA),
+            PrecoDia(ids[KEY], date(2026, 11, 2), Decimal("2.3"), 5, False, AGORA),
+        ],
+    )
+
+    consulta = select(PrecoDiario).where(PrecoDiario.item_id == ids[KEY])
+    linhas = {p.data: (p.preco, p.coletado_em) for p in sessao.scalars(consulta)}
+    assert linhas == {
+        dias[1]: (Decimal("2.5000"), AGORA),
+        dias[2]: (Decimal("2.2000"), antes),
+        date(2026, 11, 2): (Decimal("2.3000"), AGORA),
+    }
+    # O item que não veio no lote fica como estava.
+    assert _serie(sessao, ids[CAIXA]) == {dias[0]: Decimal("0.0300")}
+
+
+def test_dia_gravado_antes_de_acabar_ganha_a_data_de_coleta_nova(sessao: Session) -> None:
+    ids = _catalogo(sessao)
+    dia = date(2026, 11, 2)
+    no_meio_do_dia = datetime(2026, 11, 2, 12, 0, tzinfo=UTC)
+    gravar_precos(sessao, [PrecoDia(ids[KEY], dia, Decimal("2.2"), 5, False, no_meio_do_dia)])
+
+    substituir_series(sessao, [PrecoDia(ids[KEY], dia, Decimal("2.2"), 5, False, AGORA)])
+
+    coletado = sessao.scalar(
+        text("select coletado_em from preco_diario where item_id = :i"), {"i": ids[KEY]}
+    )
+    assert coletado == AGORA

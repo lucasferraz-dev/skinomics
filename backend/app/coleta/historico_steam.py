@@ -18,7 +18,11 @@ da coleta diária agendada (scripts/coleta_diaria.ps1).
 
 Código de saída: 0 coletou tudo (ou nada a coletar); 1 erro inesperado; 10 a Steam pediu uma pausa
 (429), o resto fica para a próxima vez; 11 precisa de alguém: cookie vencido ou conta em outra
-moeda. (O 2 fica com o argparse, para opção inválida.)
+moeda; 12 o banco não respondeu, e o que foi baixado ficou no PC para a próxima vez. (O 2 fica com o
+argparse, para opção inválida.)
+
+O banco só é usado no começo e no fim: durante o download, cada item espera num arquivo no PC
+(app/coleta/espera.py). Assim o Neon dorme enquanto a Steam é consultada.
 
 Serve para tapar lacunas e corrigir a série: a de cada item é trocada inteira pela que a
 Steam devolve. Precisa do cookie de login em `SKINOMICS_STEAM_LOGIN_SECURE` (ver config.py);
@@ -28,24 +32,37 @@ são uma requisição por item, espaçadas pelo intervalo, e a coleta para no pr
 import argparse
 import logging
 import sys
+import time
 from collections import defaultdict
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
+from itertools import batched
 from pathlib import Path
 
 import httpx2 as httpx
 from sqlalchemy import func, select, update
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from app.coleta.espera import (
+    HistoricoBaixado,
+    apagar,
+    arquivos,
+    baixados_no_dia,
+    guardar,
+    ler,
+)
+from app.coleta.espera import pasta_padrao as pasta_de_espera
 from app.coleta.execucao import anotar_falha, registrar_execucao
 from app.coleta.gravacao import (
     ItemCatalogo,
     PrecoDia,
     gravar_itens,
     ja_no_catalogo,
-    substituir_serie,
+    substituir_series,
 )
 from app.coleta.horas import guardar_horas, pasta_padrao
 from app.coleta.icones_cs2 import baixar_imagens, baixar_raridades
@@ -59,7 +76,7 @@ from app.coleta.steam import (
     PontoHistorico,
 )
 from app.core.config import get_settings
-from app.db.session import SessionLocal
+from app.db.session import SessionLocal, engine
 from app.models import Item, PrecoDiario, TipoColeta
 
 log = logging.getLogger(__name__)
@@ -68,35 +85,53 @@ log = logging.getLogger(__name__)
 _CASAS = Decimal("0.0001")
 
 
+# Itens confirmados por vez no banco: um lote que falha não desfaz os anteriores.
+ITENS_POR_LOTE = 25
+# O Neon às vezes derruba a conexão; vale tentar de novo antes de deixar para a próxima execução.
+TENTATIVAS_NO_BANCO = 3
+ESPERA_DO_BANCO = 60.0
+
+AbrirSessao = Callable[[], AbstractContextManager[Session]]
+
+
 @dataclass
 class ResumoHistorico:
+    # Baixados da Steam nesta execução; `itens_ok` e `precos` contam o que chegou ao banco.
+    baixados: int = 0
     itens_ok: int = 0
     precos: int = 0
     falhas: dict[str, str] = field(default_factory=dict)
-    interrompida_por: str | None = None
     interrupcao: ColetaInterrompidaError | None = None
+    # O banco não respondeu: o que foi baixado ficou no PC para a próxima execução.
+    banco_fora: bool = False
 
 
-def baixar_historico(
-    sessao: Session,
+def coletar(
+    abrir_sessao: AbrirSessao,
     mercado: MercadoSteam,
+    pasta: Path,
     agora: datetime | None = None,
     somente: Sequence[str] = (),
     appid: int = TF2,
     treino: bool = False,
+    pendentes: bool = False,
     pasta_horas: Path | None = None,
     imagens_cs2: Callable[[], dict[str, str]] | None = None,
     cores_cs2: Callable[[], dict[str, str]] | None = None,
+    esperar: Callable[[float], None] = time.sleep,
 ) -> ResumoHistorico:
     """Regrava a série de cada item ativo, ou só dos itens em `somente` (market_hash_name).
 
-    Um item de `somente` que não está no catálogo é criado nele; se a Steam não tiver
-    vendas dele (nome errado, por exemplo), ele sai de novo. Um item que falha sozinho é
-    pulado. Se a Steam recusar a coleta toda (429, login, moeda), os itens já baixados são
-    gravados e o resto fica para a próxima execução.
+    O banco abre duas vezes, por pouco tempo: no começo, para saber o que coletar, e no fim, para
+    receber tudo. Durante o download (horas) ele fica livre para dormir; cada item baixado espera
+    na `pasta` (app/coleta/espera.py). O que uma execução anterior deixou lá é enviado no começo.
 
-    Cada item é confirmado no banco assim que baixa: se o processo morrer no meio (PC que
-    dorme, por exemplo), o `--pendentes` da próxima execução continua de onde parou.
+    Um item de `somente` que não está no catálogo é criado quando a Steam tem vendas dele. Um item
+    que falha sozinho é pulado. Se a Steam recusar a coleta toda (429, login, moeda), os itens já
+    baixados são gravados e o resto fica para a próxima execução.
+
+    Com o banco fora do ar, a coleta baixa a lista `somente` mesmo assim, menos o que já baixou
+    hoje, e guarda no PC. Sem lista não há como saber os itens, e o erro do banco sobe.
 
     Com `pasta_horas`, os pontos por hora do último mês também vão para o arquivo do item
     (app/coleta/horas.py); uma falha ao gravar o arquivo não derruba a coleta.
@@ -107,78 +142,198 @@ def baixar_historico(
     """
     agora = agora or datetime.now(UTC)
     resumo = ResumoHistorico()
+    hoje = agora.astimezone(UTC).date()
 
+    try:
+        with abrir_sessao() as sessao:
+            if arquivos(pasta, appid):
+                log.info("enviando ao banco o que a coleta anterior deixou no PC")
+                gravar_baixados(sessao, pasta, appid, resumo, pasta_horas, sobra=True)
+            nomes = _o_que_coletar(sessao, somente, appid, treino, pendentes, hoje)
+    except OperationalError as erro:
+        if not somente:
+            raise
+        log.warning("banco fora do ar, baixando para o PC: %s", _motivo(erro))
+        guardados = baixados_no_dia(pasta, appid, hoje)
+        nomes = [nome for nome in dict.fromkeys(somente) if nome not in guardados]
+    if not nomes:
+        resumo.banco_fora = bool(arquivos(pasta, appid))
+        return resumo
+
+    log.info("%d itens a coletar", len(nomes))
+    _baixar(mercado, nomes, appid, treino, pasta, agora, resumo)
+
+    if not resumo.baixados:
+        erro = resumo.interrupcao or ValueError(f"nenhum item coletado: {resumo.falhas}")
+        _registrar_falha(abrir_sessao, erro)
+        if resumo.itens_ok:
+            # A sobra da coleta anterior entrou no banco: quem chamou precisa saber disso.
+            return resumo
+        raise erro
+
+    for tentativa in range(1, TENTATIVAS_NO_BANCO + 1):
+        try:
+            with abrir_sessao() as sessao:
+                itens = gravar_baixados(sessao, pasta, appid, resumo, pasta_horas, agora)
+                if somente and not treino and not resumo.interrupcao:
+                    _buscar_icones(mercado, itens, imagens_cs2, cores_cs2)
+                    sessao.commit()
+            break
+        except OperationalError as erro:
+            log.warning("banco: tentativa %d falhou: %s", tentativa, _motivo(erro))
+            if tentativa < TENTATIVAS_NO_BANCO:
+                esperar(ESPERA_DO_BANCO)
+    resumo.banco_fora = bool(arquivos(pasta, appid))
+    return resumo
+
+
+def _o_que_coletar(
+    sessao: Session,
+    somente: Sequence[str],
+    appid: int,
+    treino: bool,
+    pendentes: bool,
+    hoje: date,
+) -> list[str]:
+    if somente and not treino and (ativados := ativar_itens(sessao, somente, appid)):
+        log.info("%d itens de treino passaram a aparecer no site", ativados)
+    if pendentes:
+        return itens_pendentes(sessao, hoje - timedelta(days=1), somente, appid)
+    if somente:
+        return list(dict.fromkeys(somente))
+    consulta = select(Item.market_hash_name).where(Item.appid == appid, Item.ativo)
+    nomes = list(sessao.scalars(consulta.order_by(Item.id)))
+    if not nomes:
+        raise ValueError("nenhum item ativo no catálogo")
+    return nomes
+
+
+def _baixar(
+    mercado: MercadoSteam,
+    nomes: Sequence[str],
+    appid: int,
+    treino: bool,
+    pasta: Path,
+    agora: datetime,
+    resumo: ResumoHistorico,
+) -> None:
+    """Baixa cada item para a pasta de espera, sem tocar no banco."""
+    for posicao, nome in enumerate(nomes):
+        try:
+            pontos = mercado.historico(appid, nome)
+        except ColetaInterrompidaError as erro:
+            resumo.interrupcao = erro
+            resumo.falhas.update((n, "não coletado") for n in nomes[posicao:])
+            return
+        except (httpx.HTTPError, ValueError) as erro:
+            resumo.falhas[nome] = f"{type(erro).__name__}: {erro}"
+            log.warning("%s: %s", nome, resumo.falhas[nome])
+            continue
+
+        serie = serie_diaria(0, pontos, agora)
+        if not serie:
+            resumo.falhas[nome] = "nenhuma venda antes de hoje"
+            continue
+        guardar(pasta, appid, HistoricoBaixado(nome, not treino, agora, pontos))
+        resumo.baixados += 1
+        log.info(
+            "%d/%d %s: %d dias (%s a %s)",
+            posicao + 1,
+            len(nomes),
+            nome,
+            len(serie),
+            serie[0].data,
+            serie[-1].data,
+        )
+
+
+def gravar_baixados(
+    sessao: Session,
+    pasta: Path,
+    appid: int,
+    resumo: ResumoHistorico,
+    pasta_horas: Path | None = None,
+    iniciada_em: datetime | None = None,
+    sobra: bool = False,
+) -> list[Item]:
+    """Envia ao banco tudo o que está na pasta de espera do jogo; devolve os itens gravados.
+
+    Cada lote é confirmado antes de os arquivos dele serem apagados: se a conexão cair no meio, o
+    que falta continua no PC. Com `sobra`, é o resto de uma coleta que não terminou, e a execução
+    fica como parcial.
+    """
+    gravados: list[Item] = []
     with registrar_execucao(sessao, TipoColeta.PRECOS) as execucao:
-        novos = _criar_os_que_faltam(sessao, somente, appid, ativo=not treino)
-        consulta = select(Item).where(Item.appid == appid).order_by(Item.id)
-        if somente:
-            consulta = consulta.where(Item.market_hash_name.in_(somente))
-        else:
-            consulta = consulta.where(Item.ativo)
-        itens = sessao.scalars(consulta).all()
-        if not itens:
-            raise ValueError("nenhum item ativo no catálogo")
-
-        for posicao, item in enumerate(itens):
-            try:
-                pontos = mercado.historico(item.appid, item.market_hash_name)
-            except ColetaInterrompidaError as erro:
-                if not resumo.itens_ok:
-                    # Nada gravado: a execução fica como falha, não como parcial.
-                    raise
-                resumo.interrompida_por = str(erro)
-                resumo.interrupcao = erro
-                resumo.falhas.update((i.market_hash_name, "não coletado") for i in itens[posicao:])
-                break
-            except (httpx.HTTPError, ValueError) as erro:
-                resumo.falhas[item.market_hash_name] = f"{type(erro).__name__}: {erro}"
-                log.warning("%s: %s", item.market_hash_name, resumo.falhas[item.market_hash_name])
-                continue
-
-            serie = serie_diaria(item.id, pontos, agora)
-            if not serie:
-                resumo.falhas[item.market_hash_name] = "nenhuma venda antes de hoje"
-                continue
-            substituir_serie(sessao, item.id, serie)
+        if iniciada_em:
+            execucao.iniciada_em = iniciada_em
+        for lote in batched(arquivos(pasta, appid), ITENS_POR_LOTE, strict=False):
+            baixados = [(arquivo, h) for arquivo in lote if (h := ler(arquivo))]
+            itens, criados = _itens_do_catalogo(sessao, [h for _, h in baixados], appid)
+            precos = [
+                preco
+                for _, h in baixados
+                for preco in serie_diaria(itens[h.market_hash_name].id, h.pontos, h.baixado_em)
+            ]
+            substituir_series(sessao, precos)
+            execucao.itens_novos = (execucao.itens_novos or 0) + criados
+            execucao.itens_ok = (execucao.itens_ok or 0) + len(baixados)
             sessao.commit()
-            if pasta_horas is not None:
-                try:
-                    guardar_horas(pasta_horas, item.appid, item.id, pontos, agora)
-                except OSError as erro:
-                    log.warning("%s: horas não gravadas (%s)", item.market_hash_name, erro)
-            resumo.itens_ok += 1
-            resumo.precos += len(serie)
-            log.info(
-                "%d/%d %s: %d dias (%s a %s)",
-                posicao + 1,
-                len(itens),
-                item.market_hash_name,
-                len(serie),
-                serie[0].data,
-                serie[-1].data,
-            )
 
-        for item in itens:
-            if item.id in novos and item.market_hash_name in resumo.falhas:
-                sessao.delete(item)
-                novos.discard(item.id)
-        if somente and not treino and not resumo.interrompida_por:
-            _buscar_icones(
-                mercado,
-                [i for i in itens if i.market_hash_name not in resumo.falhas],
-                imagens_cs2,
-                cores_cs2,
-            )
+            for arquivo, h in baixados:
+                if pasta_horas is not None:
+                    item_id = itens[h.market_hash_name].id
+                    try:
+                        guardar_horas(pasta_horas, appid, item_id, h.pontos, h.baixado_em)
+                    except OSError as erro:
+                        log.warning("%s: horas não gravadas (%s)", h.market_hash_name, erro)
+                apagar([arquivo])
+            resumo.itens_ok += len(baixados)
+            resumo.precos += len(precos)
+            gravados.extend(itens.values())
 
-        if not resumo.itens_ok:
-            raise ValueError(f"nenhum item coletado: {resumo.falhas}")
-        execucao.itens_ok = resumo.itens_ok
-        execucao.itens_novos = len(novos)
         for nome, motivo in resumo.falhas.items():
             anotar_falha(execucao, appid, nome, motivo)
-        execucao.erro = resumo.interrompida_por
+        if sobra:
+            execucao.erro = "sobra de uma coleta que não terminou, enviada na execução seguinte"
+        elif resumo.interrupcao:
+            execucao.erro = str(resumo.interrupcao)
+    log.info("%d itens gravados no banco", len(gravados))
+    return gravados
 
-    return resumo
+
+def _itens_do_catalogo(
+    sessao: Session, baixados: Sequence[HistoricoBaixado], appid: int
+) -> tuple[dict[str, Item], int]:
+    """Os itens do lote pelo nome, criando os que faltam; devolve também quantos criou."""
+    chaves = [(appid, h.market_hash_name) for h in baixados]
+    existentes = ja_no_catalogo(sessao, chaves)
+    # Sem nome de exibição melhor à mão, usa o do mercado; o catálogo pode trocá-lo depois.
+    faltando = [
+        ItemCatalogo(appid, h.market_hash_name, h.market_hash_name, ativo=h.ativo)
+        for h in baixados
+        if (appid, h.market_hash_name) not in existentes
+    ]
+    gravar_itens(sessao, faltando)
+    consulta = select(Item).where(
+        Item.appid == appid, Item.market_hash_name.in_([nome for _, nome in chaves])
+    )
+    return {item.market_hash_name: item for item in sessao.scalars(consulta)}, len(faltando)
+
+
+def _registrar_falha(abrir_sessao: AbrirSessao, erro: Exception) -> None:
+    """Deixa no log de execuções uma coleta que não baixou nada."""
+    try:
+        with abrir_sessao() as sessao, registrar_execucao(sessao, TipoColeta.PRECOS):
+            raise erro
+    except OperationalError as do_banco:
+        log.warning("falha não registrada, banco fora do ar: %s", _motivo(do_banco))
+    except type(erro):
+        pass
+
+
+def _motivo(erro: OperationalError) -> str:
+    """Só a mensagem do Postgres: o texto inteiro do SQLAlchemy leva o comando e os parâmetros."""
+    return str(erro.orig).strip().splitlines()[-1]
 
 
 def itens_pendentes(
@@ -261,21 +416,6 @@ def _buscar_icones(
             log.warning("%s: sem ícone (%s)", item.market_hash_name, erro)
 
 
-def _criar_os_que_faltam(
-    sessao: Session, nomes: Sequence[str], appid: int, ativo: bool = True
-) -> set[int]:
-    """Cria no catálogo os nomes que ainda não existem; devolve o id dos criados."""
-    chaves = {(appid, nome): None for nome in nomes}  # dict: sem repetir, na ordem dada
-    existentes = ja_no_catalogo(sessao, chaves)
-    # Sem nome de exibição melhor à mão, usa o do mercado; o catálogo pode trocá-lo depois.
-    faltando = [
-        ItemCatalogo(appid, nome, nome, ativo=ativo)
-        for _, nome in chaves
-        if (appid, nome) not in existentes
-    ]
-    return set(gravar_itens(sessao, faltando).values())
-
-
 def serie_diaria(item_id: int, pontos: Sequence[PontoHistorico], agora: datetime) -> list[PrecoDia]:
     """Um preço por dia, do primeiro dia com venda até ontem, no formato de tf2_historico.csv.
 
@@ -348,6 +488,16 @@ def _cores_do_csgo_api() -> dict[str, str]:
         return baixar_raridades(cliente)
 
 
+@contextmanager
+def _abrir_banco() -> Iterator[Session]:
+    """Sessão que fecha a conexão de verdade ao sair, em vez de guardá-la aberta no pool."""
+    try:
+        with SessionLocal() as sessao:
+            yield sessao
+    finally:
+        engine.dispose()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Regrava o histórico de preços pela Steam.")
     parser.add_argument(
@@ -355,6 +505,12 @@ def main() -> None:
         type=Path,
         default=pasta_padrao(),
         help="pasta dos pontos por hora (padrão: %%LOCALAPPDATA%%/Skinomics/horas)",
+    )
+    parser.add_argument(
+        "--pasta-espera",
+        type=Path,
+        default=pasta_de_espera(),
+        help="pasta do que falta mandar ao banco (padrão: %%LOCALAPPDATA%%/Skinomics/espera)",
     )
     parser.add_argument("--sem-horas", action="store_true", help="não guarda os pontos por hora")
     parser.add_argument(
@@ -411,26 +567,19 @@ def main() -> None:
 
     # Cabeçalho pronto em vez de `cookies=`: o valor já vem codificado (%7C) do navegador.
     cabecalho = {"Cookie": f"steamLoginSecure={cookie}"}
-    with httpx.Client(timeout=30, headers=cabecalho) as cliente, SessionLocal() as sessao:
-        if somente and not args.treino and (ativados := ativar_itens(sessao, somente, args.appid)):
-            print(f"{ativados} itens de treino passaram a aparecer no site.", flush=True)
-        if args.pendentes:
-            ontem = datetime.now(UTC).date() - timedelta(days=1)
-            somente = itens_pendentes(sessao, ontem, somente, args.appid)
-            if not somente:
-                print("Nada a coletar: todos os itens já estão em dia.")
-                return
-            print(f"{len(somente)} itens pendentes.", flush=True)
+    with httpx.Client(timeout=30, headers=cabecalho) as cliente:
         mercado = MercadoSteam(
             cliente, moeda=args.moeda, intervalo=args.intervalo, variacao=args.variacao
         )
         try:
-            resumo = baixar_historico(
-                sessao,
+            resumo = coletar(
+                _abrir_banco,
                 mercado,
+                args.pasta_espera,
                 somente=somente,
                 appid=args.appid,
                 treino=args.treino,
+                pendentes=args.pendentes,
                 pasta_horas=None if args.sem_horas else args.pasta_horas,
                 imagens_cs2=_imagens_do_csgo_api if args.appid == CS2 else None,
                 cores_cs2=_cores_do_csgo_api if args.appid == CS2 else None,
@@ -439,12 +588,22 @@ def main() -> None:
             print(f"Coleta interrompida antes do primeiro item: {erro}")
             sys.exit(_codigo_de_saida(erro))
 
+    # O coleta_diaria.ps1 lê estas duas primeiras frases.
+    if not (resumo.baixados or resumo.itens_ok or resumo.falhas or resumo.banco_fora):
+        print("Nada a coletar: todos os itens já estão em dia.")
+        return
     print(f"{resumo.itens_ok} itens e {resumo.precos} preços diários gravados.")
     for nome, motivo in resumo.falhas.items():
         print(f"  falhou ({motivo}): {nome}")
     if resumo.interrupcao:
-        print(f"Coleta interrompida: {resumo.interrompida_por}")
-        sys.exit(_codigo_de_saida(resumo.interrupcao))
+        print(f"Coleta interrompida: {resumo.interrupcao}")
+    if resumo.banco_fora:
+        print("Banco fora do ar: o que foi baixado ficou no PC e vai na próxima execução.")
+    codigo = _codigo_de_saida(resumo.interrupcao) if resumo.interrupcao else 0
+    # O cookie vencido (11) vem antes: é o único que precisa de alguém.
+    if resumo.banco_fora and codigo != 11:
+        codigo = 12
+    sys.exit(codigo)
 
 
 def _codigo_de_saida(erro: ColetaInterrompidaError) -> int:
