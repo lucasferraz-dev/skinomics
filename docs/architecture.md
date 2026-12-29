@@ -67,6 +67,7 @@ Módulos em `backend/app/coleta/`:
 - `historico_steam`: regrava a série diária de cada item a partir do `pricehistory` da Steam. Usa
   o cookie de uma conta em USD e confere a moeda. Com `--pendentes`, só pede os itens cuja série
   ainda não chega a ontem, e assim uma coleta interrompida continua de onde parou.
+- `espera`: guarda no PC o que já foi baixado, para o banco abrir só no começo e no fim da coleta.
 - `catalogo_steam`: acrescenta ao catálogo itens populares de TF2 acima de um preço mínimo.
 - `importar_csv`: carrega o histórico piloto (`tf2_historico.csv`).
 - `icones_cs2`: busca a imagem e a raridade dos itens do CS2 no catálogo público CSGO-API.

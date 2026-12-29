@@ -23,6 +23,17 @@ minutos e os 21 de CS2 mais uns 13. O CS2 só roda se o TF2 terminou bem: se a S
 ou o cookie venceu, ele fica para a próxima vez também. Tudo roda em segundo plano, sem abrir janela. Ela roda do IP de casa de propósito: IPs de nuvem
 (GitHub Actions, Render) levam bloqueio (HTTP 429) da Steam quase na hora.
 
+## O banco só abre no começo e no fim
+
+O Neon gratuito cobra pelo tempo que o banco passa acordado, e a coleta leva horas. Por isso ela abre
+o banco no começo, para ver o que falta, e fecha. Cada item baixado espera num arquivo em
+`%LOCALAPPDATA%\Skinomics\espera\<appid>`, e no fim tudo vai para o banco de uma vez, em poucos
+minutos. Só são gravados os dias que mudaram.
+
+Se o PC desligar no meio ou o banco não responder, os arquivos ficam na pasta e a próxima coleta os
+envia antes de pedir qualquer coisa à Steam. Não apague essa pasta. Os preços do dia aparecem no site
+só quando a coleta termina, não item por item.
+
 ## Como saber se está funcionando
 
 Cada dia tem um log em `%LOCALAPPDATA%\Skinomics\logs\coleta-AAAA-MM-DD.log` (cole esse caminho no
@@ -42,6 +53,7 @@ notificação, está tudo certo.
 | a Steam pediu uma pausa | Bloqueio temporário por excesso de pedidos (429) | Nada. O resto é coletado na próxima vez. |
 | atualize o cookie da Steam | O `steamLoginSecure` venceu, ou a conta não está em dólar | Trocar o cookie (abaixo) |
 | a coleta falhou | Erro inesperado | Ler o log do dia |
+| o banco não respondeu | O Neon recusou a conexão (cota do mês esgotada, por exemplo) | Conferir a cota no painel do Neon. O que baixou está no PC e vai na próxima vez. |
 | as previsões falharam | Os preços entraram, a previsão não | Ler o log do dia; rodar `ml.worker --once` à mão |
 | os alertas falharam | Os preços entraram, os alertas não foram conferidos | Ler o log do dia; rodar `uv run python -m app.servicos.alertas` em `backend` |
 
@@ -111,7 +123,7 @@ uv run python -m app.coleta.historico_steam --appid 730 --treino --moeda USD --p
     --arquivo app/coleta/itens_cs2_treino.txt --intervalo 35 --variacao 15
 ```
 
-São uns 45 segundos por item (500 itens, umas 6 horas). Cada item fica gravado assim que baixa,
+São uns 45 segundos por item (500 itens, umas 6 horas). Cada item fica guardado no PC assim que baixa,
 então dá para dividir em várias noites: com `--pendentes`, a próxima execução continua de onde parou.
 
 ## Pôr itens novos no site

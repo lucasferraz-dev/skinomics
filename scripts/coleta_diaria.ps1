@@ -77,8 +77,8 @@ function Mostrar-Aviso([string]$titulo, [string]$texto) {
     }
 }
 
-# Impede o Windows de suspender no meio: o Python só grava no banco quando termina, então uma
-# coleta cortada no meio perde tudo.
+# Impede o Windows de suspender no meio. O que já baixou fica guardado no PC, mas só vai para o banco
+# no fim da coleta (ou no começo da próxima).
 function Manter-Acordado([bool]$ligado) {
     try {
         if (-not ("Skinomics.Energia" -as [type])) {
@@ -103,7 +103,7 @@ $Host.UI.RawUI.WindowTitle = "Skinomics: coleta de preços (não feche)"
 Write-Host ""
 Write-Host "Skinomics está baixando os preços do dia na Steam." -ForegroundColor Green
 Write-Host "Com uns 690 itens leva de 7 a 8 horas. Se fechar esta janela, a coleta para, mas o que"
-Write-Host "já baixou fica gravado e a próxima continua dali. Ela fecha sozinha quando terminar."
+Write-Host "já baixou fica guardado no PC e a próxima continua dali. Ela fecha sozinha quando terminar."
 Write-Host "Log completo: $log"
 Write-Host ""
 
@@ -132,8 +132,8 @@ try {
     $emDia = ($saida | Select-String -Pattern "^Nada a coletar") -ne $null
 
     # Depois o CS2, com a lista dele. Só se o TF2 terminou bem: com 429 ou cookie vencido, o CS2
-    # bateria no mesmo IP e no mesmo cookie.
-    if ($codigo -eq 0) {
+    # bateria no mesmo IP e no mesmo cookie. Banco fora do ar (12) não impede: o CS2 também fica no PC.
+    if ($codigo -eq 0 -or $codigo -eq 12) {
         Escrever-Log "coletando os itens de CS2"
         Push-Location (Join-Path $raiz "backend")
         try {
@@ -144,8 +144,8 @@ try {
             Pop-Location
         }
         $saida = @($saida) + @($resultado.Saida)
-        $codigo = $resultado.Codigo
-        Escrever-Log "coleta do CS2 terminou com código $codigo"
+        Escrever-Log "coleta do CS2 terminou com código $($resultado.Codigo)"
+        if ($resultado.Codigo -ne 0) { $codigo = $resultado.Codigo }
         $gravadosCs2 = $resultado.Saida | Select-String -Pattern "^(\d+) itens e (\d+) preços" | Select-Object -First 1
         if ($gravadosCs2) { $itensGravados += [int]$gravadosCs2.Matches[0].Groups[1].Value }
         $emDia = $emDia -and (($resultado.Saida | Select-String -Pattern "^Nada a coletar") -ne $null)
@@ -163,6 +163,10 @@ try {
         11 {
             Escrever-Log "resultado: a Steam não aceitou o cookie. Troque SKINOMICS_STEAM_LOGIN_SECURE no backend\.env (passo a passo em docs\coleta-diaria.md)."
             Mostrar-Aviso "Skinomics: atualize o cookie da Steam" "O steamLoginSecure venceu (ou a conta está em outra moeda). Troque SKINOMICS_STEAM_LOGIN_SECURE no backend\.env."
+        }
+        12 {
+            Escrever-Log "resultado: o banco não respondeu. Os preços baixados ficaram no PC e vão para o banco na próxima vez."
+            Mostrar-Aviso "Skinomics: o banco não respondeu" "Os preços baixados ficaram no PC e vão na próxima coleta. Confira a cota do Neon."
         }
         default {
             $motivo = Ultimo-Motivo $saida

@@ -4,6 +4,8 @@
 
 ### Corrigido
 
+- Coleta diária não mantém mais o banco acordado por 7 a 8 horas: baixa tudo para o PC e grava no fim, de uma vez, só os dias que mudaram. Se o banco não responder ou o PC desligar, nada se perde: a próxima coleta envia o que ficou.
+- Health check do Render documentado como `/health`: o `/health/ready` consulta o banco a cada poucos segundos e não deixa o Neon dormir.
 - Item sem venda de verdade há mais de 30 dias não aparece mais com preço "de hoje". A API ganhou `data_ultima_venda` em `/itens` e na previsão; o card mostra "Sem venda desde ...", a página do item avisa que o preço é a última venda repetida, a previsão fica indisponível (`motivo: sem_venda_recente`) em vez de repetir o preço, o item sai do ranking de Oportunidades e o texto de SEO não diz mais "custa". Caso real: AWP | Medusa (MW) mostrava US$ 1.998,65 com a última venda em 24/08/2024. Índice parcial novo em `preco_diario` para achar a última venda rápido.
 - Placar mede o que a previsão promete: o preço real agora é a média da janela em volta da data-alvo (a mesma "Preço médio estimado" da página do item), não o preço de um dia só, e a previsão só entra quando a janela inteira tem preço. Previsões feitas sobre um preço-base que a coleta corrigiu depois (o bug que gravou reais no lugar de dólares em out/2026) ficam de fora e são contadas. Ao lado do acerto de direção do site (sobe, cai ou fica, com 1%), o placar mostra a régua do teste do treino (só sobe ou cai), para os dois poderem ser comparados; na Transparência da landing, os números do teste ganharam ao lado os das previsões de 7 dias que já venceram. Com os dados de 28/12/2026: direção 65% na régua do teste (o teste dizia 65% no CS2 e 74% no TF2) e faixa de 80% acertando 64%, abaixo do prometido.
 

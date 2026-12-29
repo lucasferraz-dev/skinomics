@@ -3,8 +3,10 @@ from dataclasses import asdict, dataclass
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import delete, func, select, tuple_
+import psycopg
+from sqlalchemy import func, select, text, tuple_
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app.models import Item, PrecoDiario
@@ -83,7 +85,58 @@ def gravar_precos(sessao: Session, precos: Sequence[PrecoDia]) -> None:
         sessao.execute(comando, [asdict(preco) for preco in lote])
 
 
-def substituir_serie(sessao: Session, item_id: int, precos: Sequence[PrecoDia]) -> None:
-    """Troca a série inteira do item: um dia que a fonte nova não tem não sobra da antiga."""
-    sessao.execute(delete(PrecoDiario).where(PrecoDiario.item_id == item_id))
-    gravar_precos(sessao, precos)
+def substituir_series(sessao: Session, precos: Sequence[PrecoDia]) -> None:
+    """Troca a série inteira de cada item de `precos`, mexendo só no que mudou.
+
+    Um dia que a fonte nova não tem não sobra da antiga. Um dia que continua igual não é regravado:
+    a Steam devolve a série toda, mas de um dia para o outro só o último costuma mudar, e regravar
+    um milhão de linhas por dia gasta tempo e espaço do banco à toa.
+    """
+    if not precos:
+        return
+    # A tabela temporária é da conexão; o truncate cobre uma transação que grave mais de um lote.
+    sessao.execute(
+        text(
+            "CREATE TEMP TABLE IF NOT EXISTS serie_nova (LIKE preco_diario INCLUDING DEFAULTS)"
+            " ON COMMIT DROP"
+        )
+    )
+    sessao.execute(text("TRUNCATE serie_nova"))
+    copiar = "COPY serie_nova (item_id, data, preco, volume, preenchido, coletado_em) FROM STDIN"
+    conexao = sessao.connection()
+    try:
+        with (
+            conexao.connection.driver_connection.cursor() as cursor,
+            cursor.copy(copiar) as copia,
+        ):
+            for p in precos:
+                copia.write_row((p.item_id, p.data, p.preco, p.volume, p.preenchido, p.coletado_em))
+    except psycopg.OperationalError as erro:
+        # O COPY vai direto ao driver, então o SQLAlchemy não vê que a conexão caiu: aqui ela é
+        # descartada e o erro sai com o mesmo tipo dos outros comandos.
+        conexao.invalidate(erro)
+        raise OperationalError(copiar, None, erro) from erro
+    sessao.execute(text("ANALYZE serie_nova"))
+    sessao.execute(
+        text("""
+            DELETE FROM preco_diario p
+            WHERE p.item_id IN (SELECT DISTINCT item_id FROM serie_nova)
+              AND NOT EXISTS (
+                  SELECT 1 FROM serie_nova n WHERE n.item_id = p.item_id AND n.data = p.data
+              )
+        """)
+    )
+    # Um dia gravado antes de terminar fica com a data de coleta nova, mesmo com o preço igual: as
+    # consultas só contam o dia coletado depois que ele acabou.
+    sessao.execute(
+        text("""
+            INSERT INTO preco_diario AS p (item_id, data, preco, volume, preenchido, coletado_em)
+            SELECT item_id, data, preco, volume, preenchido, coletado_em FROM serie_nova
+            ON CONFLICT (item_id, data) DO UPDATE SET
+                preco = excluded.preco, volume = excluded.volume,
+                preenchido = excluded.preenchido, coletado_em = excluded.coletado_em
+            WHERE (p.preco, p.volume, p.preenchido)
+                  IS DISTINCT FROM (excluded.preco, excluded.volume, excluded.preenchido)
+               OR (p.coletado_em AT TIME ZONE 'UTC')::date <= p.data
+        """)
+    )
