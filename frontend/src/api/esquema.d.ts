@@ -72,7 +72,11 @@ export interface paths {
         get: operations["usuario_logado_auth_eu_get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Apagar Conta
+         * @description Apaga a conta e tudo o que é dela: sessões, Minha lista, alertas e Meus itens. Não volta.
+         */
+        delete: operations["apagar_conta_auth_eu_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -208,6 +212,51 @@ export interface paths {
         post?: never;
         /** Deixar De Acompanhar */
         delete: operations["deixar_de_acompanhar_minha_lista__item_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meus-itens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar
+         * @description Compras do usuário logado, as mais recentes primeiro, com a soma das que têm preço.
+         */
+        get: operations["listar_meus_itens_get"];
+        put?: never;
+        /**
+         * Criar
+         * @description Registra uma compra. O mesmo item pode ter várias, cada uma com o seu preço.
+         */
+        post: operations["criar_meus_itens_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meus-itens/{posicao_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Editar
+         * @description Troca os dados da compra; o item não muda.
+         */
+        put: operations["editar_meus_itens__posicao_id__put"];
+        post?: never;
+        /** Remover */
+        delete: operations["remover_meus_itens__posicao_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -399,6 +448,24 @@ export interface components {
          * @enum {string}
          */
         CondicaoAlerta: "abaixo" | "acima";
+        /** DadosPosicao */
+        DadosPosicao: {
+            /** Quantidade */
+            quantidade: number;
+            /**
+             * Valor Pago
+             * @description Por unidade, na moeda informada; 0 para item que não custou nada
+             */
+            valor_pago: number;
+            moeda: components["schemas"]["Moeda"];
+            /**
+             * Cotacao
+             * @description Reais por dólar usados na conversão; obrigatória em BRL, vazia em USD
+             */
+            cotacao?: number | null;
+            /** Data Compra */
+            data_compra?: string | null;
+        };
         /**
          * Direcao
          * @enum {string}
@@ -519,6 +586,18 @@ export interface components {
              */
             data_ultima_venda?: string | null;
         };
+        /** MeusItens */
+        MeusItens: {
+            /** Posicoes */
+            posicoes: components["schemas"]["PosicaoResumo"][];
+            totais: components["schemas"]["TotaisPosicoes"];
+            /**
+             * Moeda
+             * @default USD
+             * @constant
+             */
+            moeda: "USD";
+        };
         /**
          * ModeloAtivoResumo
          * @description Modelo publicado de um jogo num horizonte, com as métricas do seu teste temporal.
@@ -559,6 +638,11 @@ export interface components {
             cobertura_intervalo?: number | null;
         };
         /**
+         * Moeda
+         * @enum {string}
+         */
+        Moeda: "USD" | "BRL";
+        /**
          * MudancaAlerta
          * @description Trocar o alvo ou reativar um alerta disparado o arma de novo; `ativo` pausa e retoma.
          */
@@ -567,6 +651,26 @@ export interface components {
             preco_alvo?: number | null;
             /** Ativo */
             ativo?: boolean | null;
+        };
+        /** NovaPosicao */
+        NovaPosicao: {
+            /** Quantidade */
+            quantidade: number;
+            /**
+             * Valor Pago
+             * @description Por unidade, na moeda informada; 0 para item que não custou nada
+             */
+            valor_pago: number;
+            moeda: components["schemas"]["Moeda"];
+            /**
+             * Cotacao
+             * @description Reais por dólar usados na conversão; obrigatória em BRL, vazia em USD
+             */
+            cotacao?: number | null;
+            /** Data Compra */
+            data_compra?: string | null;
+            /** Item Id */
+            item_id: number;
         };
         /** NovoAlerta */
         NovoAlerta: {
@@ -741,6 +845,60 @@ export interface components {
              */
             preenchido: boolean;
         };
+        /** PosicaoResumo */
+        PosicaoResumo: {
+            /** Id */
+            id: number;
+            item: components["schemas"]["ItemResumo"];
+            /** Quantidade */
+            quantidade: number;
+            /**
+             * Valor Pago
+             * @description Por unidade, na moeda digitada
+             */
+            valor_pago: number;
+            moeda: components["schemas"]["Moeda"];
+            /** Cotacao */
+            cotacao: number | null;
+            /**
+             * Valor Pago Usd
+             * @description Por unidade, em USD: a base das contas
+             */
+            valor_pago_usd: number;
+            /** Data Compra */
+            data_compra: string | null;
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
+            /**
+             * Preco Equilibrio
+             * @description Preço de venda, por unidade, que devolve o que foi pago depois da taxa
+             */
+            preco_equilibrio: number;
+            /**
+             * Situacao Preco
+             * @description sem_venda: nenhuma venda nos últimos 30 dias, então não há preço de hoje
+             * @enum {string}
+             */
+            situacao_preco: "ok" | "sem_venda" | "sem_preco";
+            /** Pago */
+            pago: number;
+            /** Valor Agora */
+            valor_agora: number | null;
+            /**
+             * Liquido
+             * @description Soma do que sobra em cada venda, sem as taxas
+             */
+            liquido: number | null;
+            /**
+             * Resultado
+             * @description Líquido menos pago
+             */
+            resultado: number | null;
+            previsao: components["schemas"]["PrevisaoPosicao"];
+        };
         /** PrevisaoConferida */
         PrevisaoConferida: {
             /** Item Id */
@@ -871,6 +1029,39 @@ export interface components {
              */
             data_ultima_venda?: string | null;
         };
+        /**
+         * PrevisaoPosicao
+         * @description O que a tela precisa da previsão de 7 dias; a completa fica em /itens/{id}/previsao.
+         */
+        PrevisaoPosicao: {
+            /** Disponivel */
+            disponivel: boolean;
+            /** Data Base */
+            data_base?: string | null;
+            /** Data Alvo */
+            data_alvo?: string | null;
+            /** Preco Base */
+            preco_base?: number | null;
+            /** Preco Previsto */
+            preco_previsto?: number | null;
+            /**
+             * Intervalo Inferior
+             * @description Faixa de 80% deste item, em USD
+             */
+            intervalo_inferior?: number | null;
+            /** Intervalo Superior */
+            intervalo_superior?: number | null;
+            /**
+             * Incerteza Elevada
+             * @default false
+             */
+            incerteza_elevada: boolean;
+            /**
+             * Desatualizada
+             * @default false
+             */
+            desatualizada: boolean;
+        };
         /** RankingOportunidades */
         RankingOportunidades: {
             /** Itens */
@@ -932,6 +1123,44 @@ export interface components {
              * @default 0
              */
             dentro_da_faixa: number;
+        };
+        /**
+         * TotaisPosicoes
+         * @description Somas em USD, só das compras cujo item tem preço de hoje: assim pago e valor comparam.
+         */
+        TotaisPosicoes: {
+            /** Compras */
+            compras: number;
+            /** Contadas */
+            contadas: number;
+            /**
+             * Sem Venda
+             * @description Fora da soma: item sem venda nos últimos 30 dias
+             */
+            sem_venda: number;
+            /**
+             * Sem Preco
+             * @description Fora da soma: item ainda sem preço coletado
+             */
+            sem_preco: number;
+            /**
+             * Pago Fora
+             * @description Quanto custaram as compras que ficaram fora da soma
+             */
+            pago_fora: number;
+            /**
+             * Vende Pouco
+             * @description Na soma, mas o item vende pouco e o preço é incerto
+             */
+            vende_pouco: number;
+            /** Pago */
+            pago: number;
+            /** Valor Agora */
+            valor_agora: number;
+            /** Liquido */
+            liquido: number;
+            /** Resultado */
+            resultado: number;
         };
         /** UsuarioAtual */
         UsuarioAtual: {
@@ -1055,6 +1284,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["UsuarioAtual"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apagar_conta_auth_eu_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                skinomics_sessao?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -1304,6 +1562,140 @@ export interface operations {
             header?: never;
             path: {
                 item_id: number;
+            };
+            cookie?: {
+                skinomics_sessao?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_meus_itens_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                skinomics_sessao?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeusItens"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    criar_meus_itens_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                skinomics_sessao?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovaPosicao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosicaoResumo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    editar_meus_itens__posicao_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                posicao_id: number;
+            };
+            cookie?: {
+                skinomics_sessao?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DadosPosicao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosicaoResumo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remover_meus_itens__posicao_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                posicao_id: number;
             };
             cookie?: {
                 skinomics_sessao?: string | null;

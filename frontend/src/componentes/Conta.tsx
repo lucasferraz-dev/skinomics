@@ -1,8 +1,8 @@
 import { t } from "../lib/idioma";
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
+import { useEffect, useId, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router";
 
-import { type UsuarioAtual, useSair, useUsuario } from "../api/auth";
+import { type UsuarioAtual, useApagarConta, useSair, useUsuario } from "../api/auth";
 import { LuzBotao } from "./Basicos";
 import { IconeConta } from "./IconesAnimados";
 
@@ -60,11 +60,14 @@ export function MenuConta({ redondo = false }: { redondo?: boolean }) {
 
 function MenuUsuario({ usuario, redondo }: { usuario: UsuarioAtual; redondo: boolean }) {
   const [aberto, setAberto] = useState(false);
+  const [apagando, setApagando] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
+  const botao = useRef<HTMLButtonElement>(null);
   const sair = useSair();
 
   useEffect(() => {
-    if (!aberto) return;
+    // Fechou no meio da confirmação: da próxima vez abre no menu normal.
+    if (!aberto) return setApagando(false);
     const fecharFora = (evento: MouseEvent) => {
       if (!raiz.current?.contains(evento.target as Node)) setAberto(false);
     };
@@ -82,6 +85,7 @@ function MenuUsuario({ usuario, redondo }: { usuario: UsuarioAtual; redondo: boo
   return (
     <div ref={raiz} className="relative">
       <button
+        ref={botao}
         type="button"
         onClick={() => setAberto(!aberto)}
         aria-expanded={aberto}
@@ -98,7 +102,11 @@ function MenuUsuario({ usuario, redondo }: { usuario: UsuarioAtual; redondo: boo
         </svg>}
       </button>
 
-      {aberto && (
+      {aberto && apagando && <ConfirmarApagar aoCancelar={() => {
+        setApagando(false);
+        botao.current?.focus();
+      }} />}
+      {aberto && !apagando && (
         <div role="menu" className="absolute right-0 z-20 mt-2 w-64 rounded-vitrine border border-bloco-borda bg-bloco p-1.5 shadow-2xl shadow-black/50 transition-[opacity,translate] duration-200 starting:-translate-y-1 starting:opacity-0">
           <div className="flex items-center gap-3 rounded-xl bg-bloco-alto px-3 py-3">
             <AvatarSteam usuario={usuario} tamanho={36} redondo={redondo} />
@@ -126,9 +134,60 @@ function MenuUsuario({ usuario, redondo }: { usuario: UsuarioAtual; redondo: boo
             >
               {sair.isPending ? t("Saindo…", "Signing out…") : t("Sair", "Sign out")}
             </button>
+            <button
+              role="menuitem"
+              type="button"
+              onClick={() => setApagando(true)}
+              className={`${opcao} text-apagado hover:text-queda`}
+            >
+              {t("Apagar meus dados…", "Delete my data…")}
+            </button>
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** No lugar do menu: diz o que some antes de apagar. O foco começa em Cancelar, a saída sem estrago. */
+function ConfirmarApagar({ aoCancelar }: { aoCancelar: () => void }) {
+  const apagar = useApagarConta();
+  const navegar = useNavigate();
+  const id = useId();
+
+  return (
+    <div
+      role="alertdialog"
+      aria-labelledby={`${id}-titulo`}
+      aria-describedby={`${id}-texto`}
+      className="absolute right-0 z-20 mt-2 w-72 space-y-4 rounded-vitrine border border-bloco-borda bg-bloco p-5 shadow-2xl shadow-black/50"
+    >
+      <p id={`${id}-titulo`} className="text-base leading-tight titulo">{t("Apagar sua conta?", "Delete your account?")}</p>
+      <div id={`${id}-texto`} className="space-y-2 text-sm leading-relaxed text-suave">
+        <p>
+          {t(
+            "Some do Skinomics: seu perfil, a Minha lista, os alertas e os Meus itens. Você sai em todos os aparelhos.",
+            "This removes from Skinomics: your profile, My list, your alerts and My items. You're signed out on every device.",
+          )}
+        </p>
+        <p>{t("Não dá para desfazer. Sua conta na Steam não muda.", "This can't be undone. Your Steam account doesn't change.")}</p>
+      </div>
+      {apagar.isError && (
+        <p role="alert" className="text-xs text-queda">{t("Não deu para apagar. Tente de novo.", "Couldn't delete. Try again.")}</p>
+      )}
+      <div className="grid gap-2">
+        <button
+          type="button"
+          onClick={() => apagar.mutate(undefined, { onSuccess: () => navegar("/entrar?conta=apagada") })}
+          disabled={apagar.isPending}
+          className="cursor-pointer rounded-2xl border border-queda/40 bg-queda/10 px-4 py-2.5 text-sm text-queda transition-colors hover:bg-queda/20 disabled:opacity-50"
+        >
+          {apagar.isPending ? t("Apagando…", "Deleting…") : t("Apagar tudo", "Delete everything")}
+        </button>
+        <button type="button" autoFocus onClick={aoCancelar} disabled={apagar.isPending} className="cursor-pointer rounded-2xl bg-bloco-alto px-4 py-2.5 text-sm transition-colors hover:text-destaque">
+          {t("Cancelar", "Cancel")}
+        </button>
+      </div>
     </div>
   );
 }

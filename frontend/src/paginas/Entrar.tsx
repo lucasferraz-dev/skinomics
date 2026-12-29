@@ -10,7 +10,8 @@ const O_QUE_LEMOS = () =>
   [
     [t("Lemos", "We read"), t("Seu SteamID e o perfil público: nome e avatar.", "Your SteamID and public profile: name and avatar.")],
     [t("Não vemos", "We don't see"), t("Sua senha, e-mail ou carteira. O login acontece na própria Steam.", "Your password, e-mail or wallet. You sign in on Steam itself.")],
-    [t("Para quê", "What for"), t("Guardar sua lista de acompanhamento, seus alertas e, depois, ler seu inventário.", "To keep your follow list and your alerts and, later, read your inventory.")],
+    [t("Para quê", "What for"), t("Guardar sua lista de acompanhamento, seus alertas, os itens que você registrar e, depois, ler seu inventário.", "To keep your follow list, your alerts, the items you add and, later, read your inventory.")],
+    [t("Apagar", "Delete"), t("No menu da sua conta, a qualquer momento.", "From your account menu, at any time.")],
   ] as const;
 
 export function Entrar() {
@@ -41,6 +42,12 @@ export function Entrar() {
           {falhou && (
             <p role="alert" className="rounded-2xl border border-queda/30 bg-queda/10 px-4 py-3 text-sm text-queda">
               {t("Não foi possível entrar com a Steam. Tente de novo em instantes.", "Couldn't sign in with Steam. Try again in a moment.")}
+            </p>
+          )}
+
+          {parametros.get("conta") === "apagada" && (
+            <p role="status" className="rounded-2xl border border-bloco-borda bg-bloco-alto px-4 py-3 text-sm">
+              {t("Sua conta e seus dados foram apagados do Skinomics.", "Your account and data were deleted from Skinomics.")}
             </p>
           )}
 

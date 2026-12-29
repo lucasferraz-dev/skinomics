@@ -62,6 +62,16 @@
         "descricao": "The items you follow, with today's price and how much they changed since you added them."
       }
     },
+    "/meus-itens": {
+      "pt": {
+        "titulo": "Meus itens | Skinomics",
+        "descricao": "Os itens de CS2 e TF2 que você tem, quanto pagou e quanto receberia vendendo hoje, já sem a taxa da Steam."
+      },
+      "en": {
+        "titulo": "My items | Skinomics",
+        "descricao": "The CS2 and TF2 items you own, what you paid and what you would receive selling today, after the Steam fee."
+      }
+    },
     "/entrar": {
       "pt": {
         "titulo": "Entrar com a Steam | Skinomics",

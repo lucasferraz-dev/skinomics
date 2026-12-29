@@ -10,6 +10,7 @@ import { CardItem } from "../componentes/CardItem";
 import { CompraOuEspera } from "../componentes/CompraOuEspera";
 import { ChaveirosDoItem } from "../componentes/chaveiro/Chaveiro";
 import { IconeTema } from "../componentes/chaveiro/IconeTema";
+import { BotaoTenhoItem } from "../componentes/meusItens/BotaoTenhoItem";
 import { categoriaDoItem, nomeDoTema, temasDoItem } from "../componentes/chaveiro/temas";
 import { GraficoHistorico } from "../componentes/GraficoHistorico";
 import { ItemGiravel } from "../componentes/ItemGiravel";
@@ -263,6 +264,7 @@ function Hero({ item, medalha }: { item: ItemResumo; medalha?: Parameters<typeof
           <div data-tour="item-acompanhar" className="flex flex-wrap items-start gap-3">
             <BotaoAcompanhar itemId={item.id} />
             <BotaoCriarAlerta item={item} faixa={faixa} />
+            <BotaoTenhoItem itemId={item.id} />
             <a
               href={urlSteam}
               target="_blank"

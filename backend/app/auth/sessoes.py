@@ -53,3 +53,20 @@ def usuario_da_sessao(sessao: Session, token: str) -> Usuario | None:
 def sair(sessao: Session, token: str) -> None:
     sessao.execute(delete(SessaoLogin).where(SessaoLogin.token_hash == _hash(token)))
     sessao.commit()
+
+
+class ContaApagadaError(Exception):
+    """A conta sumiu (apagada em outra aba) depois que a sessão deste pedido foi conferida."""
+
+
+def travar_usuario(sessao: Session, usuario_id: int) -> None:
+    """Segura a linha do usuário até o commit, para dois pedidos juntos não furarem um limite."""
+    travado = sessao.scalar(select(Usuario.id).where(Usuario.id == usuario_id).with_for_update())
+    if travado is None:
+        raise ContaApagadaError
+
+
+def apagar_conta(sessao: Session, usuario_id: int) -> None:
+    """Apaga o usuário; sessões, lista, alertas e compras vão junto pelo ON DELETE CASCADE."""
+    sessao.execute(delete(Usuario).where(Usuario.id == usuario_id))
+    sessao.commit()

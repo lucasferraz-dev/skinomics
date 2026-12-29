@@ -3,9 +3,10 @@ import { Link } from "react-router";
 
 import { type Alerta, quantoFalta, useAlertas, useAtualizarAlerta, useRemoverAlerta } from "../api/alertas";
 import { useUsuario } from "../api/auth";
-import { type ItemResumo, useItens } from "../api/itens";
+import type { ItemResumo } from "../api/itens";
 import { FormAlerta, IconeSino } from "../componentes/alertas/CriarAlerta";
 import { Carregando, MensagemErro, Rotulo } from "../componentes/Basicos";
+import { CampoBuscaItem, Miniatura, ResultadoBuscaItem } from "../componentes/BuscaItem";
 import { ChaveirosDoItem } from "../componentes/chaveiro/Chaveiro";
 import { categoriaDoItem, nomeDoTema } from "../componentes/chaveiro/temas";
 import { analiseDosAlertas } from "../componentes/mascote/analise";
@@ -121,19 +122,6 @@ function Vitrine({ item, proporcao = "aspect-[16/10]", children }: { item: Pick<
   );
 }
 
-/** Miniatura do item com o fundo de raridade (brilho, retícula e o traço embaixo). */
-function Miniatura({ item, tamanho = "size-12" }: { item: Pick<ItemResumo, "icon_url" | "nome" | "appid" | "raridade">; tamanho?: string }) {
-  return (
-    <VitrineRaridade cor={corDaRaridade(item)} className={`shrink-0 rounded-2xl! ${tamanho}`}>
-      {item.icon_url ? (
-        <img src={`${item.icon_url}/96fx96f`} alt="" className="absolute inset-[12%] size-[76%] object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.6)]" />
-      ) : (
-        <span className="absolute inset-0 grid place-items-center font-mono text-xs text-apagado">{item.nome.slice(0, 2).toUpperCase()}</span>
-      )}
-    </VitrineRaridade>
-  );
-}
-
 /** Um número do resumo, no seu próprio bloco. */
 function BlocoNumero({ rotulo, valor, acende = false }: { rotulo: string; valor: number; acende?: boolean }) {
   return (
@@ -177,60 +165,21 @@ function NovoAlerta() {
   const [escolhido, setEscolhido] = useState<ItemResumo | null>(null);
   const [criado, setCriado] = useState<string | null>(null);
   const cardEscolhido = useRef<HTMLDivElement>(null);
-  // Sem busca, os mais negociados: são os que mais gente quer vigiar.
-  const { data, isFetching } = useItens(
-    busca.trim() ? { busca: busca.trim(), por_pagina: 8 } : { ordenar: "volume_7d", direcao: "desc", por_pagina: 8 },
-  );
 
   return (
     // pb: com um item escolhido, os chaveiros dele pendem embaixo do card do preço-alvo.
     <div data-tour="alerta-novo" className={`grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] ${escolhido ? "pb-24" : ""}`}>
       <Terminal rotulo={<Rotulo destaque>{busca.trim() ? t("Resultado da busca", "Search results") : t("Mais negociados", "Most traded")}</Rotulo>}>
         <div className="space-y-4 px-3 pb-3">
-          <div className="flex items-center gap-2.5 rounded-2xl border border-bloco-borda bg-fundo/60 px-4 transition-colors focus-within:border-destaque/60 focus-within:ring-2 focus-within:ring-destaque/15">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-apagado)" strokeWidth="1.9" strokeLinecap="round" aria-hidden>
-              <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" />
-            </svg>
-            <input
-              type="search"
-              value={busca}
-              onChange={(evento) => setBusca(evento.target.value)}
-              placeholder={t("Buscar item pelo nome…", "Search an item by name…")}
-              aria-label={t("Buscar item", "Search item")}
-              className="w-full bg-transparent py-3 text-sm outline-none placeholder:text-apagado"
-            />
-          </div>
-          <ul className={`grid gap-1 sm:grid-cols-2 transition-opacity ${isFetching ? "opacity-60" : ""}`}>
-            {(data?.itens ?? []).map((item) => {
-              const ativo = escolhido?.id === item.id;
-              return (
-                <li key={item.id} className="relative">
-                  {/* Os chaveiros mini ficam fora do botão: arrastar um deles não escolhe o item. */}
-                  <ChaveirosDoItem item={item} tamanho="mini" direita="0.75rem" className="z-10" />
-                  <button
-                    type="button"
-                    aria-pressed={ativo}
-                    onClick={() => {
-                      setEscolhido(item);
-                      setCriado(null);
-                    }}
-                    className={`flex w-full items-center gap-3 rounded-2xl py-2 pr-24 pl-2 text-left transition-colors ${
-                      ativo ? "bg-destaque-fundo text-destaque ring-1 ring-destaque/30" : "hover:bg-bloco-alto"
-                    }`}
-                  >
-                    <Miniatura item={item} tamanho="size-11" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm">{item.nome}</span>
-                      <span className="font-mono text-[11px] text-apagado">{item.preco_atual !== null ? formatarPreco(item.preco_atual) : "—"}</span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-            {data && data.itens.length === 0 && (
-              <li className="py-6 text-center text-sm text-suave sm:col-span-2">{t("Nenhum item com esse nome.", "No item with that name.")}</li>
-            )}
-          </ul>
+          <CampoBuscaItem busca={busca} aoBuscar={setBusca} />
+          <ResultadoBuscaItem
+            busca={busca}
+            escolhido={escolhido}
+            aoEscolher={(item) => {
+              setEscolhido(item);
+              setCriado(null);
+            }}
+          />
         </div>
       </Terminal>
 

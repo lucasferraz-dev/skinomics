@@ -17,17 +17,18 @@ import { BotaoComoUsar } from "./tutorial/Tutorial";
 export function Cabecalho({ landing = false }: { landing?: boolean }) {
   return (
     <header className="sticky top-0 z-50 h-20 bg-fundo/70 backdrop-blur-md">
-      <div className="flex h-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+      <div className="flex h-full items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:px-10">
         <Logo grande />
         {/* Os botões redondos numa pílula, como um bloco da grade. */}
         <div className="flex items-center gap-0.5 rounded-full border border-bloco-borda bg-bloco/85 p-1 sm:gap-1 sm:p-1.5">
           <BotaoComoUsar />
+          {/* No celular a pílula não cabe inteira: o FAQ some, como o modo TV e a tela cheia, e segue na landing. */}
           <a
             href={landing ? "#faq" : "/#faq"}
             data-tour="faq"
             aria-label={t("Perguntas frequentes", "Frequently asked questions")}
             title={t("Perguntas frequentes", "Frequently asked questions")}
-            className={classeBotaoRedondo}
+            className={`hidden sm:grid ${classeBotaoRedondo}`}
           >
             <IconeFaq />
           </a>

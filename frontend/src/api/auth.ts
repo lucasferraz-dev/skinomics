@@ -31,3 +31,15 @@ export function useSair() {
     onSuccess: () => consultas.setQueryData(["usuario"], null),
   });
 }
+
+/** Apaga a conta e tudo o que é dela no servidor, e tira do cache o que esta aba já tinha carregado. */
+export function useApagarConta() {
+  const consultas = useQueryClient();
+  return useMutation({
+    mutationFn: () => enviar("/auth/eu", "DELETE"),
+    onSuccess: () => {
+      consultas.setQueryData(["usuario"], null);
+      for (const chave of ["minha-lista", "alertas", "meus-itens"]) consultas.removeQueries({ queryKey: [chave] });
+    },
+  });
+}

@@ -30,7 +30,7 @@ export async function obter<T>(caminho: string, parametros: Parametros = {}): Pr
  * Envia um corpo JSON e devolve a resposta. No erro, a mensagem é o `detail` da API (em português),
  * para a tela mostrar o motivo de verdade (ex.: "o preço de hoje já passou desse alvo").
  */
-export async function enviarJson<T>(caminho: string, metodo: "POST" | "PATCH", corpo: unknown): Promise<T> {
+export async function enviarJson<T>(caminho: string, metodo: "POST" | "PUT" | "PATCH", corpo: unknown): Promise<T> {
   const resposta = await fetch(BASE + caminho, {
     method: metodo,
     headers: { "Content-Type": "application/json" },

@@ -1,10 +1,11 @@
 import { type Alerta, quantoFalta } from "../../api/alertas";
 import type { ItemResumo, PontoHistorico, PrevisaoItem } from "../../api/itens";
+import type { MeusItens } from "../../api/meusItens";
 import type { ItemAcompanhado } from "../../api/minhaLista";
 import type { RankingOportunidades } from "../../api/oportunidades";
 import type { Placar } from "../../api/placar";
 import { t } from "../../lib/idioma";
-import { formatarData, formatarDataNumerica, formatarInteiro, formatarPreco, formatarVariacao } from "../../lib/formato";
+import { formatarData, formatarDataNumerica, formatarInteiro, formatarPreco, formatarResultado, formatarVariacao } from "../../lib/formato";
 import { type NivelSinal, previsaoDesatualizada, type Sinal, TAXA_STEAM } from "../../lib/sinal";
 import type { TipoMedalha } from "../../paginas/inicio/Medalha";
 import { rotuloDoNivel } from "../SinalModelo";
@@ -522,5 +523,42 @@ export function analiseDoPlacar({ placar, horizonte }: DadosPlacar): FalasDaPagi
     t("Clica numa linha! O gráfico muda! Clica nos erros também! Eu não tenho vergonha!", "Click a row! The chart changes! Click the misses too! I'm not ashamed!"),
     t("Troca o jogo! TF2 ou CS2! Eu acompanho os dois!", "Switch games! TF2 or CS2! I follow both!"),
   );
+  return { corvo, coruja };
+}
+
+type DadosMeusItens = { logado: boolean; dados: MeusItens | undefined };
+
+export function analiseDosMeusItens({ logado, dados }: DadosMeusItens): FalasDaPagina {
+  const corvo: Falas = { linhas: [] };
+  const coruja: Falas = { linhas: [] };
+
+  if (!logado) {
+    corvo.abertura = t("Entra com a Steam! Aí eu guardo quanto você pagou! Centavo por centavo!", "Sign in with Steam! Then I'll keep what you paid! Cent by cent!");
+    coruja.abertura = t("As compras ficam na sua conta. Sem conta, sem conta feita.", "Purchases live in your account. No account, no math.");
+    return { corvo, coruja };
+  }
+  if (!dados) return { corvo, coruja };
+
+  const { totais } = dados;
+  if (totais.compras === 0) {
+    corvo.abertura = t("Nada aqui ainda! O que você tem? Conta! Conta!", "Nothing here yet! What do you own? Tell me! Tell me!");
+    coruja.abertura = t("Registre o preço que pagou, não o de hoje.", "Enter the price you paid, not today's.");
+  } else {
+    corvo.abertura = t(`${totais.compras} ${totais.compras === 1 ? "compra" : "compras"}! Eu decorei todas!`, `${totais.compras} ${totais.compras === 1 ? "purchase" : "purchases"}! I memorized them all!`);
+    if (totais.contadas > 0) {
+      coruja.abertura = t(`Vendendo hoje, depois da taxa: ${formatarResultado(totais.resultado)}.`, `Selling today, after the fee: ${formatarResultado(totais.resultado)}.`);
+    }
+    const fora = totais.compras - totais.contadas;
+    if (fora > 0) {
+      coruja.linhas.push(t(`${fora} ${fora === 1 ? "compra ficou" : "compras ficaram"} fora da soma. Sem venda, não há preço.`, `${fora} ${fora === 1 ? "purchase was" : "purchases were"} left out of the sum. No sales, no price.`));
+    }
+  }
+
+  coruja.linhas.push(
+    t("Preço igual ao que você pagou ainda é prejuízo. A taxa leva uns 15%.", "A price equal to what you paid is still a loss. The fee takes about 15%."),
+    t("Quando a faixa cruza o preço de hoje, a previsão não decide nada.", "When the range crosses today's price, the forecast settles nothing."),
+  );
+  corvo.linhas.push(t("Só quer olhar o preço? Minha lista! Aqui é pro que é seu!", "Just want to watch the price? My list! This one is for what's yours!"));
+
   return { corvo, coruja };
 }

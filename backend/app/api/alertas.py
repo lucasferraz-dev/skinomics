@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException, Response, status
 from sqlalchemy import Row
 
 from app.api.auth import SessaoDep, UsuarioDep
+from app.auth.sessoes import ContaApagadaError
 from app.consultas import alertas as consultas
 from app.consultas import itens
 from app.models import Alerta
@@ -83,6 +84,8 @@ def criar(sessao: SessaoDep, usuario: UsuarioDep, novo: NovoAlerta) -> AlertaRes
             novo.condicao,
             Decimal(str(novo.preco_alvo)),
         )
+    except ContaApagadaError:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "login necessário") from None
     except consultas.LimiteDeAlertasError:
         raise HTTPException(
             status.HTTP_409_CONFLICT,

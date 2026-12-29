@@ -95,10 +95,10 @@ export function BotaoComoUsar() {
 
 /**
  * Só os passos cuja parte está na página agora: sem login, por exemplo, Alertas e Minha lista mostram
- * só o convite para entrar, e um passo apontando para o nada deixaria o balão solto no meio da tela.
+ * só o convite para entrar; no celular, alguns botões do header somem. Um passo apontando para o nada deixaria o balão solto no meio da tela.
  */
 function passosNaTela(passos: Passo[]): Passo[] {
-  const visiveis = passos.filter((passo) => document.querySelector(passo.alvo));
+  const visiveis = passos.filter((passo) => caixaDo(passo.alvo));
   return visiveis.length ? visiveis : passos;
 }
 

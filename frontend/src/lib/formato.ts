@@ -34,6 +34,13 @@ export function formatarPreco(valor: number): string {
   return (valor < 1 ? moedaFina : moeda)().format(valor);
 }
 
+const ganho = porIdioma((locale) => new Intl.NumberFormat(locale, { style: "currency", currency: "USD", signDisplay: "exceptZero" }));
+
+/** Ganho ou perda em dólar, sempre com o sinal: "+US$ 3,20", "-US$ 1,05". */
+export function formatarResultado(valor: number): string {
+  return ganho().format(valor);
+}
+
 /** 0.042 → "+4,2%" */
 export function formatarVariacao(fracao: number): string {
   return percentual().format(fracao);

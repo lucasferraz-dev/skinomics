@@ -20,6 +20,7 @@ import { Entrar } from "./paginas/Entrar";
 import { ExplorarItens } from "./paginas/ExplorarItens";
 import { Inicio } from "./paginas/inicio/Inicio";
 import { Alertas } from "./paginas/Alertas";
+import { MeusItens } from "./paginas/MeusItens";
 import { MinhaLista } from "./paginas/MinhaLista";
 import { Oportunidades } from "./paginas/Oportunidades";
 import { Placar } from "./paginas/Placar";
@@ -51,6 +52,7 @@ const rotas = createBrowserRouter([
           { path: "itens", element: <ExplorarItens /> },
           { path: "itens/:id", element: <DetalheItem /> },
           { path: "minha-lista", element: <MinhaLista /> },
+          { path: "meus-itens", element: <MeusItens /> },
           { path: "alertas", element: <Alertas /> },
           { path: "oportunidades", element: <Oportunidades /> },
           { path: "placar", element: <Placar /> },

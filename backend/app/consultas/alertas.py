@@ -5,6 +5,7 @@ from decimal import Decimal
 from sqlalchemy import Row, func, select, update
 from sqlalchemy.orm import Session
 
+from app.auth.sessoes import travar_usuario
 from app.consultas.itens import resumo_dos_itens
 from app.models import Alerta
 from app.models.alerta import CondicaoAlerta
@@ -61,6 +62,7 @@ def criar(
     condicao: CondicaoAlerta,
     alvo: Decimal,
 ) -> Alerta:
+    travar_usuario(sessao, usuario_id)
     quantidade = sessao.scalar(select(func.count()).where(Alerta.usuario_id == usuario_id))
     if quantidade >= LIMITE_ALERTAS:
         raise LimiteDeAlertasError

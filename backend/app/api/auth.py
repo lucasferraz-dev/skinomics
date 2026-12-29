@@ -113,6 +113,15 @@ def usuario_logado(usuario: UsuarioDep) -> UsuarioAtual:
     return UsuarioAtual.model_validate(usuario)
 
 
+@router.delete("/eu", status_code=status.HTTP_204_NO_CONTENT)
+def apagar_conta(sessao: SessaoDep, usuario: UsuarioDep, config: ConfigDep) -> Response:
+    """Apaga a conta e tudo o que é dela: sessões, Minha lista, alertas e Meus itens. Não volta."""
+    sessoes.apagar_conta(sessao, usuario.id)
+    resposta = Response(status_code=status.HTTP_204_NO_CONTENT)
+    resposta.delete_cookie(COOKIE_SESSAO, secure=config.cookie_seguro, samesite="lax")
+    return resposta
+
+
 @router.post("/sair", status_code=status.HTTP_204_NO_CONTENT)
 def sair(sessao: SessaoDep, config: ConfigDep, token: TokenDep = None) -> Response:
     if token:

@@ -10,7 +10,7 @@ const SEO = JSON.parse(await readFile(new URL("../src/lib/seo.json", import.meta
 const SITE = (process.env.SKINOMICS_SITE_URL ?? SEO.site).replace(/\/$/, "");
 const IMAGEM_PADRAO = `${SITE}${SEO.imagem}`;
 // Rotas sem conteúdo próprio no HTML: só ganham título e etiquetas; o React desenha a página.
-const ROTAS_FIXAS = ["/oportunidades", "/placar", "/alertas", "/minha-lista", "/entrar"];
+const ROTAS_FIXAS = ["/oportunidades", "/placar", "/alertas", "/minha-lista", "/meus-itens", "/entrar"];
 const API = (process.env.SKINOMICS_API_URL ?? "https://skinomics-api.onrender.com").replace(/\/$/, "");
 const DIST = new URL("../dist/", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const JOGOS = { 730: "CS2", 440: "TF2" };
@@ -144,7 +144,7 @@ async function main() {
 
   await writeFile(
     join(DIST, "robots.txt"),
-    `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /minha-lista\nDisallow: /alertas\nDisallow: /entrar\n\nSitemap: ${SITE}/sitemap.xml\n`,
+    `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /minha-lista\nDisallow: /meus-itens\nDisallow: /alertas\nDisallow: /entrar\n\nSitemap: ${SITE}/sitemap.xml\n`,
   );
 
   let itens = [];

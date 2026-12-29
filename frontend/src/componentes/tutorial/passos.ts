@@ -481,6 +481,37 @@ const MINHA_LISTA: Passo[] = [
   ...FINAL,
 ];
 
+const MEUS_ITENS: Passo[] = [
+  {
+    alvo: "[data-tour='meus-resumo']",
+    get titulo() {
+      return t("O total", "The total");
+    },
+    get texto() {
+      return t("Quanto você pagou, quanto vale agora e quanto receberia vendendo tudo hoje, já sem a taxa da Steam. Item sem venda recente fica fora da soma, e a página diz quantos.", "What you paid, what it's worth now and what you'd receive selling everything today, after the Steam fee. Items with no recent sale stay out of the sum, and the page says how many.");
+    },
+  },
+  {
+    alvo: "[data-tour='meus-novo']",
+    get titulo() {
+      return t("Adicionar compra", "Add a purchase");
+    },
+    get texto() {
+      return t("Busque o item e diga quantos comprou e quanto pagou em cada um. Comprou o mesmo item duas vezes? Registre as duas.", "Search for the item and enter how many you bought and what you paid for each. Bought the same item twice? Add both.");
+    },
+  },
+  {
+    alvo: "[data-tour='meus-compras'] > *:first-child",
+    get titulo() {
+      return t("Cada compra", "Each purchase");
+    },
+    get texto() {
+      return t("O preço de venda que devolve o que você pagou, o resultado de hoje e a faixa da previsão. Só há direção quando a faixa inteira aponta para um lado.", "The selling price that returns what you paid, today's result and the forecast range. There's a direction only when the whole range points one way.");
+    },
+  },
+  ...FINAL,
+];
+
 /**
  * Tutorial de cada rota; páginas sem entrada não mostram o botão. `chave` é o que fica salvo como "já
  * visto". O tutorial nunca abre sozinho; `avisoPrimeiraVisita` põe um ponto pulsando no botão "?" até a
@@ -494,6 +525,7 @@ const TUTORIAIS: { rota: RegExp; chave: string; passos: Passo[]; avisoPrimeiraVi
   { rota: /^\/placar\/?$/, chave: "/placar", passos: PLACAR, avisoPrimeiraVisita: false },
   { rota: /^\/alertas\/?$/, chave: "/alertas", passos: ALERTAS, avisoPrimeiraVisita: false },
   { rota: /^\/minha-lista\/?$/, chave: "/minha-lista", passos: MINHA_LISTA, avisoPrimeiraVisita: false },
+  { rota: /^\/meus-itens\/?$/, chave: "/meus-itens", passos: MEUS_ITENS, avisoPrimeiraVisita: false },
 ];
 
 export function tutorialDaRota(pathname: string) {

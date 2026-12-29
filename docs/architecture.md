@@ -33,6 +33,7 @@ Páginas que existem hoje:
 - Detalhe do item (`/itens/:id`): gráfico do histórico com vendas por dia, previsão de 7, 15 ou 30
   dias com a faixa de 80%, leitura do modelo e o bloco "Compro agora ou espero?";
 - Minha lista (`/minha-lista`): itens acompanhados, com a variação desde a inclusão;
+- Meus itens (`/meus-itens`): compras do usuário, resultado depois da taxa e leitura da previsão;
 - Alertas (`/alertas`): alertas de preço, com aviso no sino do header;
 - Oportunidades (`/oportunidades`): ranking por margem prevista, com indicador de risco;
 - Placar (`/placar`): previsões que já venceram comparadas com o preço real.
@@ -46,9 +47,10 @@ API em FastAPI (`backend/app`), em Docker no Render. Rotas em `app/api/`:
 
 | Rota | O que faz |
 |---|---|
-| `/auth` | login pela Steam (OpenID), sessão por cookie, `/auth/eu` e `/auth/sair` |
+| `/auth` | login pela Steam (OpenID), sessão por cookie, `/auth/eu` (o `DELETE` apaga a conta) e `/auth/sair` |
 | `/itens` | lista com busca e filtros, detalhe, histórico e previsão de cada item |
 | `/minha-lista` | incluir, listar e remover itens acompanhados |
+| `/meus-itens` | registrar, listar com os totais, editar e apagar compras |
 | `/alertas` | criar, pausar, trocar o alvo e apagar alertas, e listar os avisos disparados |
 | `/oportunidades` | ranking por margem prevista, paginado, com risco e motivos |
 | `/placar` | acerto das previsões que já venceram |

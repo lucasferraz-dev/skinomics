@@ -7,6 +7,7 @@ from app.api import (
     discord,
     health,
     itens,
+    meus_itens,
     minha_lista,
     modelos,
     oportunidades,
@@ -36,6 +37,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(itens.router)
     app.include_router(minha_lista.router)
+    app.include_router(meus_itens.router)
     app.include_router(alertas.router)
     app.include_router(oportunidades.router)
     app.include_router(modelos.router)
