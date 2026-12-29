@@ -400,7 +400,7 @@ export function analiseDosAlertas({ logado, alertas }: DadosAlertas): FalasDaPag
   }
 
   coruja.linhas.push(
-    t("Confiro uma vez por dia, depois da coleta. Preço de minuto não existe aqui.", "I check once a day, after the collection. There are no minute prices here."),
+    t("Confiro uma vez por dia, depois da coleta. Preço de minuto não existe aqui.", "I check once a day, after the daily price update. There are no minute prices here."),
     t("Alvo que o preço de hoje já passou é recusado. Dispararia na hora.", "A target today's price already passed is refused. It would trigger at once."),
     t("Lembre da taxa da Steam ao vender. Uns 15%.", "Remember the Steam fee when selling. About 15%."),
   );
@@ -453,7 +453,7 @@ export function analiseDaMinhaLista({ logado, itens }: DadosMinhaLista): FalasDa
       ));
     }
     if (comVariacao.length < itens.length) {
-      coruja.linhas.push(t("Item novo na lista ainda não tem variação. Espere a próxima coleta.", "A new item on the list has no change yet. Wait for the next collection."));
+      coruja.linhas.push(t("Item novo na lista ainda não tem variação. Espere a próxima coleta.", "A new item on the list has no change yet. Wait for the next price update."));
     }
   }
 

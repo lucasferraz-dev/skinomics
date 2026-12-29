@@ -227,7 +227,7 @@ function Poleiro({ children }: { children: ReactNode }) {
       <div className="overflow-hidden rounded-2xl border border-borda bg-painel/95 shadow-[0_14px_36px_-14px_rgba(0,0,0,0.9)] backdrop-blur">
         <div className="flex h-9 items-center justify-between border-b border-borda px-3">
           <span className="font-rotulo text-[12px] font-semibold tracking-[0.06em] text-destaque">{t("De plantão", "On duty")}</span>
-          <span className="font-mono text-[10px] text-apagado">Glaux e Muninn</span>
+          <span className="font-mono text-[10px] text-apagado">{t("Glaux e Muninn", "Glaux and Muninn")}</span>
         </div>
         <p className="px-3 py-2.5 text-[11px] leading-snug text-suave">
           {t("Clique num dos dois para ouvir outra análise.", "Click either one to hear another take.")}

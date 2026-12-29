@@ -2,13 +2,15 @@
 
 ## 1. Visão geral
 
-O Skinomics é uma plataforma web de previsão de preços de itens da Steam.
+O Skinomics é uma plataforma web de previsão de preços de itens do mercado da Steam. Hoje cobre
+dois jogos: TF2 (appid 440) e CS2 (appid 730).
 
-A arquitetura será organizada em componentes com responsabilidades separadas,
-permitindo que coleta de dados, armazenamento, processamento, Machine Learning
-e interface evoluam de forma independente.
+O sistema tem quatro partes. Os coletores baixam os preços da Steam, e o banco PostgreSQL guarda a
+série diária de cada item. O pacote de Machine Learning treina os modelos e grava as previsões no
+banco. A aplicação web junta a API em FastAPI e o site em React. O código fica em três pastas,
+cada uma com seus testes: `backend/` (coletores e API), `ml/` e `frontend/`.
 
-O projeto seguirá um modelo incremental, dividido em quatro incrementos:
+O projeto segue um modelo incremental, em quatro incrementos:
 
 1. Fundação de Dados
 2. Consulta e Navegação
@@ -19,205 +21,202 @@ O projeto seguirá um modelo incremental, dividido em quatro incrementos:
 
 ### 2.1 Frontend
 
-Responsável pela interface utilizada pelo usuário.
+Site em React com TypeScript, Vite e Tailwind CSS (`frontend/src`), publicado na Vercel. Fala com a
+API pelo caminho `/api`, que o `vercel.json` repassa para o Render. O site tem versão em português
+e em inglês.
 
-Principais funcionalidades:
+Páginas que existem hoje:
 
-- Autenticação com a Steam;
-- Onboarding de preferências;
-- Painel do mercado;
-- Busca e filtros de itens;
-- Detalhes dos itens;
-- Previsões de preço;
-- Comparação de itens;
-- Inventário;
-- Itens acompanhados;
-- Alertas;
-- Ranking de oportunidades;
-- Detecção de movimentos atípicos;
-- Conta e preferências.
+- Início (`/`): apresentação, destaques e números dos itens, com dados da API;
+- Entrar (`/entrar`): login com a conta Steam;
+- Explorar itens (`/itens`): busca pelo nome e filtros por jogo, categoria, faixa de preço e ordem;
+- Detalhe do item (`/itens/:id`): gráfico do histórico com vendas por dia, previsão de 7, 15 ou 30
+  dias com a faixa de 80%, leitura do modelo e o bloco "Compro agora ou espero?";
+- Minha lista (`/minha-lista`): itens acompanhados, com a variação desde a inclusão;
+- Alertas (`/alertas`): alertas de preço, com aviso no sino do header;
+- Oportunidades (`/oportunidades`): ranking por margem prevista, com indicador de risco;
+- Placar (`/placar`): previsões que já venceram comparadas com o preço real.
+
+Depois do build, `frontend/scripts/prerender.mjs` gera uma página HTML por item, o `sitemap.xml` e
+o `robots.txt`, para buscadores lerem o conteúdo sem rodar JavaScript.
 
 ### 2.2 Backend
 
-Responsável pela lógica da aplicação e pela comunicação entre o frontend,
-banco de dados, coletores e modelos de Machine Learning.
+API em FastAPI (`backend/app`), em Docker no Render. Rotas em `app/api/`:
 
-Principais responsabilidades:
+| Rota | O que faz |
+|---|---|
+| `/auth` | login pela Steam (OpenID), sessão por cookie, `/auth/eu` e `/auth/sair` |
+| `/itens` | lista com busca e filtros, detalhe, histórico e previsão de cada item |
+| `/minha-lista` | incluir, listar e remover itens acompanhados |
+| `/alertas` | criar, pausar, trocar o alvo e apagar alertas, e listar os avisos disparados |
+| `/oportunidades` | ranking por margem prevista, paginado, com risco e motivos |
+| `/placar` | acerto das previsões que já venceram |
+| `/modelos/ativos` | modelo ativo de cada horizonte, com as métricas do teste |
+| `/health`, `/health/ready` | `/health` confere o processo, `/health/ready` também o banco |
+| `/discord/interactions` | comandos do bot do Discord ([discord.md](discord.md)) |
 
-- Gerenciamento de usuários e sessões;
-- Autenticação com a Steam;
-- Disponibilização da API;
-- Consulta e processamento dos dados;
-- Gerenciamento de itens acompanhados;
-- Gerenciamento de alertas;
-- Cálculo de indicadores;
-- Comunicação com os modelos de Machine Learning;
-- Geração de rankings e oportunidades.
+As regras ficam em `app/servicos/`: o risco da oportunidade, a conta do "compro ou espero" (a
+mesma de `frontend/src/lib/decisao.ts`) e a checagem dos alertas. A API não abre os artefatos de
+ML: lê as previsões que o pacote `ml/` já gravou no banco.
 
 ### 2.3 Coletores de dados
 
-Responsáveis pela obtenção periódica de informações da Steam.
+Módulos em `backend/app/coleta/`:
 
-Principais responsabilidades:
+- `historico_steam`: regrava a série diária de cada item a partir do `pricehistory` da Steam. Usa
+  o cookie de uma conta em USD e confere a moeda. Com `--pendentes`, só pede os itens cuja série
+  ainda não chega a ontem, e assim uma coleta interrompida continua de onde parou.
+- `catalogo_steam`: acrescenta ao catálogo itens populares de TF2 acima de um preço mínimo.
+- `importar_csv`: carrega o histórico piloto (`tf2_historico.csv`).
+- `icones_cs2`: busca a imagem e a raridade dos itens do CS2 no catálogo público CSGO-API.
+- `precos_externos`: uma foto diária dos preços do CS2 na Buff163, CSFloat e Skinport.
+- `horas`: guarda os pontos por hora do último mês em arquivos fora do banco.
 
-- Coleta do catálogo de itens;
-- Coleta de preços e volume;
-- Execução periódica das coletas;
-- Registro das execuções;
-- Registro de novos itens;
-- Registro de falhas;
-- Reprocessamento de coletas que falharam.
+As listas de itens acompanhados são versionadas em `itens_tf2.txt` e `itens_cs2.txt`.
 
-A arquitetura deverá considerar limites de requisição, tentativas novamente
-em caso de falha e mecanismos para reduzir o risco de bloqueio.
+A coleta diária roda no PC do Lucas, pelo Agendador de Tarefas do Windows
+(`scripts/coleta_diaria.ps1`), 3 minutos depois do logon e às 3h. Ela roda de um IP de casa porque
+IPs de nuvem levam HTTP 429 da Steam. Há um pedido a cada 30 segundos, mais até 15 sorteados. No
+primeiro 429 a coleta para e não tenta de novo, porque insistir estende o bloqueio do IP. Cada
+execução fica em `execucao_coleta`, e os itens que falharam ficam em `falha_coleta`, com o motivo.
+O `app.coleta.execucoes` mostra a taxa de coletas sem falha. Detalhes em
+[coleta-diaria.md](coleta-diaria.md).
 
 ### 2.4 Banco de dados
 
-Responsável pelo armazenamento dos dados utilizados pelo sistema.
+PostgreSQL: Neon em produção e Docker na máquina local (porta 55432). O esquema é versionado com
+Alembic (`backend/alembic/versions/`), e o container da API aplica as migrações ao subir.
 
-Entre os principais dados estão:
+Tabelas:
 
-- Usuários;
-- Itens;
-- Preços;
-- Volume;
-- Séries históricas;
-- Preferências;
-- Itens acompanhados;
-- Alertas;
-- Previsões;
-- Informações relacionadas aos modelos.
+- usuários e sessões: `usuario`, `sessao_login`;
+- itens e preços: `item`, `preco_diario`, `preco_externo`;
+- uso do site: `item_acompanhado`, `alerta`;
+- coleta: `execucao_coleta`, `falha_coleta`;
+- modelos e previsões: `modelo_versao`, `modelo_ativo`, `ativacao_modelo`, `execucao_previsao`,
+  `previsao`.
 
-O banco deverá possuir mecanismos de migração, normalização, deduplicação,
-backup e restauração.
+A importação e a coleta atualizam o dia que já existe em vez de duplicá-lo. As previsões têm a
+chave `(item_id, modelo_id, data_base)`. O backup é manual.
 
 ### 2.5 Machine Learning
 
-Responsável pela análise dos dados históricos e pela geração de previsões.
+Pacote `ml/`. O treino calcula 35 features a partir do histórico e prevê o log-retorno da média do
+preço numa janela em torno do horizonte. Compara duas baselines (ingênuo e EMA 10) com HGB,
+LightGBM e as misturas deles com a EMA. A escolha do modelo usa um walk-forward de quatro janelas
+de 180 dias. Os últimos 180 dias ficam para o teste e não participam da escolha. Um período de
+calibração separado define o intervalo de 80%.
 
-O desenvolvimento seguirá inicialmente um modelo baseline, que servirá como
-referência para avaliação dos modelos posteriores.
+Módulos principais:
 
-Principais responsabilidades:
+- `train`: treino e relatórios de validação e teste;
+- `intervals`: intervalo de 80% calibrado;
+- `registry`: cadastro, consulta, comparação, ativação e reversão de versões;
+- `publish`: publicação dos horizontes de um jogo numa transação só;
+- `predict` e `worker`: inferência e gravação das previsões no banco depois de cada coleta.
 
-- Preparação dos conjuntos de treino, validação e teste;
-- Engenharia de atributos;
-- Treinamento dos modelos;
-- Avaliação das métricas;
-- Versionamento dos modelos;
-- Registro das métricas de cada versão;
-- Seleção do modelo ativo;
-- Retreinamento periódico.
-
-As previsões deverão considerar horizontes de 7 a 30 dias, intervalo de
-confiança e métricas de erro.
+Cada jogo tem seus próprios modelos: o TF2 publica 7, 15 e 30 dias, e o CS2 publica 7 e 15. O
+treino é manual. O passo a passo está em [ml-integracao.md](ml-integracao.md).
 
 ### 2.6 Testes
 
-Os testes serão realizados durante o desenvolvimento dos componentes e a
-integração dos incrementos.
+- Back-end: `pytest` em `backend/tests`, com um banco de teste próprio (`skinomics_test`).
+- ML: `pytest` em `ml/tests` e testes de integração em `tests/integration`.
+- Front-end: `npm test` (testes da decisão, do gráfico e da leitura do modelo) e o build.
+- Lint: `ruff` no back-end e no ML.
 
-Serão considerados:
-
-- Testes funcionais;
-- Testes de integração;
-- Testes de regressão;
-- Testes de desempenho;
-- Testes de usabilidade;
-- Validação dos modelos de Machine Learning.
+Tudo isso roda no GitHub Actions (`.github/workflows/`), nos PRs e pushes que mexem na pasta de
+cada parte. O ranking de oportunidades tem
+ainda uma validação retrospectiva em amostra (`ml.evaluate_opportunities`, ver
+[oportunidades.md](oportunidades.md)). Depois do deploy, `scripts/check_deployment.py` compara site,
+API, modelos e rankings entre ambientes.
 
 ## 3. Fluxo geral dos dados
 
-O fluxo principal esperado é:
+O caminho principal é este:
 
-Steam
-↓
-Coletores de dados
-↓
-Banco de dados
-↓
-Processamento dos dados
-↓
-Machine Learning
-↓
-Previsões e análises
-↓
-Backend / API
-↓
-Frontend
-↓
-Usuário
+```
+Steam (pricehistory)
+  ↓  coleta diária (historico_steam --pendentes)
+PostgreSQL (preco_diario)
+  ↓  ml.worker --once, depois da coleta
+PostgreSQL (previsao, do modelo ativo de cada jogo e horizonte)
+  ↓  API FastAPI
+Site React e bot do Discord
+```
 
-Algumas funcionalidades também utilizarão diretamente os dados armazenados,
-como busca, filtros, histórico de preços, inventário e indicadores do mercado.
+Depois da coleta e das previsões, a mesma tarefa confere os alertas (`app.servicos.alertas`).
+Busca, filtros, histórico e Minha lista leem direto as tabelas de itens e preços, sem passar pelo
+modelo.
 
 ## 4. Integração entre componentes
 
-As principais fronteiras arquiteturais serão:
+As fronteiras são quatro:
 
-- Coleta de dados;
-- Armazenamento;
-- Modelo preditivo;
-- Interface.
+- coleta: escreve itens, preços e o log de execuções no banco;
+- armazenamento: o PostgreSQL é o único ponto de troca entre coleta, ML e API;
+- modelo preditivo: o pacote `ml/` lê os preços e grava as previsões, sem expor rota pública;
+- interface: o site e o bot só falam com a API.
 
-O backend atuará como camada de integração entre a interface e os serviços
-necessários para o funcionamento da aplicação.
-
-As interfaces de comunicação entre os componentes deverão ser documentadas
-conforme a implementação evoluir.
+O contrato da API é o OpenAPI gerado pelo FastAPI. O front usa os tipos gerados dele
+(`frontend/src/api/esquema.d.ts`, com `npm run api:tipos`), então uma mudança de contrato aparece
+como erro de TypeScript no front.
 
 ## 5. Arquitetura incremental
 
-A arquitetura será desenvolvida e validada progressivamente conforme os
-quatro incrementos do projeto.
+Cada incremento abaixo lista o que já existe e o que ainda não foi feito. O escopo de cada estória
+foi cortado nas issues do GitHub. Módulos da lista original que ficaram fora desse corte aparecem
+em "Ainda não implementado".
 
 ### Incremento 1 — Fundação de Dados
 
-Prioridade:
+Existe:
 
-- Coletores de dados;
-- Banco de dados histórico;
-- Agendamento das coletas;
-- Monitoramento das coletas;
-- Base inicial de autenticação.
+- coletores de dados (seção 2.3);
+- banco de dados histórico, com migrações;
+- coleta diária agendada, no PC do Lucas;
+- log das coletas e das falhas;
+- login com a Steam.
+
+Ainda não implementado: o relatório de cobertura da base histórica (itens por dias de histórico,
+issue #14).
 
 ### Incremento 2 — Consulta e Navegação
 
-Prioridade:
+Existe: login com a Steam, busca e filtros, detalhe do item e itens acompanhados. O painel do
+mercado existe em parte, como a página inicial com dados.
 
-- Autenticação com a Steam;
-- Onboarding;
-- Painel do mercado;
-- Busca e filtros;
-- Detalhes dos itens;
-- Itens acompanhados.
+Ainda não implementado: onboarding de preferências.
 
 ### Incremento 3 — Inteligência
 
-Prioridade:
+Existe:
 
-- Previsão de preços;
-- Comparação de itens;
-- Ranking de oportunidades;
-- Detecção de movimentos atípicos;
-- Gestão dos modelos de Machine Learning.
+- previsão de preços em 7, 15 e 30 dias, com intervalo de 80%;
+- ranking de oportunidades, com indicador de risco;
+- gestão dos modelos de Machine Learning (registro, comparação, promoção e reversão).
+
+Ainda não implementado: comparação de itens e detecção de movimentos atípicos.
 
 ### Incremento 4 — Conclusão
 
-Prioridade:
+Existe: alertas de preço, com aviso dentro do site, e a saída da conta (`/auth/sair`).
 
-- Inventário;
-- Alertas;
-- Conta e preferências;
-- Exportação de dados;
-- Evolução e retreinamento dos modelos.
+Ainda não implementado:
+
+- inventário do usuário;
+- conta e preferências (além de sair da conta, não há remoção dos dados do usuário);
+- exportação de dados;
+- retreino periódico dos modelos (hoje é manual).
 
 ## 6. Princípios
 
-- Separação de responsabilidades entre os componentes;
-- Desenvolvimento incremental;
-- Testes durante cada incremento;
-- Versionamento do código e dos modelos;
-- Integração contínua entre os componentes;
-- Documentação das decisões arquiteturais;
-- Validação dos componentes antes da integração.
+- Coleta, banco, ML e interface separados, cada um na sua pasta e com seus testes.
+- Desenvolvimento incremental, um PR por assunto.
+- Testes e lint na CI antes de cada merge.
+- Código versionado no git e modelos versionados no registro (`modelo_versao`), com o SHA-256
+  de cada artefato.
+- Antes de ativar uma versão, a equipe revisa os relatórios e a comparação com as baselines.
+- Divisão de treino e teste sempre por data.
+- Decisões de operação e resultados de experimentos ficam registrados em `docs/`.

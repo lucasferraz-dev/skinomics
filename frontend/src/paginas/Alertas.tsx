@@ -317,7 +317,7 @@ function CardVigiando({ alerta }: { alerta: Alerta }) {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={andado === null ? undefined : Math.round(andado * 100)}
-            aria-label={t("Caminho até o alvo", "Way to the target")}
+            aria-label={t("Caminho até o alvo", "Progress to the target")}
           >
             <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${(andado ?? 0) * 100}%`, background: cor }} />
             {/* O alvo, como a bandeirinha no fim da pista. */}
@@ -433,7 +433,7 @@ function EditorAlvo({ alerta, aoFechar }: { alerta: Alerta; aoFechar: () => void
       <Acao onClick={aoFechar}>{t("Cancelar", "Cancel")}</Acao>
       {atualizar.isError && (
         <p role="alert" className="w-full text-xs text-queda">
-          {atualizar.error.message.startsWith("PATCH") ? t("Não deu certo. Tente de novo.", "That didn't work. Try again.") : atualizar.error.message}
+          {atualizar.error.message.startsWith("PATCH") ? t("Não deu para salvar o alvo. Tente de novo.", "Couldn't save the target. Try again.") : atualizar.error.message}
         </p>
       )}
     </form>

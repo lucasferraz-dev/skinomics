@@ -3,7 +3,6 @@ name: Requisição de melhoria
 about: Proponha uma ideia para este projeto
 title: '[MELHORIA]'
 labels: ["enhancement"]
-projects: ["CMCuritiba/10"]
 assignees: ''
 
 ---

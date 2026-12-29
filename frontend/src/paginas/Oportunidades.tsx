@@ -154,7 +154,7 @@ function Numeros({ ranking, horizonte, pagina }: { ranking: RankingOportunidades
       verso: { rotulo: t("Sem previsão compatível", "No matching forecast"), valor: formatarInteiro(ranking.itens_sem_previsao_compativel) },
     },
     {
-      rotulo: pagina === 1 ? t("Maior margem", "Biggest margin") : t("Maior da página", "Page's biggest"),
+      rotulo: pagina === 1 ? t("Maior margem", "Biggest margin") : t("Maior da página", "Biggest on this page"),
       valor: formatarVariacao(maior.margem_estimada),
       detalhe: maior.nome,
       icone: "variacao",
@@ -414,11 +414,11 @@ function EstadoVazio({ data, voltar }: { data: RankingOportunidades; voltar: () 
   const mensagens = {
     sem_modelo_ativo: [
       t("Previsão ainda indisponível para este horizonte.", "Forecast not available for this horizon yet."),
-      t("Não há modelo ativo com previsões agora.", "There's no active model with forecasts right now."),
+      t("O modelo deste horizonte ainda não foi publicado. Tente outro horizonte.", "The model for this horizon hasn't been published yet. Try another horizon."),
     ],
     aguardando_previsoes: [
       t("Aguardando previsões para os preços de hoje.", "Waiting for forecasts for today's prices."),
-      t("Elas saem logo depois da coleta diária.", "They come out right after the daily collection."),
+      t("Elas saem logo depois da coleta diária.", "They come out right after the daily price update."),
     ],
     sem_margem_positiva: [
       t("Nenhuma oportunidade neste cenário.", "No opportunities in this scenario."),

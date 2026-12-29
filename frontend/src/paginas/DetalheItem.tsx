@@ -51,7 +51,7 @@ export function DetalheItem() {
     return (
       <MensagemErro
         titulo={naoExiste ? t("Item não encontrado.", "Item not found.") : t("Não foi possível carregar o item.", "Couldn't load the item.")}
-        detalhe={naoExiste ? t("Ele pode ter saído do catálogo.", "It may have left the catalog.") : t("Confira se a API está no ar.", "Check that the API is up.")}
+        detalhe={naoExiste ? t("Ele pode ter saído do catálogo.", "It may have left the catalog.") : t("Recarregue a página em alguns segundos.", "Reload the page in a few seconds.")}
       />
     );
   }

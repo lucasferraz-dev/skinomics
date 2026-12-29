@@ -95,7 +95,7 @@ export function GraficoHistorico({ pontos, previsao, altura }: {
           {futuro?.previsao.desatualizada && <span className="text-apagado">{t("Previsão desatualizada", "Outdated forecast")}</span>}
           {futuro?.intervalo && (
             <span className="inline-flex items-center gap-2">
-              <span className="h-2.5 w-5 rounded-sm bg-destaque/15 ring-1 ring-destaque/40" aria-hidden="true" />{t("Intervalo de confiança (80%)", "Confidence interval (80%)")}
+              <span className="h-2.5 w-5 rounded-sm bg-destaque/15 ring-1 ring-destaque/40" aria-hidden="true" />{t("Faixa de 80%", "80% range")}
             </span>
           )}
         </div>

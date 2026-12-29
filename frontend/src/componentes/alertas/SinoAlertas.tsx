@@ -110,7 +110,7 @@ export function SinoAlertas() {
             </ul>
           ) : (
             <p className="px-4 py-6 text-center text-sm text-suave">
-              {t("Nenhum aviso novo. Os alertas são conferidos depois da coleta diária.", "No new alerts. Alerts are checked after the daily price collection.")}
+              {t("Nenhum aviso novo. Os alertas são conferidos depois da coleta diária.", "No new alerts. Alerts are checked after the daily price update.")}
             </p>
           )}
           <Link
