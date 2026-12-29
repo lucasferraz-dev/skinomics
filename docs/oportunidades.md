@@ -1,28 +1,50 @@
 # Ranking de oportunidades — US013 (#23)
 
-A página **Oportunidades**, no menu de análise (`/oportunidades`), apresenta os itens TF2
-com preço abaixo da média prevista. Mantém os componentes, cores e tipografia do site,
-com tabela no desktop e cartões no celular. O horizonte de 7, 15 ou 30 dias fica na URL
-e acompanha o link para a página do item.
+A página **Oportunidades**, no menu de análise (`/oportunidades`), apresenta os itens de TF2
+ou de CS2 com preço abaixo da média prevista, um jogo por vez. Mantém os componentes, cores e tipografia do site,
+com tabela no desktop e cartões no celular. O jogo e o horizonte ficam na URL
+(`?jogo=cs2&horizonte=15`), e o horizonte acompanha o link para a página do item. Sem `jogo`, vale o
+TF2. O CS2 só oferece 7 e 15 dias, porque nenhum modelo de 30 dias dele passou no teste; um link de
+CS2 com 30 dias abre o de 15.
 
 O menu Área de análise é compartilhado por todas as páginas. No início e no login, ele
 fica no cabeçalho (menu hambúrguer na landing page); nas páginas de análise, permanece na navegação existente. A opção
-Visão geral retorna ao catálogo de itens de TF2 (`/itens`).
+Visão geral retorna ao catálogo de itens (`/itens`).
 
 ## Regras do ranking
 
-`GET /oportunidades?horizonte=7&pagina=1&por_pagina=20` retorna:
+`GET /oportunidades?appid=730&horizonte=7&pagina=1&por_pagina=20` retorna o ranking de um jogo
+(`appid` 440 = TF2, 730 = CS2; sem ele, TF2, como o bot do Discord e os clientes antigos esperam):
 
-- Nome/imagem, preço-base (`preco_atual` na API), média prevista, margem bruta percentual e diferença em USD.
+- Nome/imagem, preço-base (`preco_atual` na API), média prevista, margem bruta percentual, margem após a taxa
+  da Steam (`margem_apos_taxa`), se a alta prevista paga a taxa (`cobre_taxa`) e diferença em USD.
 - Posição, risco baixo/moderado/alto e motivos, volume médio e volatilidade observada.
 - Data-base, data-alvo, janela da média futura, geração da previsão e versão do modelo.
-- Total, paginação, itens sem previsão compatível e quantidade de oportunidades com dados antigos.
+- Total, quantos pagam a taxa (`total_cobre_taxa`), quantas altas saíram por não serem
+  confiáveis (`itens_pouco_confiaveis`), paginação, itens sem previsão compatível e quantidade de oportunidades com dados antigos.
 
 A margem é `(preco_previsto / preco_atual) - 1`, como fração na API. São aceitas somente
-margens estritamente positivas, ordenadas da maior para a menor; o ID do item desempata.
+margens estritamente positivas.
 Ela não desconta taxas ou spread e não representa lucro garantido ou uma cotação executável.
 
-Entram somente itens ativos de TF2 e previsões do **modelo ativo do horizonte solicitado**.
+Quem vende na Steam paga duas taxas, 5% à Steam e 10% ao jogo, calculadas sobre o que recebe,
+arredondadas para baixo ao centavo e com mínimo de um centavo cada (`app/servicos/taxa_steam.py`; regra
+conferida em <https://csrated.com/tools/steam-fee-calculator/>). Em item caro isso dá preço / 1,15, ou
+seja, só empata com alta de uns 15%; em item de centavos precisa subir mais. `margem_apos_taxa` é o que
+se recebe vendendo pelo preço previsto, dividido pelo preço de hoje, menos 1, e `cobre_taxa` diz se ela
+não é negativa. O preço previsto é arredondado ao centavo antes da conta.
+
+A ordem é a da margem após a taxa; a margem bruta e o ID desempatam. Assim quem paga a taxa vem sempre
+antes de quem não paga, e a tela separa a lista nesse ponto, conta quantas altas pagam e avisa quando
+nenhuma paga. Verde e medalha só para quem paga a taxa e não está com a previsão desatualizada.
+
+Nos dois jogos, saem do ranking as altas previstas em que a margem engana: menos de 70 vendas na semana
+(10 por dia), preço de até US$ 0,035 (o piso da Steam) ou faixa de previsão mais larga que metade do
+preço previsto. São os mesmos limites que deixam a leitura do modelo em branco na página do item
+(`frontend/src/lib/sinal.ts` e `app/servicos/decisao.py`). A tela diz quantas saíram
+(`itens_pouco_confiaveis`).
+
+Entram somente itens ativos do jogo escolhido, com venda real nos últimos 30 dias, e previsões do **modelo ativo do horizonte solicitado**.
 O último preço completo disponível e a data-base da previsão precisam corresponder entre si.
 A coleta precisa ter ocorrido após o fechamento do dia; registros parciais de hoje não
 entram. A previsão também precisa usar o mesmo preço-base da série: uma correção do preço
@@ -40,7 +62,7 @@ inferência/worker descritos no [guia de integração](ml-integracao.md). Preço
 sem previsão correspondente continuam fora do ranking; não se mistura uma previsão antiga
 com um preço de outra data.
 
-Não há armazenamento de histórico de oportunidades nem filtros por jogo, preço ou risco.
+Não há armazenamento de histórico de oportunidades nem filtros por preço ou risco.
 A API é de leitura e reutiliza as tabelas existentes; nenhuma migração é necessária.
 
 ## Indicador de risco
@@ -51,9 +73,9 @@ do item. Os limites são referências explícitas da primeira versão, não otim
 
 | Critério | Moderado | Alto |
 |---|---|---|
-| Volume médio diário, últimos 7 dias calendário | 10 a menos de 100 negociações | Menos de 10 |
+| Volume médio diário, últimos 7 dias calendário | 10 a menos de 100 negociações | Menos de 10 (esses já saem do ranking) |
 | Desvio dos log-retornos diários, últimos 30 dias | 5% a menos de 10% | Pelo menos 10% |
-| Intervalo da previsão | Limite inferior menor ou igual ao preço atual | Largura maior que 50% da média prevista ou flag de incerteza elevada |
+| Intervalo da previsão | Limite inferior menor ou igual ao preço atual | Largura maior que 50% da média prevista (esses já saem do ranking) ou flag de incerteza elevada |
 | Disponibilidade de dados | — | Histórico curto, intervalo ausente, semana incompleta ou menos de 14 retornos diários válidos |
 
 O volume só é calculado com os sete dias disponíveis. A volatilidade é o desvio populacional,
@@ -112,7 +134,7 @@ uv run --project ml --group integration pytest -c ml/pyproject.toml tests/integr
 ```
 
 O frontend deve passar `npm test` e `npm run build`. Na conferência em navegador, testar os
-três horizontes, link para o item com o horizonte selecionado, paginação, motivos de risco,
+dois jogos, os horizontes de cada um, link para o item com o horizonte selecionado, paginação, motivos de risco,
 carregamento sem resultados do horizonte anterior, erro/repetição e estados vazios.
 No celular, preços, margem e risco ficam no mesmo cartão, sem rolagem horizontal da página.
 Massas de interface são somente para teste, sem alterar o banco da aplicação.

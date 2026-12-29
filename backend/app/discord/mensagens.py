@@ -286,21 +286,21 @@ def mensagem_oportunidades(
         linhas.append(
             f"**{o.posicao}. [{o.nome}]({site_url}/itens/{o.item_id})**\n"
             f"{i.preco(o.preco_atual)} → {i.preco(o.preco_previsto)} "
-            f"({i.variacao(o.margem_estimada)}), "
+            f"({i.variacao(o.margem_estimada)}; "
+            f"{i.variacao(o.margem_apos_taxa)} {i.t('após a taxa', 'after fee')}), "
             f"{i.t('risco', 'risk')} {i.t(*nivel)}"
         )
     return {
         "embeds": [
             {
-                "title": i.t("Oportunidades em 7 dias", "7-day opportunities"),
+                "title": i.t("Oportunidades de TF2 em 7 dias", "7-day TF2 opportunities"),
                 "url": f"{site_url}/oportunidades",
                 "color": COR_DESTAQUE,
                 "description": "\n\n".join(linhas),
                 "footer": {
                     "text": i.t(
-                        "Margem bruta, antes da taxa da Steam (~15%). "
-                        "Estimativa, não recomendação.",
-                        "Gross margin, before the Steam fee (~15%). Estimate, not advice.",
+                        "Em ordem de margem após a taxa da Steam. Estimativa, não recomendação.",
+                        "Ranked by margin after the Steam fee. Estimate, not advice.",
                     )
                 },
             }

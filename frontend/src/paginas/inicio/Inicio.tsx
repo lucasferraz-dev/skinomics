@@ -11,7 +11,7 @@ import { Cabecalho } from "../../componentes/Cabecalho";
 import { Logo } from "../../componentes/Logo";
 import { ChaveirosDoItem } from "../../componentes/chaveiro/Chaveiro";
 import { Mascote } from "../../componentes/mascote/Mascote";
-import { formatarDataNumerica, formatarInteiro, formatarPreco, formatarVariacao } from "../../lib/formato";
+import { formatarDataNumerica, formatarInteiro, formatarPreco } from "../../lib/formato";
 import { ItemGiravel } from "../../componentes/ItemGiravel";
 import { CardIndicador, type Indicador } from "./CardIndicador";
 import { Medalha } from "./Medalha";
@@ -220,7 +220,6 @@ function Destaques() {
   const atrasadas = oportunidades?.motivo === "aguardando_previsoes";
   const atraso = useAtrasoDasPrevisoes(atrasadas);
   const dataPrevisoes = oportunidades?.data_base ?? atraso.dataPrevisao;
-  const melhor = oportunidades?.itens[0];
   const vendas = todos.reduce((soma, item) => soma + (item.volume_7d ?? 0), 0);
   const subiram = todos.filter((item) => (item.variacao_7d ?? 0) > 0).length;
 
@@ -244,16 +243,15 @@ function Destaques() {
       valor: atrasadas ? t("Em espera", "On hold") : (oportunidades?.total ?? "—"),
       detalhe: atrasadas
         ? t("previsões atrás dos preços", "forecasts behind prices")
-        : t("com margem prevista positiva", "with a positive forecast margin"),
+        : t("itens de TF2 com alta prevista", "TF2 items forecast to rise"),
       icone: "oportunidade",
       para: "/oportunidades",
       espera: atrasadas,
       verso: atrasadas
         ? { rotulo: t("Últimas previsões", "Latest forecasts"), valor: atraso.dataPrevisao ? formatarDataNumerica(atraso.dataPrevisao) : "—" }
         : {
-            rotulo: t("Melhor margem prevista", "Best forecast margin"),
-            valor: melhor ? formatarVariacao(melhor.margem_estimada) : "—",
-            extra: melhor?.nome,
+            rotulo: t("Pagam a taxa da Steam", "Cover the Steam fee"),
+            valor: oportunidades ? t(`${oportunidades.total_cobre_taxa} de ${oportunidades.total}`, `${oportunidades.total_cobre_taxa} of ${oportunidades.total}`) : "—",
           },
     },
     {

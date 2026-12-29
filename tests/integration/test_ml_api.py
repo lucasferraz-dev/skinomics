@@ -10,6 +10,7 @@ import pandas as pd
 import pytest
 from app.coleta.importar_csv import importar_csv
 from app.consultas import oportunidades
+from app.servicos.taxa_steam import valor_liquido
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -360,13 +361,17 @@ def test_ranking_matches_published_forecasts(database, trained, api, config, mon
     with database.connect() as connection:
         expected = connection.execute(
             text("""
-                SELECT item_id, preco_previsto / preco_base - 1 AS margem
+                SELECT item_id, preco_base, preco_previsto,
+                  preco_previsto / preco_base - 1 AS margem
                 FROM previsao WHERE modelo_id = :model AND data_base = :day
                   AND preco_previsto > preco_base ORDER BY margem DESC, item_id
             """),
             {"model": model_id, "day": last_day},
         ).all()
+    # O ranking segue a margem após a taxa da Steam; a bruta e o id desempatam (ordem estável).
+    expected.sort(key=lambda row: -(valor_liquido(row.preco_previsto) / row.preco_base))
     assert payload["itens_sem_previsao_compativel"] == 0
+    assert payload["itens_pouco_confiaveis"] == 0
     assert payload["itens_desatualizados"] == len(expected)
     assert payload["motivo"] == (None if expected else "sem_margem_positiva")
     assert payload["total"] == len(expected)

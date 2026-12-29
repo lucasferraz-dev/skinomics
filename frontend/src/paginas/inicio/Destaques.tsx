@@ -6,6 +6,7 @@ import { type ItemResumo, useHistorico, useCatalogo } from "../../api/itens";
 import { useOportunidades } from "../../api/oportunidades";
 import { Carregando, Variacao } from "../../componentes/Basicos";
 import { VitrineRaridade } from "../../componentes/Vitrine";
+import { podeDestacar } from "../../lib/oportunidades";
 import { corDaRaridade } from "../../lib/raridade";
 import { ChaveirosDoItem } from "../../componentes/chaveiro/Chaveiro";
 import { Sparkline } from "../../componentes/Sparkline";
@@ -42,7 +43,7 @@ function TerminalItem({
 }: {
   chaveiros?: boolean;
   semDados?: string;
-  medalha: TipoMedalha;
+  medalha?: TipoMedalha;
   rotulo: string;
   item: Base | undefined;
   preco: number | null | undefined;
@@ -67,7 +68,7 @@ function TerminalItem({
         ) : (
           <span className="absolute inset-0 grid place-items-center font-mono text-2xl text-apagado">{item.nome.slice(0, 2).toUpperCase()}</span>
         )}
-        <Medalha tipo={medalha} tamanho="pequena" className="absolute top-3 left-3 -rotate-[8deg]" />
+        {medalha && <Medalha tipo={medalha} tamanho="pequena" className="absolute top-3 left-3 -rotate-[8deg]" />}
       </VitrineRaridade>
       <div className="flex flex-1 flex-col gap-3 px-2 pt-3 pb-1">
         <div className="min-w-0">
@@ -122,7 +123,7 @@ function TerminalItem({
  */
 export function useDestaquesDaSemana() {
   const itens = useCatalogo().data?.itens ?? [];
-  const ranking = useOportunidades(7, 1).data;
+  const { data: ranking, isError: semRanking } = useOportunidades(7, 1);
   const negociados = itens.filter((item) => item.variacao_7d != null && (item.volume_7d ?? 0) >= VOLUME_MINIMO);
   const porVariacao = [...negociados].sort((a, b) => b.variacao_7d! - a.variacao_7d!);
   const alta: ItemResumo | undefined = porVariacao[0];
@@ -136,12 +137,12 @@ export function useDestaquesDaSemana() {
 
   // A medalha de cada item em destaque, para os cards e linhas do Explorar e o detalhe do item.
   const medalhas = new Map<number, TipoMedalha>();
-  if (oportunidade) medalhas.set(oportunidade.item_id, "margem");
+  if (oportunidade && podeDestacar(oportunidade)) medalhas.set(oportunidade.item_id, "margem");
   if (maisNegociado) medalhas.set(maisNegociado.id, "volume");
   if (queda) medalhas.set(queda.id, "queda");
   if (alta) medalhas.set(alta.id, "alta");
 
-  return { itens, ranking, alta, queda, maisNegociado, oportunidade, itemOportunidade, medalhas };
+  return { itens, ranking, semRanking, alta, queda, maisNegociado, oportunidade, itemOportunidade, medalhas };
 }
 
 /**
@@ -149,7 +150,7 @@ export function useDestaquesDaSemana() {
  * a partir do sm, grade. Sem `chaveiros`, nada pende embaixo dos cards (no Explorar, cairiam nos filtros).
  */
 export function TerminaisDestaque({ chaveiros = true, tour }: { chaveiros?: boolean; tour?: string }) {
-  const { alta, queda, maisNegociado, ranking, oportunidade, itemOportunidade } = useDestaquesDaSemana();
+  const { alta, queda, maisNegociado, ranking, semRanking, oportunidade, itemOportunidade } = useDestaquesDaSemana();
 
   const vendas = (item: ItemResumo | undefined) =>
     item?.volume_7d != null ? t(`${formatarInteiro(item.volume_7d)} vendas em 7 dias`, `${formatarInteiro(item.volume_7d)} sales in 7 days`) : t("Sem vendas registradas", "No recorded sales");
@@ -185,16 +186,18 @@ export function TerminaisDestaque({ chaveiros = true, tour }: { chaveiros?: bool
       />
       <TerminalItem
         chaveiros={chaveiros}
-        rotulo={t("Maior margem prevista", "Best forecast margin")}
-        medalha="margem"
+        rotulo={t("Alta prevista no TF2", "TF2 forecast rise")}
+        medalha={oportunidade && podeDestacar(oportunidade) ? "margem" : undefined}
         semDados={
-          ranking && !oportunidade
+          semRanking
+            ? t("Não foi possível carregar o ranking.", "Couldn't load the ranking.")
+            : ranking && !oportunidade
             ? ranking.motivo === "aguardando_previsoes"
               ? t(
                   "As previsões estão atrás dos preços de hoje. A próxima rodada sai depois da coleta de preços.",
                   "Forecasts are behind today's prices. The next round comes after the price update.",
                 )
-              : t("Nenhum item com margem positiva prevista agora.", "No item with a positive forecast margin right now.")
+              : t("Nenhuma alta prevista confiável no TF2 agora.", "No reliable forecast rise in TF2 right now.")
             : undefined
         }
         item={
@@ -212,7 +215,7 @@ export function TerminaisDestaque({ chaveiros = true, tour }: { chaveiros?: bool
         detalhe={
           oportunidade && (
             <span>
-              <span className="text-destaque">{formatarVariacao(oportunidade.margem_estimada)}</span>{" "}
+              <span className={podeDestacar(oportunidade) ? "text-destaque" : "text-texto"}>{formatarVariacao(oportunidade.margem_estimada)}</span>{" "}
               <span className="text-apagado">{t(`até ${formatarPreco(oportunidade.preco_previsto)} em 7 dias`, `up to ${formatarPreco(oportunidade.preco_previsto)} in 7 days`)}</span>
             </span>
           )
@@ -221,9 +224,10 @@ export function TerminaisDestaque({ chaveiros = true, tour }: { chaveiros?: bool
           oportunidade ? (
             <span>
               {t("Risco", "Risk")} <span className={COR_RISCO[oportunidade.risco]}>{t(oportunidade.risco, RISCO_EN[oportunidade.risco])}</span>
+              {!oportunidade.cobre_taxa && t(", não paga a taxa da Steam", ", doesn't cover the Steam fee")}
             </span>
           ) : (
-            t("Sem oportunidade com margem positiva", "No opportunity with a positive margin")
+            t("Sem oportunidade agora", "No opportunity right now")
           )
         }
       />

@@ -34,7 +34,8 @@ Páginas que existem hoje:
   dias com a faixa de 80%, leitura do modelo e o bloco "Compro agora ou espero?";
 - Minha lista (`/minha-lista`): itens acompanhados, com a variação desde a inclusão;
 - Alertas (`/alertas`): alertas de preço, com aviso no sino do header;
-- Oportunidades (`/oportunidades`): ranking por margem prevista, com indicador de risco;
+- Oportunidades (`/oportunidades`): ranking por margem prevista de cada jogo, antes e
+  depois da taxa da Steam, com indicador de risco;
 - Placar (`/placar`): previsões que já venceram comparadas com o preço real.
 
 Depois do build, `frontend/scripts/prerender.mjs` gera uma página HTML por item, o `sitemap.xml` e
@@ -50,7 +51,7 @@ API em FastAPI (`backend/app`), em Docker no Render. Rotas em `app/api/`:
 | `/itens` | lista com busca e filtros, detalhe, histórico e previsão de cada item |
 | `/minha-lista` | incluir, listar e remover itens acompanhados |
 | `/alertas` | criar, pausar, trocar o alvo e apagar alertas, e listar os avisos disparados |
-| `/oportunidades` | ranking por margem prevista, paginado, com risco e motivos |
+| `/oportunidades` | ranking por margem prevista de um jogo (`appid`), paginado, com risco e motivos |
 | `/placar` | acerto das previsões que já venceram |
 | `/modelos/ativos` | modelo ativo de cada horizonte, com as métricas do teste |
 | `/health`, `/health/ready` | `/health` confere o processo, `/health/ready` também o banco |

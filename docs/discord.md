@@ -5,7 +5,7 @@ O bot responde comandos no Discord com os dados do Skinomics:
 | Comando | Em português | O que faz |
 |---|---|---|
 | `/price item` | `/preco item` | Preço, ≈ R$, variação, faixa da previsão de 7 dias e a resposta para "compro agora ou espero?", com uma fala do Muninn ou da Glaux. Autocompleta o nome do item. |
-| `/opportunities` | `/oportunidades` | As 5 melhores margens previstas para 7 dias. |
+| `/opportunities` | `/oportunidades` | As 5 melhores margens previstas para 7 dias após a taxa da Steam, só do TF2. |
 | `/help` | `/ajuda` | Explica os comandos (só quem pediu vê). |
 
 O idioma segue o Discord de quem usou o comando: português para pt-BR, inglês para o resto.

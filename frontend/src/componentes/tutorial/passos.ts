@@ -316,10 +316,10 @@ const OPORTUNIDADES: Passo[] = [
   {
     alvo: "[data-tour='oport-cenario']",
     get titulo() {
-      return t("Cenário", "Scenario");
+      return t("Jogo e horizonte", "Game and horizon");
     },
     get texto() {
-      return t("O horizonte da previsão: 7, 15 ou 30 dias. Trocar o cenário refaz o ranking inteiro, porque cada horizonte tem a sua previsão.", "The forecast horizon: 7, 15 or 30 days. Switching it rebuilds the whole ranking, since each horizon has its own forecast.");
+      return t("Escolha o jogo e o horizonte da previsão. Trocar um deles refaz o ranking inteiro, porque cada jogo e cada horizonte têm a sua previsão. O CS2 vai só até 15 dias.", "Pick the game and the forecast horizon. Switching either rebuilds the whole ranking, since each game and horizon has its own forecast. CS2 only goes up to 15 days.");
     },
   },
   {
@@ -328,7 +328,7 @@ const OPORTUNIDADES: Passo[] = [
       return t("Números do cenário", "Scenario numbers");
     },
     get texto() {
-      return t("Quantas oportunidades há, a maior margem, quantas têm risco baixo e de quando são os preços.", "How many opportunities there are, the biggest margin, how many are low risk and how old the prices are.");
+      return t("Quantas altas previstas pagam a taxa da Steam, a margem do primeiro, quantas têm risco baixo e de quando são os preços.", "How many forecast rises cover the Steam fee, the top item's margin, how many are low risk and how old the prices are.");
     },
   },
   {
@@ -337,7 +337,7 @@ const OPORTUNIDADES: Passo[] = [
       return t("Pódio", "Podium");
     },
     get texto() {
-      return t("As três maiores margens, com o que sobra depois da taxa da Steam e o risco. Clique numa vitrine para abrir o item com a previsão desse cenário.", "The three biggest margins, with what's left after the Steam fee and the risk. Click a showcase to open the item with this scenario's forecast.");
+      return t("Os três primeiros, com o que sobra depois da taxa da Steam e o risco. Clique numa vitrine para abrir o item com a previsão desse cenário.", "The top three, with what's left after the Steam fee and the risk. Click a showcase to open the item with this scenario's forecast.");
     },
   },
   {
@@ -346,7 +346,7 @@ const OPORTUNIDADES: Passo[] = [
       return t("Ranking", "Ranking");
     },
     get texto() {
-      return t("O resto, da maior margem para a menor. Clique no selo de risco de uma linha para ver os motivos: vendas por dia e quanto o preço oscila.", "The rest, from the biggest margin to the smallest. Click a row's risk badge to see why: sales per day and how much the price swings.");
+      return t("O resto, em ordem do que sobra após a taxa. Clique no selo de risco de uma linha para ver os motivos: vendas por dia e quanto o preço oscila.", "The rest, ordered by what's left after the fee. Click a row's risk badge to see why: sales per day and how much the price swings.");
     },
   },
   ...FINAL,

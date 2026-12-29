@@ -301,7 +301,7 @@ export interface paths {
         };
         /**
          * Ranking
-         * @description Margens brutas positivas, ordenadas da maior para a menor, com risco descritivo.
+         * @description Altas previstas de um jogo, em ordem de margem após a taxa da Steam, com o risco.
          */
         get: operations["ranking_oportunidades_get"];
         put?: never;
@@ -587,7 +587,7 @@ export interface components {
             item_id: number;
             /**
              * Appid
-             * @description Jogo do item na Steam (440 = TF2).
+             * @description Jogo do item na Steam (440 = TF2, 730 = CS2).
              */
             appid: number;
             /** Nome */
@@ -613,6 +613,16 @@ export interface components {
              * @description Margem bruta como fração: 0.10 = 10%; sem taxas.
              */
             margem_estimada: number;
+            /**
+             * Margem Apos Taxa
+             * @description Margem de quem revende na Steam pelo preço previsto, já sem as duas taxas.
+             */
+            margem_apos_taxa: number;
+            /**
+             * Cobre Taxa
+             * @description O valor recebido na revenda paga o preço de hoje.
+             */
+            cobre_taxa: boolean;
             /**
              * Diferenca Estimada
              * @description Preço previsto menos preço-base, em USD.
@@ -875,6 +885,8 @@ export interface components {
         RankingOportunidades: {
             /** Itens */
             itens: components["schemas"]["Oportunidade"][];
+            /** Appid */
+            appid: number;
             horizonte: components["schemas"]["HorizontePrevisao"];
             /**
              * Moeda
@@ -887,6 +899,12 @@ export interface components {
              * @default 0
              */
             total: number;
+            /**
+             * Total Cobre Taxa
+             * @description Quantos do total têm alta prevista que paga a taxa da Steam.
+             * @default 0
+             */
+            total_cobre_taxa: number;
             /** Pagina */
             pagina: number;
             /** Por Pagina */
@@ -900,6 +918,12 @@ export interface components {
              * @default 0
              */
             itens_sem_previsao_compativel: number;
+            /**
+             * Itens Pouco Confiaveis
+             * @description Altas previstas fora do ranking: item no menor preço da Steam, com menos de 70 vendas na semana ou com faixa de previsão mais larga que metade do preço previsto.
+             * @default 0
+             */
+            itens_pouco_confiaveis: number;
             /**
              * Itens Desatualizados
              * @default 0
@@ -1527,6 +1551,8 @@ export interface operations {
         parameters: {
             query?: {
                 horizonte?: components["schemas"]["HorizontePrevisao"];
+                /** @description 440 = TF2, 730 = CS2 */
+                appid?: number;
                 pagina?: number;
                 por_pagina?: number;
             };

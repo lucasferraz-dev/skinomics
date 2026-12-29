@@ -19,6 +19,7 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import and_, case, or_, select
 from sqlalchemy.orm import Session
 
+from app.coleta.steam import TF2
 from app.consultas import itens as consultas
 from app.consultas.oportunidades import listar_oportunidades
 from app.consultas.previsoes import buscar_previsao
@@ -134,7 +135,7 @@ def montar_resposta(fabrica: FabricaSessao, dados: dict[str, Any]) -> dict:
         with fabrica() as sessao:
             if dados["data"]["name"] == "price":
                 return _resposta_preco(sessao, dados, site_url)
-            ranking = listar_oportunidades(sessao, HorizontePrevisao.SEMANA, 1, 5)
+            ranking = listar_oportunidades(sessao, HorizontePrevisao.SEMANA, 1, 5, appid=TF2)
             return mensagem_oportunidades(ranking, locale=locale, site_url=site_url)
     except Exception:
         log.exception("falha ao montar a resposta do Discord")

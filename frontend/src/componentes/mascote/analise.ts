@@ -5,7 +5,8 @@ import type { RankingOportunidades } from "../../api/oportunidades";
 import type { Placar } from "../../api/placar";
 import { t } from "../../lib/idioma";
 import { formatarData, formatarDataNumerica, formatarInteiro, formatarPreco, formatarVariacao } from "../../lib/formato";
-import { type NivelSinal, previsaoDesatualizada, type Sinal, TAXA_STEAM } from "../../lib/sinal";
+import { podeDestacar } from "../../lib/oportunidades";
+import { type NivelSinal, previsaoDesatualizada, type Sinal } from "../../lib/sinal";
 import type { TipoMedalha } from "../../paginas/inicio/Medalha";
 import { rotuloDoNivel } from "../SinalModelo";
 
@@ -276,16 +277,15 @@ export function analiseDoExplorar({ sinais, catalogo, resultado, total, categori
   return { corvo, coruja };
 }
 
-/** Margem que sobra depois da taxa da Steam: quem vende recebe o preço dividido por 1 + taxa. */
-export const margemDepoisDaTaxa = (margem: number) => (1 + margem) / (1 + TAXA_STEAM) - 1;
-
 type DadosOportunidades = {
   ranking: RankingOportunidades | undefined;
   horizonte: number;
   pagina: number;
+  /** O CS2 não publica 30 dias: o corvo não pode mandar trocar para lá. */
+  tem30Dias: boolean;
 };
 
-export function analiseDasOportunidades({ ranking, horizonte, pagina }: DadosOportunidades): FalasDaPagina {
+export function analiseDasOportunidades({ ranking, horizonte, pagina, tem30Dias }: DadosOportunidades): FalasDaPagina {
   const corvo: Falas = { linhas: [] };
   const coruja: Falas = { linhas: [] };
   if (!ranking) return { corvo, coruja };
@@ -294,7 +294,9 @@ export function analiseDasOportunidades({ ranking, horizonte, pagina }: DadosOpo
 
   if (ranking.motivo === "sem_margem_positiva") {
     corvo.abertura = t("Nada barato hoje! Tudo no preço! Tenta outro horizonte!", "Nothing cheap today! All fairly priced! Try another horizon!");
-    coruja.abertura = t(`Em ${horizonte} dias, nenhum item fica acima do preço de hoje. Isso também é informação.`, `In ${horizonte} days, no item ends above today's price. That's information too.`);
+    coruja.abertura = ranking.itens_pouco_confiaveis > 0
+      ? t("Há altas previstas, mas em itens que quase não vendem, no preço mínimo ou com faixa larga demais. Nesses a margem engana.", "Some rises are forecast, but in items that barely sell, sit at the lowest price or have too wide a range. Their margins mislead.")
+      : t(`Em ${horizonte} dias, nenhum item fica acima do preço de hoje. Isso também é informação.`, `In ${horizonte} days, no item ends above today's price. That's information too.`);
   } else if (ranking.motivo === "aguardando_previsoes") {
     corvo.abertura = t("Os preços andaram e as previsões ficaram para trás! Espera! Espera!", "Prices moved on and the forecasts fell behind! Wait! Wait!");
     coruja.abertura = t("Previsões mais velhas que os preços. Comparar as duas coisas engana. Sem ranking por ora.", "Forecasts older than the prices. Comparing them misleads. No ranking for now.");
@@ -303,7 +305,9 @@ export function analiseDasOportunidades({ ranking, horizonte, pagina }: DadosOpo
     coruja.abertura = t("Sem previsão para este horizonte ainda. Sem previsão, sem ranking.", "No forecast for this horizon yet. No forecast, no ranking.");
   } else if (primeiro) {
     corvo.abertura = pagina === 1
-      ? t(`${ranking.total} oportunidades! A maior: ${primeiro.nome}, ${formatarVariacao(primeiro.margem_estimada)}! Brilha!`, `${ranking.total} opportunities! The biggest: ${primeiro.nome}, ${formatarVariacao(primeiro.margem_estimada)}! Shiny!`)
+      ? ranking.total_cobre_taxa === 0
+        ? t(`${formatarInteiro(ranking.total)} itens com alta prevista! Nenhum paga a taxa! Nenhum!`, `${formatarInteiro(ranking.total)} items forecast to rise! None covers the fee! None!`)
+        : t(`${formatarInteiro(ranking.total)} itens com alta prevista! Pagam a taxa da Steam: ${formatarInteiro(ranking.total_cobre_taxa)}! Só!`, `${formatarInteiro(ranking.total)} items forecast to rise! Covering the Steam fee: ${formatarInteiro(ranking.total_cobre_taxa)}! That's all!`)
       : t(`Página ${pagina}! As margens aqui são menores! Mas eu guardei todas!`, `Page ${pagina}! Smaller margins here! But I kept them all!`);
     const altos = itens.filter((item) => item.risco === "alto").length;
     const baixos = itens.filter((item) => item.risco === "baixo").length;
@@ -314,7 +318,7 @@ export function analiseDasOportunidades({ ranking, horizonte, pagina }: DadosOpo
   }
 
   if (primeiro && !ranking.motivo) {
-    const liquida = margemDepoisDaTaxa(primeiro.margem_estimada);
+    const liquida = primeiro.margem_apos_taxa;
     coruja.linhas.push(
       liquida > 0
         ? t(`${primeiro.nome}: ${formatarVariacao(primeiro.margem_estimada)} de margem. Depois da taxa da Steam, ${formatarVariacao(liquida)}.`, `${primeiro.nome}: ${formatarVariacao(primeiro.margem_estimada)} margin. After the Steam fee, ${formatarVariacao(liquida)}.`)
@@ -328,7 +332,7 @@ export function analiseDasOportunidades({ ranking, horizonte, pagina }: DadosOpo
         `${armadilha.nome} is near the top with high risk. Thin volume or big swings. Open the reasons.`,
       ));
     }
-    const seguro = itens.find((item) => item.risco === "baixo");
+    const seguro = itens.find((item) => item.risco === "baixo" && podeDestacar(item));
     if (seguro) {
       corvo.linhas.push(t(
         `A melhor com risco baixo: ${seguro.nome}, ${formatarVariacao(seguro.margem_estimada)}! Essa a coruja aprova! Quase!`,
@@ -348,8 +352,8 @@ export function analiseDasOportunidades({ ranking, horizonte, pagina }: DadosOpo
   );
   corvo.linhas.push(
     t("Clica no risco de um item! Ele conta o porquê! Eu já sei de cor!", "Click an item's risk! It tells you why! I know it by heart!"),
-    t("Troca pra 30 dias! As margens ficam maiores! A faixa também! A coruja reclama!", "Switch to 30 days! Margins get bigger! So does the range! The owl complains!"),
-    t("O primeiro lugar ganha medalha! Eu queria uma! Ninguém me dá!", "First place gets a medal! I want one! Nobody gives me one!"),
+    ...(tem30Dias ? [t("Troca pra 30 dias! As margens ficam maiores! A faixa também! A coruja reclama!", "Switch to 30 days! Margins get bigger! So does the range! The owl complains!")] : []),
+    t("O primeiro lugar ganha medalha, se pagar a taxa! Eu queria uma! Ninguém me dá!", "First place gets a medal, if it covers the fee! I want one! Nobody gives me one!"),
   );
 
   return { corvo, coruja };

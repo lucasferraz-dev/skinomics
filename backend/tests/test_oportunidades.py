@@ -1,9 +1,11 @@
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
+from functools import partial
 from math import exp
 from uuid import uuid4
 
 import pytest
+from sqlalchemy import event
 
 from app.models import ExecucaoPrevisao, Item, ModeloAtivo, ModeloVersao, PrecoDiario, Previsao
 from app.servicos.risco_oportunidade import PontoRisco, avaliar_risco
@@ -32,7 +34,18 @@ def mercado(sessao):
         sessao.flush()
         modelos[horizonte] = (modelo, execucao)
 
-    def adicionar(nome, *, previsto=3, volume=200, atraso=0, ativo=True, appid=440, horizonte=7):
+    def adicionar(
+        nome,
+        *,
+        previsto=3,
+        preco=2,
+        volume=200,
+        atraso=0,
+        ativo=True,
+        appid=440,
+        horizonte=7,
+        modelo_de=None,
+    ):
         item = Item(appid=appid, market_hash_name=nome, nome=nome, ativo=ativo)
         sessao.add(item)
         sessao.flush()
@@ -43,18 +56,18 @@ def mercado(sessao):
                 PrecoDiario(
                     item_id=item.id,
                     data=dia,
-                    preco=2,
+                    preco=preco,
                     volume=volume,
                     preenchido=False,
                     coletado_em=datetime.combine(dia + timedelta(days=1), datetime.min.time(), UTC),
                 )
             )
-        modelo, execucao = modelos[horizonte]
+        modelo, execucao = modelo_de or modelos[horizonte]
         previsao = Previsao(
             item_id=item.id,
             modelo_id=modelo.id,
             data_base=base,
-            preco_base=2,
+            preco_base=preco,
             preco_previsto=previsto,
             historico_curto=False,
             intervalo_inferior=Decimal(str(previsto)) * Decimal("0.9"),
@@ -72,7 +85,7 @@ def mercado(sessao):
 def test_ranking_margem_ordem_desempate_paginacao_e_link(cliente, mercado):
     adicionar, _ = mercado
     a, _ = adicionar("A", previsto=3)
-    b, _ = adicionar("B", previsto=4, volume=3)
+    b, _ = adicionar("B", previsto=4, volume=12)
     c, _ = adicionar("C", previsto=3)
     adicionar("Sem margem", previsto=2)
     adicionar("Queda", previsto=1)
@@ -85,9 +98,9 @@ def test_ranking_margem_ordem_desempate_paginacao_e_link(cliente, mercado):
     melhor = primeira["itens"][0]
     assert melhor["margem_estimada"] == 1
     assert melhor["diferenca_estimada"] == 2
-    assert melhor["risco"] == "alto"
-    assert melhor["volume_medio_7d"] == 3
-    assert "liquidez" in " ".join(melhor["motivos_risco"])
+    assert melhor["risco"] == "moderado"
+    assert melhor["volume_medio_7d"] == 12
+    assert "Liquidez" in " ".join(melhor["motivos_risco"])
     assert primeira["itens"][1]["risco"] == "baixo"
     assert cliente.get(f"/itens/{melhor['item_id']}").status_code == 200
 
@@ -279,3 +292,167 @@ def test_item_sem_venda_recente_fica_fora_do_ranking(cliente, sessao, mercado):
     sessao.flush()
     dados = cliente.get("/oportunidades").json()
     assert [r["item_id"] for r in dados["itens"]] == [vivo.id]
+
+
+@pytest.fixture
+def mercado_cs2(sessao, mercado):
+    """O mesmo `adicionar`, com itens e modelo de 7 dias do CS2 (que não publica 30 dias)."""
+    adicionar, _ = mercado
+    modelo = ModeloVersao(
+        id=str(uuid4()),
+        appid=730,
+        nome="hgb",
+        horizonte=7,
+        meia_janela=2,
+        artefato="cs2.joblib",
+        sha256="c" * 64,
+        metadados={},
+    )
+    sessao.add(modelo)
+    sessao.flush()
+    execucao = ExecucaoPrevisao(
+        id=str(uuid4()),
+        modelo_id=modelo.id,
+        data_limite=datetime.now(UTC).date() - timedelta(days=1),
+        status="sucesso",
+    )
+    sessao.add_all([execucao, ModeloAtivo(appid=730, horizonte=7, modelo_id=modelo.id)])
+    sessao.flush()
+    return partial(adicionar, appid=730, modelo_de=(modelo, execucao)), modelo
+
+
+def test_cada_jogo_tem_o_seu_ranking_e_sem_jogo_vale_o_tf2(cliente, mercado, mercado_cs2):
+    adicionar_tf2, _ = mercado
+    adicionar_cs2, modelo_cs2 = mercado_cs2
+    tf2, _ = adicionar_tf2("Do TF2")
+    cs2, _ = adicionar_cs2("Do CS2")
+
+    padrao = cliente.get("/oportunidades").json()
+    assert padrao == cliente.get("/oportunidades?appid=440").json()
+    assert [r["item_id"] for r in padrao["itens"]] == [tf2.id]
+    assert padrao["appid"] == 440
+
+    dados = cliente.get("/oportunidades?appid=730").json()
+    assert [r["item_id"] for r in dados["itens"]] == [cs2.id]
+    assert dados["appid"] == dados["itens"][0]["appid"] == 730
+    assert dados["modelo_versao"] == modelo_cs2.id
+    assert dados["itens_sem_previsao_compativel"] == 0
+
+
+@pytest.mark.parametrize("query", ["appid=730&horizonte=30", "appid=999"])
+def test_jogo_sem_modelo_no_horizonte(cliente, mercado_cs2, query):
+    adicionar, _ = mercado_cs2
+    adicionar("Do CS2")
+    dados = cliente.get(f"/oportunidades?{query}").json()
+    assert dados["motivo"] == "sem_modelo_ativo"
+    assert dados["itens"] == []
+
+
+def test_jogo_invalido(cliente):
+    assert cliente.get("/oportunidades?appid=cs2").status_code == 422
+
+
+def test_taxa_da_steam_na_margem_e_na_contagem_entre_paginas(cliente, mercado):
+    adicionar, _ = mercado
+    adicionar("Paga a taxa", previsto=Decimal("2.5"))
+    adicionar("Empata", previsto=Decimal("2.3"))
+    adicionar("Não paga", previsto=Decimal("2.2"))
+    dados = cliente.get("/oportunidades").json()
+    paga, empata, nao_paga = dados["itens"]
+    assert [i["cobre_taxa"] for i in dados["itens"]] == [True, True, False]
+    assert paga["margem_apos_taxa"] == pytest.approx(2.19 / 2 - 1)
+    assert empata["margem_estimada"] == pytest.approx(0.15)
+    assert empata["margem_apos_taxa"] == pytest.approx(0)
+    assert nao_paga["margem_apos_taxa"] < 0 < nao_paga["margem_estimada"]
+    for pagina in (1, 3, 4):
+        dados = cliente.get(f"/oportunidades?por_pagina=1&pagina={pagina}").json()
+        assert (dados["total"], dados["total_cobre_taxa"]) == (3, 2)
+    # Página além do fim: vazia, mas não por falta de alta prevista.
+    assert dados["itens"] == []
+    assert dados["motivo"] is None
+
+
+@pytest.mark.parametrize("appid", [440, 730])
+def test_tira_do_ranking_quem_quase_nao_vende_ou_esta_no_piso(cliente, mercado, mercado_cs2, appid):
+    adicionar, _ = mercado if appid == 440 else mercado_cs2
+    no_limite, _ = adicionar("Dez vendas por dia", volume=10)
+    adicionar("Nove vendas por dia", volume=9, previsto=9)
+    adicionar("No piso", preco=Decimal("0.03"), previsto=Decimal("0.05"), volume=5000)
+    # Já não entraria no ranking: não conta como tirado pelo corte.
+    adicionar("Queda sem venda", volume=1, previsto=1)
+    dados = cliente.get(f"/oportunidades?appid={appid}").json()
+    assert [r["item_id"] for r in dados["itens"]] == [no_limite.id]
+    assert dados["total"] == 1
+    assert dados["itens_pouco_confiaveis"] == 2
+    assert dados["itens_sem_previsao_compativel"] == 0
+
+
+def test_so_com_itens_cortados_diz_quantos_sairam(cliente, mercado_cs2):
+    adicionar, _ = mercado_cs2
+    adicionar("Quase sem venda", volume=1)
+    dados = cliente.get("/oportunidades?appid=730").json()
+    assert dados["motivo"] == "sem_margem_positiva"
+    assert dados["itens_pouco_confiaveis"] == 1
+
+
+@pytest.mark.parametrize("largura,entra", [("0.5", True), ("0.52", False)])
+def test_faixa_larga_demais_sai_do_ranking(cliente, sessao, mercado, largura, entra):
+    adicionar, _ = mercado
+    _, previsao = adicionar("Faixa larga", previsto=3)
+    previsao.intervalo_inferior = 3 - 3 * Decimal(largura) / 2
+    previsao.intervalo_superior = 3 + 3 * Decimal(largura) / 2
+    sessao.flush()
+    dados = cliente.get("/oportunidades").json()
+    assert dados["total"] == int(entra)
+    assert dados["itens_pouco_confiaveis"] == int(not entra)
+
+
+def test_taxa_minima_em_item_de_centavos_e_ordem_apos_a_taxa(cliente, mercado):
+    adicionar, _ = mercado
+    # Alta de 20%, mas em centavos: vendendo a 0,12 sobram 0,10, que só empatam.
+    empata, _ = adicionar("Empata", preco=Decimal("0.10"), previsto=Decimal("0.12"))
+    # Alta de 31%, mas de 0,08 sobram 0,06, menos que o preço de hoje.
+    nao_paga, _ = adicionar("Centavos", preco=Decimal("0.061"), previsto=Decimal("0.08"))
+    paga, _ = adicionar("Caro", preco=100, previsto=118)
+    dados = cliente.get("/oportunidades").json()
+    assert [r["item_id"] for r in dados["itens"]] == [paga.id, empata.id, nao_paga.id]
+    assert [r["cobre_taxa"] for r in dados["itens"]] == [True, True, False]
+    assert dados["total_cobre_taxa"] == 2
+    # A maior margem bruta é justamente a do item que não paga a taxa.
+    assert max(dados["itens"], key=lambda r: r["margem_estimada"])["item_id"] == nao_paga.id
+    segunda = cliente.get("/oportunidades?por_pagina=2&pagina=2").json()
+    assert [r["item_id"] for r in segunda["itens"]] == [nao_paga.id]
+    assert segunda["total_cobre_taxa"] == 2
+
+
+def test_cs2_ignora_item_sem_venda_real_ha_mais_de_30_dias(cliente, sessao, mercado_cs2):
+    adicionar, _ = mercado_cs2
+    parado, _ = adicionar("Parado")
+    for ponto in sessao.query(PrecoDiario).filter(PrecoDiario.item_id == parado.id):
+        ponto.preenchido = True
+    sessao.flush()
+    dados = cliente.get("/oportunidades?appid=730").json()
+    assert dados["motivo"] == "aguardando_previsoes"
+    assert dados["itens_sem_previsao_compativel"] == 1
+
+
+def test_numero_de_consultas_nao_cresce_com_o_catalogo(cliente, conexao, mercado_cs2):
+    adicionar, _ = mercado_cs2
+    consultas = []
+
+    def anotar(_con, _cursor, sql, *_):
+        if sql.lstrip().upper().startswith("SELECT"):
+            consultas.append(sql)
+
+    event.listen(conexao, "before_cursor_execute", anotar)
+    try:
+        contagens = []
+        for quantos in (1, 6):
+            for n in range(quantos):
+                adicionar(f"Item {quantos}-{n}")
+            consultas.clear()
+            cliente.get("/oportunidades?appid=730")
+            contagens.append(len(consultas))
+    finally:
+        event.remove(conexao, "before_cursor_execute", anotar)
+    assert contagens[0] == contagens[1] <= 4
