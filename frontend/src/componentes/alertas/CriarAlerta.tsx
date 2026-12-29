@@ -4,8 +4,9 @@ import { Link } from "react-router";
 import { type CondicaoAlerta, quantoFalta, useAlertas, useCriarAlerta } from "../../api/alertas";
 import { useUsuario } from "../../api/auth";
 import type { ItemResumo } from "../../api/itens";
-import { t } from "../../lib/idioma";
+import { idiomaAtual, t } from "../../lib/idioma";
 import { formatarPreco, formatarVariacao } from "../../lib/formato";
+import { lerNumero } from "../../lib/posicao";
 import { LuzBotao, Rotulo } from "../Basicos";
 
 export function IconeSino({ tamanho = 15, cheio = false }: { tamanho?: number; cheio?: boolean }) {
@@ -18,14 +19,14 @@ export function IconeSino({ tamanho = 15, cheio = false }: { tamanho?: number; c
 
 const ATALHOS: Record<CondicaoAlerta, number[]> = { abaixo: [-0.05, -0.1, -0.2], acima: [0.05, 0.1, 0.2] };
 
-/** Aceita "1,80", "1.80" e "US$ 1,80". */
+/** Preço maior que zero; o ponto e a vírgula seguem o idioma ("1.500" em português é mil e quinhentos). */
 function lerPreco(texto: string): number | null {
-  const numero = Number(texto.replace(/[^\d,.]/g, "").replace(",", "."));
-  return Number.isFinite(numero) && numero > 0 ? numero : null;
+  const numero = lerNumero(texto, idiomaAtual());
+  return numero !== null && numero > 0 ? numero : null;
 }
 
 const arredondar = (valor: number) => Math.max(0.01, Math.round(valor * 100) / 100);
-const paraCampo = (valor: number) => valor.toFixed(2).replace(".", ",");
+const paraCampo = (valor: number) => (idiomaAtual() === "pt" ? valor.toFixed(2).replace(".", ",") : valor.toFixed(2));
 
 /**
  * Formulário do alerta: abaixo de (para comprar) ou acima de (para vender), com atalhos em % do
