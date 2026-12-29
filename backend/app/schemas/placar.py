@@ -15,7 +15,11 @@ class PrevisaoConferida(BaseModel):
     data_alvo: date
     preco_base: float
     preco_previsto: float
-    preco_real: float = Field(description="Preço do item na data-alvo.")
+    preco_real: float = Field(
+        description="Média do preço na janela da previsão (janela_inicio a janela_fim)."
+    )
+    janela_inicio: date
+    janela_fim: date
     intervalo_inferior: float | None
     intervalo_superior: float | None
     direcao_prevista: int = Field(description="1 sobe, -1 cai, 0 fica (variação dentro de 1%).")
@@ -41,6 +45,15 @@ class Placar(BaseModel):
     acertos_direcao: int
     com_faixa: int
     dentro_da_faixa: int
+    com_movimento: int = Field(
+        0, description="Previsões em que o previsto e o real saíram do preço-base (régua do teste)."
+    )
+    acertos_movimento: int = Field(
+        0, description="Dessas, quantas acertaram se subia ou caía, como no teste do treino."
+    )
+    descartadas_base_corrigida: int = Field(
+        0, description="Feitas sobre um preço-base que a coleta corrigiu depois; ficam de fora."
+    )
     rodadas: list[RodadaPlacar] = Field(description="Da mais antiga para a mais recente.")
     conferidas: list[PrevisaoConferida] = Field(
         description="As mais recentes primeiro, acertos e erros misturados."

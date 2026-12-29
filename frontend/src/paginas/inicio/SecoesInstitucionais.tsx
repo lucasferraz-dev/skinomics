@@ -1,6 +1,7 @@
 import { localeAtual, t } from "../../lib/idioma";
 import { Link } from "react-router";
 import { useModelosAtivos } from "../../api/modelos";
+import { usePlacar } from "../../api/placar";
 import { Rotulo } from "../../componentes/Basicos";
 import { CabecalhoSecao, Container } from "./ui";
 
@@ -115,9 +116,28 @@ function TextoQualidade() {
       {t(" e acertou o preço, com tolerância de 15%, em ", " on average and got the price right, within 15%, in ")}
       <span className="text-texto">{percentual().format(sete.acerto_preco_pct)}%</span>
       {t(" das previsões. Cada versão treinada fica registrada com seus números.", " of forecasts. Every trained version is logged with its numbers.")}{" "}
+      <NumerosAoVivo />{" "}
       <Link to="/placar" className="text-destaque hover:underline">
         {t("No placar, as previsões que já venceram, com acertos e erros.", "The scoreboard has the forecasts that already came due, hits and misses.")}
       </Link>
+    </>
+  );
+}
+
+const porcentoInteiro = (fracao: number) => `${Math.round(fracao * 100)}%`;
+
+/** O que as previsões já vencidas mostram, ao lado dos números do teste: os dois podem divergir. */
+function NumerosAoVivo() {
+  const { data } = usePlacar(7);
+  if (!data || data.com_movimento < 50 || data.com_faixa < 50) return null;
+  const direcao = porcentoInteiro(data.acertos_movimento / data.com_movimento);
+  const faixa = porcentoInteiro(data.dentro_da_faixa / data.com_faixa);
+  return (
+    <>
+      {t(
+        `Nas previsões de 7 dias que já venceram, acertou se o preço subia ou caía em ${direcao} das vezes, e a faixa de 80% pegou o preço em ${faixa}.`,
+        `In the 7-day forecasts already due, it got whether the price went up or down ${direcao} of the time, and the 80% range caught the price ${faixa} of the time.`,
+      )}
     </>
   );
 }
