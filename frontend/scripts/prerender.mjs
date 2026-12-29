@@ -10,7 +10,7 @@ const SEO = JSON.parse(await readFile(new URL("../src/lib/seo.json", import.meta
 const SITE = (process.env.SKINOMICS_SITE_URL ?? SEO.site).replace(/\/$/, "");
 const IMAGEM_PADRAO = `${SITE}${SEO.imagem}`;
 // Rotas sem conteúdo próprio no HTML: só ganham título e etiquetas; o React desenha a página.
-const ROTAS_FIXAS = ["/oportunidades", "/placar", "/alertas", "/minha-lista", "/entrar"];
+const ROTAS_FIXAS = ["/oportunidades", "/placar", "/movimentos", "/alertas", "/minha-lista", "/entrar"];
 const API = (process.env.SKINOMICS_API_URL ?? "https://skinomics-api.onrender.com").replace(/\/$/, "");
 const DIST = new URL("../dist/", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const JOGOS = { 730: "CS2", 440: "TF2" };
@@ -129,7 +129,7 @@ function textoItem(item, prev, cambio) {
 
 async function main() {
   const base = await readFile(join(DIST, "index.html"), "utf8");
-  const urls = [`${SITE}/`, `${SITE}/itens`, `${SITE}/oportunidades`, `${SITE}/placar`];
+  const urls = [`${SITE}/`, `${SITE}/itens`, `${SITE}/oportunidades`, `${SITE}/placar`, `${SITE}/movimentos`];
 
   // A home é o próprio dist/index.html, que a Vercel também serve nas rotas sem arquivo (inclusive a 404,
   // que ganha o noindex no navegador, pelo src/lib/seo.ts).

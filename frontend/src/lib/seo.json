@@ -42,6 +42,16 @@
         "descricao": "Every forecast that has come due, compared with the price the item actually reached. Shows how many got right whether the price went up, down or stayed, against a random guess."
       }
     },
+    "/movimentos": {
+      "pt": {
+        "titulo": "Movimentos fora do comum no Mercado da Steam | Skinomics",
+        "descricao": "Itens de CS2 e TF2 que mudaram de preço ou venderam muito além do normal deles no último dia, com quanto mudou e qual é o normal de cada um."
+      },
+      "en": {
+        "titulo": "Unusual moves on the Steam Market | Skinomics",
+        "descricao": "CS2 and TF2 items whose price or sales went far beyond their own normal range on the last day, with how much changed and what's normal for each."
+      }
+    },
     "/alertas": {
       "pt": {
         "titulo": "Alertas de preço | Skinomics",

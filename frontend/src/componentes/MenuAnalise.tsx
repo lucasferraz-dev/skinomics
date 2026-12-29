@@ -27,6 +27,9 @@ const MENU: ItemMenu[] = [
     return t("Placar", "Scoreboard");
   }, icone: icone("M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"), para: "/placar" },
   { get rotulo() {
+    return t("Fora do comum", "Unusual moves");
+  }, icone: icone("M3 12h4l3-8 4 16 3-8h4"), para: "/movimentos" },
+  { get rotulo() {
     return t("Minha lista", "My list");
   }, icone: icone("M6 3h12v18l-6-4-6 4z"), para: "/minha-lista" },
   { get rotulo() {

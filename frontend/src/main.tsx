@@ -21,6 +21,7 @@ import { ExplorarItens } from "./paginas/ExplorarItens";
 import { Inicio } from "./paginas/inicio/Inicio";
 import { Alertas } from "./paginas/Alertas";
 import { MinhaLista } from "./paginas/MinhaLista";
+import { Movimentos } from "./paginas/Movimentos";
 import { Oportunidades } from "./paginas/Oportunidades";
 import { Placar } from "./paginas/Placar";
 
@@ -54,6 +55,7 @@ const rotas = createBrowserRouter([
           { path: "alertas", element: <Alertas /> },
           { path: "oportunidades", element: <Oportunidades /> },
           { path: "placar", element: <Placar /> },
+          { path: "movimentos", element: <Movimentos /> },
           { path: "*", element: <PaginaNaoEncontrada /> },
         ],
       },

@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router";
 
 import { ErroApi } from "../api/cliente";
 import { type HorizontePrevisao, type ItemResumo, type PontoHistorico, useHistorico, useItem, usePrevisao } from "../api/itens";
+import { useMovimentos } from "../api/movimentos";
 import { Carregando, LuzBotao, MensagemErro, Rotulo, Variacao } from "../componentes/Basicos";
 import { BotaoCriarAlerta } from "../componentes/alertas/CriarAlerta";
 import { BotaoAcompanhar } from "../componentes/BotaoAcompanhar";
@@ -18,11 +19,13 @@ import { analiseDoItem } from "../componentes/mascote/analise";
 import { MascotesFixos } from "../componentes/mascote/MascotesFixos";
 import { PrevisaoPreco } from "../componentes/PrevisaoPreco";
 import { MedidorSinal } from "../componentes/SinalModelo";
+import { oNormal, oQueMudou } from "../componentes/TextoMovimento";
 import { t, useIdioma } from "../lib/idioma";
 import { corDaRaridade } from "../lib/raridade";
 import { diasAntes, formatarData, formatarDataNumerica, formatarInteiro, formatarPreco, formatarVariacao } from "../lib/formato";
 import { emReais, useCambio } from "../lib/cambio";
 import { jogoDoItem } from "../lib/jogos";
+import { movimentosDoItem } from "../lib/movimentos";
 import { previsaoDesatualizada, sinalDoModelo } from "../lib/sinal";
 import { ICONES, type Indicador } from "./inicio/CardIndicador";
 import { motivoDaVitrine } from "./inicio/dados";
@@ -259,6 +262,7 @@ function Hero({ item, medalha }: { item: ItemResumo; medalha?: Parameters<typeof
             )}
           </div>
           {semVendaRecente(item) && <AvisoSemVenda dataUltimaVenda={item.data_ultima_venda ?? null} />}
+          <AvisoMovimento item={item} />
 
           <div data-tour="item-acompanhar" className="flex flex-wrap items-start gap-3">
             <BotaoAcompanhar itemId={item.id} />
@@ -425,6 +429,25 @@ function ResumoPeriodo({ pontos }: { pontos: PontoHistorico[] }) {
           </div>
         ))}
       </dl>
+    </div>
+  );
+}
+
+/** Aparece depois, sem segurar a página: a lista de movimentos é um pedido só, dividido com /movimentos. */
+function AvisoMovimento({ item }: { item: ItemResumo }) {
+  const movimentos = movimentosDoItem(useMovimentos().data?.itens, item.id, item.data_preco);
+  if (movimentos.length === 0) return null;
+  return (
+    <div role="note" className="max-w-md space-y-1 text-xs text-suave">
+      {movimentos.map((m) => (
+        <p key={m.tipo}>
+          <span className="text-texto">{oQueMudou(m)}.</span> {oNormal(m)}.
+        </p>
+      ))}
+      {movimentos.some((m) => m.em_massa) && (
+        <p>{t(`Muitos itens de ${jogoDoItem(item.appid)?.sigla ?? "Steam"} saíram do normal nesse dia.`, `Many ${jogoDoItem(item.appid)?.sigla ?? "Steam"} items left their normal range that day.`)}</p>
+      )}
+      <Link to="/movimentos" className="text-destaque hover:underline">{t("Ver movimentos fora do comum", "See unusual moves")}</Link>
     </div>
   );
 }

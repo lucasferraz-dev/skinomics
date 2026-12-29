@@ -352,6 +352,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/movimentos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Movimentos
+         * @description Itens cujo preço ou vendas, no último dia completo, saíram muito do normal deles mesmos.
+         */
+        get: operations["movimentos_movimentos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -519,6 +539,27 @@ export interface components {
              */
             data_ultima_venda?: string | null;
         };
+        /** JogoComparado */
+        JogoComparado: {
+            /** Appid */
+            appid: number;
+            /**
+             * Data
+             * Format: date
+             * @description Último dia que a maior parte dos itens do jogo já tem.
+             */
+            data: string;
+            /**
+             * Desatualizado
+             * @description A data tem mais de 2 dias.
+             */
+            desatualizado: boolean;
+            /**
+             * Avaliados
+             * @description Itens com vendas suficientes para comparar.
+             */
+            avaliados: number;
+        };
         /**
          * ModeloAtivoResumo
          * @description Modelo publicado de um jogo num horizonte, com as métricas do seu teste temporal.
@@ -557,6 +598,110 @@ export interface components {
              * @description Fração do teste dentro da faixa de 80%.
              */
             cobertura_intervalo?: number | null;
+        };
+        /**
+         * MovimentoEmMassa
+         * @description Muitos itens do jogo saíram do normal de uma vez; a tela diz quantos e lista os maiores.
+         */
+        MovimentoEmMassa: {
+            /** Appid */
+            appid: number;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "preco" | "vendas";
+            /**
+             * Data
+             * Format: date
+             */
+            data: string;
+            /** Itens */
+            itens: number;
+            /** Avaliados */
+            avaliados: number;
+        };
+        /** MovimentoItem */
+        MovimentoItem: {
+            /** Item Id */
+            item_id: number;
+            /** Appid */
+            appid: number;
+            /** Nome */
+            nome: string;
+            /** Icon Url */
+            icon_url: string | null;
+            /** Raridade */
+            raridade?: string | null;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "preco" | "vendas";
+            /**
+             * Data
+             * Format: date
+             * @description Dia do movimento: o último dia completo deste item.
+             */
+            data: string;
+            /**
+             * Dias
+             * @description Em quantos dias mudou (1 ou 3); em vendas é sempre 1.
+             */
+            dias: number;
+            /**
+             * Antes
+             * @description Preço no começo da janela, ou as vendas de um dia típico do último mês.
+             */
+            antes: number;
+            /**
+             * Depois
+             * @description Preço ou vendas no dia do movimento.
+             */
+            depois: number;
+            /**
+             * Variacao
+             * @description Fração: 0.38 = subiu 38%.
+             */
+            variacao: number;
+            /**
+             * Normal Ate
+             * @description Até quanto o item foi em 95% dos 90 dias anteriores: variação sem sinal (fração) em preço, vendas por dia em vendas.
+             */
+            normal_ate: number;
+            /**
+             * Escore
+             * @description Quantas vezes a dispersão normal do próprio item.
+             */
+            escore: number;
+            /** Dias Comparados */
+            dias_comparados: number;
+            /**
+             * Serie
+             * @description Preço ou vendas dos últimos 30 dias, um por dia.
+             */
+            serie: number[];
+            /**
+             * Em Massa
+             * @description Muitos itens do jogo saíram do normal junto com este (ver em_massa).
+             * @default false
+             */
+            em_massa: boolean;
+        };
+        /** Movimentos */
+        Movimentos: {
+            /**
+             * Jogos
+             * @description Vazia enquanto não há preço coletado.
+             */
+            jogos: components["schemas"]["JogoComparado"][];
+            /**
+             * Itens
+             * @description Do mais fora do comum para o menos.
+             */
+            itens: components["schemas"]["MovimentoItem"][];
+            /** Em Massa */
+            em_massa: components["schemas"]["MovimentoEmMassa"][];
         };
         /**
          * MudancaAlerta
@@ -1597,6 +1742,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Placar"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    movimentos_movimentos_get: {
+        parameters: {
+            query?: {
+                /** @description 440 = TF2, 730 = CS2; vazio = os dois */
+                appid?: number | null;
+                /** @description vazio = preço e vendas */
+                tipo?: ("preco" | "vendas") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Movimentos"];
                 };
             };
             /** @description Validation Error */

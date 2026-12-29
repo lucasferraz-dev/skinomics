@@ -1,6 +1,7 @@
 import { type Alerta, quantoFalta } from "../../api/alertas";
 import type { ItemResumo, PontoHistorico, PrevisaoItem } from "../../api/itens";
 import type { ItemAcompanhado } from "../../api/minhaLista";
+import type { Movimentos } from "../../api/movimentos";
 import type { RankingOportunidades } from "../../api/oportunidades";
 import type { Placar } from "../../api/placar";
 import { t } from "../../lib/idioma";
@@ -476,6 +477,29 @@ export function analiseDaMinhaLista({ logado, itens }: DadosMinhaLista): FalasDa
     t("Puxa os chaveiros! Eles balançam! Eu adoro!", "Pull the keychains! They swing! I love it!"),
   );
 
+  return { corvo, coruja };
+}
+
+export function analiseDosMovimentos(dados: Movimentos | undefined): FalasDaPagina {
+  const corvo: Falas = { linhas: [] };
+  const coruja: Falas = { linhas: [] };
+  if (!dados?.jogos.length) return { corvo, coruja };
+  const maior = dados.itens[0];
+  if (dados.em_massa.length > 0) {
+    corvo.abertura = t("Mudou muita coisa junta! Eu contei! Contei de novo!", "So many moved at once! I counted! Counted again!");
+    coruja.abertura = t("Muitos mudaram juntos. Leia o aviso antes da lista.", "Many moved together. Read the notice before the list.");
+  } else if (maior) {
+    corvo.abertura = t(`${maior.nome}! Saiu muito do normal dele! Eu lembro do normal!`, `${maior.nome}! Way out of its normal! I remember its normal!`);
+    coruja.abertura = t("Já aconteceu. Não diz o que vem depois.", "It already happened. It doesn't say what comes next.");
+  } else {
+    corvo.abertura = t("Nada estranho hoje! Eu olhei! Olhei de novo!", "Nothing odd today! I looked! I looked again!");
+    coruja.abertura = t("Um dia comum. Acontece bastante.", "An ordinary day. It happens a lot.");
+  }
+  corvo.linhas.push(t("Clica no item! Dá pra ver o salto no gráfico!", "Click the item! You can see the jump on the chart!"));
+  coruja.linhas.push(
+    t("Cada item é medido contra ele mesmo.", "Each item is measured against itself."),
+    t("Compare o que mudou com o normal do item.", "Compare the change with the item's normal range."),
+  );
   return { corvo, coruja };
 }
 

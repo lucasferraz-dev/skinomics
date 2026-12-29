@@ -35,7 +35,8 @@ Páginas que existem hoje:
 - Minha lista (`/minha-lista`): itens acompanhados, com a variação desde a inclusão;
 - Alertas (`/alertas`): alertas de preço, com aviso no sino do header;
 - Oportunidades (`/oportunidades`): ranking por margem prevista, com indicador de risco;
-- Placar (`/placar`): previsões que já venceram comparadas com o preço real.
+- Placar (`/placar`): previsões que já venceram comparadas com o preço real;
+- Movimentos fora do comum (`/movimentos`): itens que mudaram muito além do normal deles no último dia.
 
 Depois do build, `frontend/scripts/prerender.mjs` gera uma página HTML por item, o `sitemap.xml` e
 o `robots.txt`, para buscadores lerem o conteúdo sem rodar JavaScript.
@@ -52,6 +53,7 @@ API em FastAPI (`backend/app`), em Docker no Render. Rotas em `app/api/`:
 | `/alertas` | criar, pausar, trocar o alvo e apagar alertas, e listar os avisos disparados |
 | `/oportunidades` | ranking por margem prevista, paginado, com risco e motivos |
 | `/placar` | acerto das previsões que já venceram |
+| `/movimentos` | itens com preço ou vendas fora do normal no último dia completo |
 | `/modelos/ativos` | modelo ativo de cada horizonte, com as métricas do teste |
 | `/health`, `/health/ready` | `/health` confere o processo, `/health/ready` também o banco |
 | `/discord/interactions` | comandos do bot do Discord ([discord.md](discord.md)) |
@@ -197,7 +199,7 @@ Existe:
 - ranking de oportunidades, com indicador de risco;
 - gestão dos modelos de Machine Learning (registro, comparação, promoção e reversão).
 
-Ainda não implementado: comparação de itens e detecção de movimentos atípicos.
+Ainda não implementado: comparação de itens.
 
 ### Incremento 4 — Conclusão
 

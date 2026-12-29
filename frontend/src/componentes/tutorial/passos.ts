@@ -352,6 +352,28 @@ const OPORTUNIDADES: Passo[] = [
   ...FINAL,
 ];
 
+const MOVIMENTOS: Passo[] = [
+  {
+    alvo: "[data-tour='mov-filtros']",
+    get titulo() {
+      return t("Jogo e tipo", "Game and kind");
+    },
+    get texto() {
+      return t("Escolha o jogo e o que mudou: o preço ou a quantidade de vendas.", "Pick the game and what changed: the price or the number of sales.");
+    },
+  },
+  {
+    alvo: "[data-tour='mov-lista']",
+    get titulo() {
+      return t("O que mudou", "What changed");
+    },
+    get texto() {
+      return t("Quanto o item mudou e até onde ele costuma ir. Clique numa linha para abrir o item.", "How much the item changed and how far it usually goes. Click a row to open the item.");
+    },
+  },
+  ...FINAL,
+];
+
 const PLACAR: Passo[] = [
   {
     alvo: "[data-tour='placar-filtros']",
@@ -492,6 +514,7 @@ const TUTORIAIS: { rota: RegExp; chave: string; passos: Passo[]; avisoPrimeiraVi
   { rota: /^\/itens\/\d+\/?$/, chave: "/itens/:id", passos: DETALHE, avisoPrimeiraVisita: false },
   { rota: /^\/oportunidades\/?$/, chave: "/oportunidades", passos: OPORTUNIDADES, avisoPrimeiraVisita: false },
   { rota: /^\/placar\/?$/, chave: "/placar", passos: PLACAR, avisoPrimeiraVisita: false },
+  { rota: /^\/movimentos\/?$/, chave: "/movimentos", passos: MOVIMENTOS, avisoPrimeiraVisita: false },
   { rota: /^\/alertas\/?$/, chave: "/alertas", passos: ALERTAS, avisoPrimeiraVisita: false },
   { rota: /^\/minha-lista\/?$/, chave: "/minha-lista", passos: MINHA_LISTA, avisoPrimeiraVisita: false },
 ];
