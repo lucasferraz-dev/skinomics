@@ -1,0 +1,86 @@
+{
+  "site": "https://skinomics.ferrazdeveloper.com",
+  "imagem": "/og.png",
+  "rotas": {
+    "/": {
+      "pt": {
+        "titulo": "Skinomics | Preço e previsão de skins de CS2 e TF2",
+        "descricao": "Preço de hoje dos itens de CS2 e TF2 no Mercado da Steam, com o histórico e a previsão para até 30 dias. A previsão vem com a faixa onde o preço deve ficar."
+      },
+      "en": {
+        "titulo": "Skinomics | CS2 and TF2 skin prices and forecasts",
+        "descricao": "Today's Steam Market price for CS2 and TF2 items, with price history and a forecast up to 30 days ahead. Each forecast comes with the range the price should stay in."
+      }
+    },
+    "/itens": {
+      "pt": {
+        "titulo": "Itens de CS2 e TF2 | Preço, variação e previsão | Skinomics",
+        "descricao": "Busque um item de CS2 ou TF2 e veja o preço no Mercado da Steam, a variação da semana e a previsão. Dá para filtrar por jogo, categoria e faixa de preço."
+      },
+      "en": {
+        "titulo": "CS2 and TF2 items | Price, change and forecast | Skinomics",
+        "descricao": "Search for a CS2 or TF2 item and see its Steam Market price, weekly change and forecast. Filter by game, category and price range."
+      }
+    },
+    "/oportunidades": {
+      "pt": {
+        "titulo": "Oportunidades de compra no Mercado da Steam | Skinomics",
+        "descricao": "Itens de CS2 e TF2 que o modelo espera ver subir, ordenados pela margem prevista e pelo risco."
+      },
+      "en": {
+        "titulo": "Buying opportunities on the Steam Market | Skinomics",
+        "descricao": "CS2 and TF2 items the model expects to rise, ranked by forecast margin and risk."
+      }
+    },
+    "/placar": {
+      "pt": {
+        "titulo": "Placar das previsões | Quanto o modelo acertou | Skinomics",
+        "descricao": "Cada previsão que já venceu, comparada com o preço que o item teve de verdade. Mostra quantas acertaram se o preço subia, caía ou ficava, contra o acerto de um chute."
+      },
+      "en": {
+        "titulo": "Forecast scoreboard | How often the model was right | Skinomics",
+        "descricao": "Every forecast that has come due, compared with the price the item actually reached. Shows how many got right whether the price went up, down or stayed, against a random guess."
+      }
+    },
+    "/alertas": {
+      "pt": {
+        "titulo": "Alertas de preço | Skinomics",
+        "descricao": "Avise quando um item de CS2 ou TF2 cair ou subir até o preço que você escolher. O aviso aparece no sino do site."
+      },
+      "en": {
+        "titulo": "Price alerts | Skinomics",
+        "descricao": "Get notified when a CS2 or TF2 item drops or rises to the price you choose. The notice shows up in the site's bell."
+      }
+    },
+    "/minha-lista": {
+      "pt": {
+        "titulo": "Minha lista | Skinomics",
+        "descricao": "Os itens que você acompanha, com o preço de hoje e quanto mudaram desde que você os adicionou."
+      },
+      "en": {
+        "titulo": "My list | Skinomics",
+        "descricao": "The items you follow, with today's price and how much they changed since you added them."
+      }
+    },
+    "/entrar": {
+      "pt": {
+        "titulo": "Entrar com a Steam | Skinomics",
+        "descricao": "Entre com a sua conta da Steam para acompanhar itens e criar alertas de preço. O Skinomics não vê a sua senha."
+      },
+      "en": {
+        "titulo": "Sign in with Steam | Skinomics",
+        "descricao": "Sign in with your Steam account to follow items and create price alerts. Skinomics never sees your password."
+      }
+    },
+    "404": {
+      "pt": {
+        "titulo": "Página não encontrada | Skinomics",
+        "descricao": "Esta página não existe. Volte ao início ou busque um item de CS2 ou TF2."
+      },
+      "en": {
+        "titulo": "Page not found | Skinomics",
+        "descricao": "This page doesn't exist. Go back home or search for a CS2 or TF2 item."
+      }
+    }
+  }
+}

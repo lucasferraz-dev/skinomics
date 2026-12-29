@@ -11,15 +11,16 @@ import { BotaoComoUsar } from "./tutorial/Tutorial";
 
 /**
  * O header do site, igual na landing e no Terminal: alto, translúcido e fixo no topo, com o logo na ponta
- * esquerda e os botões redondos na direita. O modo TV passeia pelas seções da página aberta; fora da
+ * esquerda e os botões redondos na direita, juntos numa pílula. O modo TV passeia pelas seções da página aberta; fora da
  * landing, o FAQ leva para a seção da landing.
  */
 export function Cabecalho({ landing = false }: { landing?: boolean }) {
   return (
-    <header className="sticky top-0 z-50 h-20 border-b border-borda/60 bg-fundo/55 backdrop-blur-[3px]">
+    <header className="sticky top-0 z-50 h-20 bg-fundo/70 backdrop-blur-md">
       <div className="flex h-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
         <Logo grande />
-        <div className="flex items-center gap-2">
+        {/* Os botões redondos numa pílula, como um bloco da grade. */}
+        <div className="flex items-center gap-0.5 rounded-full border border-bloco-borda bg-bloco/85 p-1 sm:gap-1 sm:p-1.5">
           <BotaoComoUsar />
           <a
             href={landing ? "#faq" : "/#faq"}

@@ -4,7 +4,9 @@ import { Link } from "react-router";
 
 import { type ItemResumo, useHistorico, useCatalogo } from "../../api/itens";
 import { useOportunidades } from "../../api/oportunidades";
-import { Carregando, IconeItem, Rotulo, Variacao } from "../../componentes/Basicos";
+import { Carregando, Variacao } from "../../componentes/Basicos";
+import { VitrineRaridade } from "../../componentes/Vitrine";
+import { corDaRaridade } from "../../lib/raridade";
 import { ChaveirosDoItem } from "../../componentes/chaveiro/Chaveiro";
 import { Sparkline } from "../../componentes/Sparkline";
 import { diasAntes, formatarInteiro, formatarPreco, formatarVariacao } from "../../lib/formato";
@@ -23,6 +25,7 @@ type Base = {
   nome: string;
   tipo: string | null;
   icon_url: string | null;
+  raridade?: string | null;
   data_preco?: string | null;
 };
 
@@ -51,43 +54,53 @@ function TerminalItem({
   const card = useRef<HTMLAnchorElement & HTMLDivElement>(null);
 
   const conteudo = item ? (
-    <div className="space-y-4 p-4">
-      <div className="flex min-w-0 items-center gap-3">
-        <span className="relative shrink-0">
-          <IconeItem url={item.icon_url} nome={item.nome} tamanho={40} />
-          <Medalha tipo={medalha} tamanho="pequena" className="absolute -top-2.5 -right-2.5" />
-        </span>
+    <div className="flex flex-1 flex-col">
+      <VitrineRaridade cor={corDaRaridade(item)} className="h-36">
+        {item.icon_url ? (
+          <img
+            src={`${item.icon_url}/192fx192f`}
+            alt=""
+            loading="lazy"
+            draggable={false}
+            className="absolute inset-0 m-auto h-24 w-auto max-w-[70%] -rotate-6 object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.7)] transition-transform duration-500 group-hover:-rotate-12 group-hover:scale-110"
+          />
+        ) : (
+          <span className="absolute inset-0 grid place-items-center font-mono text-2xl text-apagado">{item.nome.slice(0, 2).toUpperCase()}</span>
+        )}
+        <Medalha tipo={medalha} tamanho="pequena" className="absolute top-3 left-3 -rotate-[8deg]" />
+      </VitrineRaridade>
+      <div className="flex flex-1 flex-col gap-3 px-2 pt-3 pb-1">
         <div className="min-w-0">
-          <p className="truncate text-sm">{item.nome}</p>
+          <p className="truncate text-sm transition-colors group-hover:text-destaque">{item.nome}</p>
           <p className="truncate text-xs text-apagado">{item.tipo ?? " "}</p>
         </div>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <p className="font-mono text-2xl">{preco != null ? formatarPreco(preco) : "—"}</p>
+          <div className="font-mono text-xs">{detalhe}</div>
+        </div>
+        <Sparkline valores={pontos?.map((ponto) => ponto.preco) ?? []} largura={220} altura={40} />
+        <p className="mt-auto font-mono text-[11px] text-apagado">{rodape}</p>
       </div>
-      <div className="space-y-1">
-        <p className="font-mono text-2xl">{preco != null ? formatarPreco(preco) : "—"}</p>
-        <div className="font-mono text-xs">{detalhe}</div>
-      </div>
-      <Sparkline valores={pontos?.map((ponto) => ponto.preco) ?? []} largura={220} altura={44} />
-      <p className="pt-1 font-mono text-[11px] text-apagado">{rodape}</p>
     </div>
   ) : semDados ? (
-    <p className="p-4 text-sm text-suave">{semDados}</p>
+    <p className="flex-1 px-2 py-3 text-sm leading-relaxed text-suave">{semDados}</p>
   ) : (
     <Carregando />
   );
 
   const cabecalho = (
-    <div className="flex h-10 items-center justify-between border-b border-borda px-4">
-      <Rotulo destaque>{rotulo}</Rotulo>
+    <div className="flex items-center justify-between gap-2 px-2 pt-1 pb-2.5">
+      <span className="truncate rounded-lg bg-bloco-alto px-2.5 py-1 text-xs text-suave">{rotulo}</span>
       <span className="font-mono text-sm text-apagado transition-colors group-hover:text-destaque" aria-hidden>
         ↗
       </span>
     </div>
   );
-  const classe = "group flex min-w-0 flex-col rounded-2xl border border-borda bg-painel transition-colors";
+  const classe = "group bloco flex min-w-0 flex-col p-2.5 transition-colors duration-300";
 
   return item ? (
     <div className="relative flex w-[82%] min-w-0 shrink-0 snap-start sm:w-auto">
-      <Link ref={card} to={`/itens/${item.id}`} data-poleiro className={`${classe} w-full hover:border-destaque/40`}>
+      <Link ref={card} to={`/itens/${item.id}`} data-poleiro className={`${classe} w-full hover:border-destaque/35`}>
         {cabecalho}
         {conteudo}
       </Link>
@@ -96,7 +109,7 @@ function TerminalItem({
       {chaveiros && <ChaveirosDoItem item={item} parede={card} direita="1rem" className="hidden lg:block" />}
     </div>
   ) : (
-    <div data-poleiro className={`${classe} w-[82%] shrink-0 snap-start sm:w-auto`}>
+    <div data-poleiro className={`${classe} w-[82%] shrink-0 snap-start sm:w-auto ${semDados ? "border-dashed! border-[#3a413b]! bg-transparent!" : ""}`}>
       {cabecalho}
       {conteudo}
     </div>
@@ -116,7 +129,9 @@ export function useDestaquesDaSemana() {
   const queda: ItemResumo | undefined = porVariacao.at(-1);
   const maisNegociado: ItemResumo | undefined = [...itens].sort((a, b) => (b.volume_7d ?? 0) - (a.volume_7d ?? 0))[0];
   const jaMostrados = new Set([alta?.id, queda?.id, maisNegociado?.id]);
-  const oportunidade = ranking?.itens.find((o) => !jaMostrados.has(o.item_id)) ?? ranking?.itens[0];
+  // Só oportunidades com data-base recente: "até US$ X em 7 dias" sobre um preço velho engana.
+  const atuais = ranking?.itens.filter((o) => !o.desatualizada) ?? [];
+  const oportunidade = atuais.find((o) => !jaMostrados.has(o.item_id)) ?? atuais[0];
   const itemOportunidade = oportunidade && itens.find((item) => item.id === oportunidade.item_id);
 
   // A medalha de cada item em destaque, para os cards e linhas do Explorar e o detalhe do item.
@@ -172,7 +187,16 @@ export function TerminaisDestaque({ chaveiros = true, tour }: { chaveiros?: bool
         chaveiros={chaveiros}
         rotulo={t("Maior margem prevista", "Best forecast margin")}
         medalha="margem"
-        semDados={ranking && !oportunidade ? t("Nenhum item com margem positiva prevista agora.", "No item with a positive forecast margin right now.") : undefined}
+        semDados={
+          ranking && !oportunidade
+            ? ranking.motivo === "aguardando_previsoes"
+              ? t(
+                  "As previsões estão atrás dos preços de hoje. A próxima rodada sai depois da coleta de preços.",
+                  "Forecasts are behind today's prices. The next round comes after the price update.",
+                )
+              : t("Nenhum item com margem positiva prevista agora.", "No item with a positive forecast margin right now.")
+            : undefined
+        }
         item={
           oportunidade && {
             id: oportunidade.item_id,
@@ -180,6 +204,7 @@ export function TerminaisDestaque({ chaveiros = true, tour }: { chaveiros?: bool
             nome: oportunidade.nome,
             tipo: oportunidade.tipo,
             icon_url: oportunidade.icon_url,
+            raridade: itemOportunidade?.raridade,
             data_preco: itemOportunidade?.data_preco,
           }
         }
@@ -209,8 +234,8 @@ export function TerminaisDestaque({ chaveiros = true, tour }: { chaveiros?: bool
 /** Seção de destaques: quatro terminais com os itens que mais se destacaram na semana. */
 export function DestaquesDaSemana() {
   return (
-    <section data-tv={t("Destaques da semana", "Weekly highlights")} data-tv-chave="destaques" className="py-14 sm:py-28">
-      <Container className="space-y-10">
+    <section data-tv={t("Destaques da semana", "Weekly highlights")} data-tv-chave="destaques" className="pt-16 max-sm:overflow-x-clip sm:pt-24">
+      <Container className="space-y-6">
         <CabecalhoSecao
           titulo={t("Quem mais se mexeu nos últimos 7 dias.", "What moved most in the last 7 days.")}
         />

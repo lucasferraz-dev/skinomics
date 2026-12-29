@@ -16,8 +16,9 @@ import {
 
 import { t } from "../lib/idioma";
 import type { PontoHistorico, PrevisaoItem } from "../api/itens";
-import { formatarData, formatarDiaMes, formatarInteiro, formatarPreco } from "../lib/formato";
+import { formatarData, formatarDataNumerica, formatarDiaMes, formatarInteiro, formatarPreco } from "../lib/formato";
 import { intervaloValido, type PontoGrafico, prepararGrafico } from "../lib/grafico";
+import { previsaoDesatualizada } from "../lib/sinal";
 
 const EIXO = { fill: "var(--color-apagado)", fontSize: 11, fontFamily: "var(--font-mono)" };
 
@@ -29,7 +30,7 @@ function Dica({ active, payload, previsao }: TooltipContentProps<TooltipValueTyp
   const futuro = ponto.preco === null && ponto.precoPrevisto != null;
   const intervalo = intervaloValido(previsao);
   return (
-    <div className="max-w-60 rounded-lg border border-borda bg-painel-alto px-3 py-2 shadow-xl">
+    <div className="max-w-60 rounded-xl border border-bloco-borda bg-bloco-alto px-3 py-2 shadow-xl">
       <p className="font-mono text-[11px] text-suave">{formatarData(ponto.data)}</p>
       <p className="mt-1 font-mono text-sm">{formatarPreco(futuro ? ponto.precoPrevisto! : ponto.preco!)}</p>
       {futuro ? (
@@ -40,7 +41,6 @@ function Dica({ active, payload, previsao }: TooltipContentProps<TooltipValueTyp
               {t(`De ${formatarData(previsao.janela_inicio)} a ${formatarData(previsao.janela_fim)}.`, `From ${formatarData(previsao.janela_inicio)} to ${formatarData(previsao.janela_fim)}.`)}
             </p>
           )}
-          {previsao?.desatualizada && <p className="mt-1 text-xs text-suave">{t("Previsão desatualizada.", "Outdated forecast.")}</p>}
           {intervalo && (
             <p className="mt-1 font-mono text-[11px] text-suave">
               {t("Faixa de 80%", "80% range")}: {formatarPreco(intervalo.inferior)} – {formatarPreco(intervalo.superior)}
@@ -64,13 +64,19 @@ const ROTULO_PONTO = { fill: "var(--color-texto)", fontSize: 11, fontFamily: "va
  * de corretora. As barras têm escala própria e escondida, presa ao quinto de baixo, para não cobrir a
  * linha nem parecer que dividem a escala do preço; o número exato aparece na dica. O maior, o menor e
  * o último preço ficam escritos na linha.
+ *
+ * Previsão velha (lib/sinal.ts) não entra no gráfico: a linha tracejada saindo de um preço antigo para
+ * uma janela que já passou seria lida como projeção a partir de hoje. A legenda diz de quando ela é.
  */
-export function GraficoHistorico({ pontos, previsao, altura }: {
+export function GraficoHistorico({ pontos, previsao, dataPreco, altura }: {
   pontos: PontoHistorico[];
   previsao?: PrevisaoItem;
+  /** Dia do último preço do item; sem ele, vale o último ponto do gráfico. */
+  dataPreco?: string | null;
   altura?: number;
 }) {
-  const { dados, futuro } = prepararGrafico(pontos, previsao);
+  const velha = previsaoDesatualizada(previsao, dataPreco ?? pontos.at(-1)?.data);
+  const { dados, futuro } = prepararGrafico(pontos, velha ? undefined : previsao);
   const comPreco = dados.filter((ponto): ponto is PontoGrafico & { preco: number } => ponto.preco !== null);
   const maior = comPreco.reduce<(typeof comPreco)[number] | undefined>((a, b) => (!a || b.preco > a.preco ? b : a), undefined);
   const menor = comPreco.reduce<(typeof comPreco)[number] | undefined>((a, b) => (!a || b.preco < a.preco ? b : a), undefined);
@@ -92,7 +98,14 @@ export function GraficoHistorico({ pontos, previsao, altura }: {
           <span className="inline-flex items-center gap-2">
             <span className="h-2.5 w-1.5 rounded-t-sm bg-destaque/35" aria-hidden="true" />{t("Vendas por dia", "Sales per day")}
           </span>
-          {futuro?.previsao.desatualizada && <span className="text-apagado">{t("Previsão desatualizada", "Outdated forecast")}</span>}
+          {velha && previsao?.data_base && (
+            <span className="text-apagado">
+              {t(
+                `Previsão de ${formatarDataNumerica(previsao.data_base)} fora do gráfico: é anterior aos últimos preços`,
+                `Forecast from ${formatarDataNumerica(previsao.data_base)} left out: it predates the latest prices`,
+              )}
+            </span>
+          )}
           {futuro?.intervalo && (
             <span className="inline-flex items-center gap-2">
               <span className="h-2.5 w-5 rounded-sm bg-destaque/15 ring-1 ring-destaque/40" aria-hidden="true" />{t("Faixa de 80%", "80% range")}
@@ -198,7 +211,7 @@ export function GraficoHistorico({ pontos, previsao, altura }: {
         </ComposedChart>
       </ResponsiveContainer>
 
-      {!futuro && previsao?.disponivel && (
+      {!futuro && !velha && previsao?.disponivel && (
         <p className="mt-3 text-xs text-suave">{t("Esperando a previsão de hoje.", "Waiting for today's forecast.")}</p>
       )}
     </div>

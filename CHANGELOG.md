@@ -9,6 +9,9 @@
 
 ### Alterado
 
+- Previsão feita dois dias ou mais antes do último preço do item não vira mais sinal de alta ou baixa: as telas avisam de quando ela é.
+- Visual novo em todas as páginas, em grade de blocos (bento): cada assunto num bloco arredondado um pouco mais claro que o fundo, números em blocos próprios, menu lateral e botões em pílula, botões com canto de 16px. A imagem de cada item fica sobre o fundo da cor da raridade (brilho e retícula de pontinhos) em cards, listas, pódio, placar, alertas e Minha lista; o item que vira em 3D continua no hero e na página do item. Minha lista e Alertas ganharam números de resumo no topo. Os mascotes não cobrem mais "Vendas em 7 dias" na página do item. No celular, os mascotes de plantão ficam recolhidos num botão redondo no canto (tocar abre e mostra as falas) e os da landing só falam quando alguém toca neles.
+- Alertas: os chaveiros mini dos cards caíam por cima do nome do item (`direita="0"` virava um `calc` inválido).
 - FAQ da landing: as respostas sobre jogos cobertos (agora TF2 e CS2) e coleta (já é diária) estavam velhas.
 - Bot do Discord: as sugestões do /preco mostram as skins primeiro. Caixas, cápsulas e chaves do CS2 vão para o fim da lista, mas continuam aparecendo para quem digita o nome delas.
 - Header mais baixo: 80 px em vez de 128 px, com logo e ícones centralizados na altura.
@@ -27,6 +30,8 @@
 
 ### Adicionado
 
+- Aviso no Discord quando a coleta diária falha, quando o cookie da Steam vence ou quando passam 2 dias sem coleta inteira, no máximo um por dia (`SKINOMICS_DISCORD_WEBHOOK_URL` no `backend/.env`, ver `docs/coleta-diaria.md`).
+- Título, descrição e imagem de compartilhamento próprios em cada página, em português no HTML servido; `/placar` entrou no sitemap.
 - Página Placar (/placar) e rota `GET /placar`: as previsões que já venceram, comparadas com o preço real do dia-alvo. Abre com a resposta no desenho do Compro ou espero ("Acerta mais que o chute", taxa de acerto da direção e quantas ficaram na faixa de 80%). Embaixo, o acerto por rodada num gráfico igual ao de histórico do item (abas direção e faixa, tracejado do chute ou dos 80% prometidos, previsões da rodada em barras no rodapé), uma previsão de perto (o preço que aconteceu, o tracejado até o previsto, a faixa e o ponto onde o preço foi, com Acertou ou Errou ao lado) e a lista das conferidas, que troca a previsão de perto ao clicar. Filtra por jogo e horizonte; itens no piso de US$ 0,03 ficam de fora. Tem Como usar, falas dos mascotes, item no menu e link na Transparência da landing.
 - Retícula de quadrinho (pontinhos) atrás da imagem dos itens, na cor da raridade, forte num canto e sumindo no outro.
 - Brilho na cor da raridade atrás da imagem de cada item, no lugar do roxo fixo: no CS2 vem do CSGO-API (coluna `raridade`, preenchida por `app.coleta.icones_cs2` e devolvida pela API); no TF2 sai da qualidade no nome (Strange, Unusual, Genuine...). O card e a vitrine do item ganharam uma faixa fina nessa cor embaixo.

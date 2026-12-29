@@ -483,16 +483,17 @@ const MINHA_LISTA: Passo[] = [
 
 /**
  * Tutorial de cada rota; páginas sem entrada não mostram o botão. `chave` é o que fica salvo como "já
- * visto". `automatico`: abre sozinho na primeira visita (só na landing; no Terminal, só quando pedirem).
+ * visto". O tutorial nunca abre sozinho; `avisoPrimeiraVisita` põe um ponto pulsando no botão "?" até a
+ * pessoa abrir o tutorial uma vez (só na landing).
  */
-const TUTORIAIS: { rota: RegExp; chave: string; passos: Passo[]; automatico: boolean }[] = [
-  { rota: /^\/$/, chave: "/", passos: INICIO, automatico: true },
-  { rota: /^\/itens\/?$/, chave: "/itens", passos: EXPLORAR, automatico: false },
-  { rota: /^\/itens\/\d+\/?$/, chave: "/itens/:id", passos: DETALHE, automatico: false },
-  { rota: /^\/oportunidades\/?$/, chave: "/oportunidades", passos: OPORTUNIDADES, automatico: false },
-  { rota: /^\/placar\/?$/, chave: "/placar", passos: PLACAR, automatico: false },
-  { rota: /^\/alertas\/?$/, chave: "/alertas", passos: ALERTAS, automatico: false },
-  { rota: /^\/minha-lista\/?$/, chave: "/minha-lista", passos: MINHA_LISTA, automatico: false },
+const TUTORIAIS: { rota: RegExp; chave: string; passos: Passo[]; avisoPrimeiraVisita: boolean }[] = [
+  { rota: /^\/$/, chave: "/", passos: INICIO, avisoPrimeiraVisita: true },
+  { rota: /^\/itens\/?$/, chave: "/itens", passos: EXPLORAR, avisoPrimeiraVisita: false },
+  { rota: /^\/itens\/\d+\/?$/, chave: "/itens/:id", passos: DETALHE, avisoPrimeiraVisita: false },
+  { rota: /^\/oportunidades\/?$/, chave: "/oportunidades", passos: OPORTUNIDADES, avisoPrimeiraVisita: false },
+  { rota: /^\/placar\/?$/, chave: "/placar", passos: PLACAR, avisoPrimeiraVisita: false },
+  { rota: /^\/alertas\/?$/, chave: "/alertas", passos: ALERTAS, avisoPrimeiraVisita: false },
+  { rota: /^\/minha-lista\/?$/, chave: "/minha-lista", passos: MINHA_LISTA, avisoPrimeiraVisita: false },
 ];
 
 export function tutorialDaRota(pathname: string) {

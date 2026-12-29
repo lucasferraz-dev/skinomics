@@ -9,10 +9,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Analytics } from "@vercel/analytics/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { createBrowserRouter, RouterProvider } from "react-router";
+import { createBrowserRouter, Outlet, RouterProvider } from "react-router";
 
 import { MensagemErro } from "./componentes/Basicos";
 import { t, useIdioma } from "./lib/idioma";
+import { useSeoDaRota } from "./lib/seo";
 import { Terminal } from "./componentes/Terminal";
 import { DetalheItem } from "./paginas/DetalheItem";
 import { Entrar } from "./paginas/Entrar";
@@ -32,19 +33,30 @@ function PaginaNaoEncontrada() {
   return <MensagemErro titulo={t("Página não encontrada.", "Page not found.")} />;
 }
 
+/** Raiz de todas as rotas: só mantém o título e as etiquetas de SEO da página em dia. */
+function Raiz() {
+  useSeoDaRota();
+  return <Outlet />;
+}
+
 const rotas = createBrowserRouter([
-  { path: "/", element: <Inicio /> },
-  { path: "/entrar", element: <Entrar /> },
   {
-    element: <Terminal />,
+    element: <Raiz />,
     children: [
-      { path: "itens", element: <ExplorarItens /> },
-      { path: "itens/:id", element: <DetalheItem /> },
-      { path: "minha-lista", element: <MinhaLista /> },
-      { path: "alertas", element: <Alertas /> },
-      { path: "oportunidades", element: <Oportunidades /> },
-      { path: "placar", element: <Placar /> },
-      { path: "*", element: <PaginaNaoEncontrada /> },
+      { path: "/", element: <Inicio /> },
+      { path: "/entrar", element: <Entrar /> },
+      {
+        element: <Terminal />,
+        children: [
+          { path: "itens", element: <ExplorarItens /> },
+          { path: "itens/:id", element: <DetalheItem /> },
+          { path: "minha-lista", element: <MinhaLista /> },
+          { path: "alertas", element: <Alertas /> },
+          { path: "oportunidades", element: <Oportunidades /> },
+          { path: "placar", element: <Placar /> },
+          { path: "*", element: <PaginaNaoEncontrada /> },
+        ],
+      },
     ],
   },
 ]);

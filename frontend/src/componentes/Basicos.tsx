@@ -33,7 +33,7 @@ export function Variacao({ valor, sufixo }: { valor: number | null | undefined; 
 export function IconeItem({ url, nome, tamanho = 40 }: { url: string | null; nome: string; tamanho?: number }) {
   return (
     <span
-      className="grid shrink-0 place-items-center overflow-hidden rounded-md border border-borda bg-painel-alto"
+      className="grid shrink-0 place-items-center overflow-hidden rounded-xl border border-bloco-borda bg-bloco-alto"
       style={{ width: tamanho, height: tamanho }}
     >
       {url ? (
@@ -48,7 +48,7 @@ export function IconeItem({ url, nome, tamanho = 40 }: { url: string | null; nom
 
 export function Painel({ children, className = "", ...resto }: { children: ReactNode; className?: string } & HTMLAttributes<HTMLElement>) {
   return (
-    <section className={`rounded-xl border border-borda bg-painel ${className}`} {...resto}>
+    <section className={`bloco ${className}`} {...resto}>
       {children}
     </section>
   );

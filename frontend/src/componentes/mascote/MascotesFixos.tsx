@@ -20,11 +20,15 @@ const ESPERA_ABERTURA = { corvo: 1500, coruja: 3800 } as const; // a coruja fala
  * Muninn e Glaux de plantão no canto da tela, fora da landing: sentados num poleiro fixo, sem voar pela
  * página. Respiram, piscam e acompanham o cursor com a cabeça; comentam a página (`falas`, ver
  * analise.ts) quando os dados chegam e quando alguém clica neles, e apresentam o "Como usar" dali mesmo.
+ * No celular o poleiro cobriria o conteúdo: ficam recolhidos num botão redondo até alguém tocar nele.
  */
 export function MascotesFixos({ falas }: { falas: FalasDaPagina }) {
   useIdioma();
   const [baloes, setBaloes] = useState<Record<Especie, Balao>>({ corvo: null, coruja: null });
   const [guiando, setGuiando] = useState(false);
+  // Só valem no celular; em telas maiores o poleiro está sempre à vista.
+  const [aberto, setAberto] = useState(false);
+  const [ouvida, setOuvida] = useState<string>();
   const partesCorvo = usePartes();
   const partesCoruja = usePartesCoruja();
   const raiz = useRef<HTMLDivElement>(null);
@@ -49,6 +53,20 @@ export function MascotesFixos({ falas }: { falas: FalasDaPagina }) {
     ultima.current[especie] = indice;
     dizer(especie, opcoes[indice]!);
   }
+
+  function abrir() {
+    setAberto(true);
+    const { abertura } = falas.corvo;
+    if (abertura && abertura !== ouvida) {
+      setOuvida(abertura);
+      dizer("corvo", abertura);
+    } else falarSobreAPagina("corvo", falas.corvo);
+  }
+  const recolher = () => {
+    setAberto(false);
+    setBaloes({ corvo: null, coruja: null });
+  };
+  const recolhido = !aberto && !guiando;
 
   // Balão comum some sozinho (fala comprida fica mais); o do tutorial fica até mudar de passo.
   useEffect(() => {
@@ -149,7 +167,7 @@ export function MascotesFixos({ falas }: { falas: FalasDaPagina }) {
       className={`pointer-events-none fixed right-3 bottom-3 flex flex-col items-end gap-2 sm:right-6 sm:bottom-6 ${guiando ? "z-[110]" : "z-40"}`}
     >
       {/* As falas empilhadas acima do poleiro, cada uma com o nome de quem fala. */}
-      <div className="flex w-[min(20rem,calc(100vw-1.5rem))] flex-col items-end gap-2" role="status" aria-live="polite">
+      <div className={`flex w-[min(20rem,calc(100vw-1.5rem))] flex-col items-end gap-2 ${recolhido ? "max-sm:hidden" : ""}`} role="status" aria-live="polite">
         {(["coruja", "corvo"] as const).map((especie) => {
           const balao = baloes[especie];
           if (!balao) return null;
@@ -178,7 +196,7 @@ export function MascotesFixos({ falas }: { falas: FalasDaPagina }) {
       </div>
 
       {/* Os dois lado a lado no poleiro, a coruja à esquerda e o corvo olhando para a página. */}
-      <Poleiro>
+      <Poleiro recolhido={recolhido} aoRecolher={guiando ? undefined : recolher}>
         <span
           className="cursor-pointer"
           title={t("Glaux: clique para ouvir", "Glaux: click to hear")}
@@ -194,6 +212,8 @@ export function MascotesFixos({ falas }: { falas: FalasDaPagina }) {
           <CorvoSvg partes={partesCorvo} largura={larguraCorvo} altura={100 * ESCALA.corvo} aoClicar={() => falarSobreAPagina("corvo", falas.corvo)} />
         </span>
       </Poleiro>
+
+      {recolhido && <BotaoMascotes novidade={Boolean(falas.corvo.abertura) && falas.corvo.abertura !== ouvida} aoAbrir={abrir} />}
     </div>
   );
 }
@@ -217,9 +237,9 @@ function useAbertura(abertura: string | undefined, espera: number, guiando: bool
  * O poleiro: um card no formato dos terminais da landing, com os dois empoleirados na borda de cima (como
  * pousam nos cards de lá). O card também dá fundo a eles, que são só traço e embolariam com a página.
  */
-function Poleiro({ children }: { children: ReactNode }) {
+function Poleiro({ children, recolhido, aoRecolher }: { children: ReactNode; recolhido: boolean; aoRecolher?: () => void }) {
   return (
-    <div className="pointer-events-auto relative mt-12 w-52">
+    <div className={`pointer-events-auto relative mt-12 w-52 ${recolhido ? "max-sm:hidden" : ""}`}>
       {/* Os pés ficam a ~4% da base do desenho: as aves descem 3 px para pisar na borda. */}
       <div className="absolute right-0 bottom-full left-0 flex translate-y-[3px] justify-center">
         <div className="relative flex items-end gap-1 px-3">{children}</div>
@@ -227,12 +247,41 @@ function Poleiro({ children }: { children: ReactNode }) {
       <div className="overflow-hidden rounded-2xl border border-borda bg-painel/95 shadow-[0_14px_36px_-14px_rgba(0,0,0,0.9)] backdrop-blur">
         <div className="flex h-9 items-center justify-between border-b border-borda px-3">
           <span className="font-rotulo text-[12px] font-semibold tracking-[0.06em] text-destaque">{t("De plantão", "On duty")}</span>
-          <span className="font-mono text-[10px] text-apagado">{t("Glaux e Muninn", "Glaux and Muninn")}</span>
+          <span className={`font-mono text-[10px] text-apagado ${aoRecolher ? "max-sm:hidden" : ""}`}>{t("Glaux e Muninn", "Glaux and Muninn")}</span>
+          {aoRecolher && (
+            <button
+              type="button"
+              onClick={aoRecolher}
+              aria-label={t("Recolher os mascotes", "Hide the mascots")}
+              className="-mr-3 grid size-11 place-items-center text-base text-suave transition-colors hover:text-texto sm:hidden"
+            >
+              ×
+            </button>
+          )}
         </div>
         <p className="px-3 py-2.5 text-[11px] leading-snug text-suave">
           {t("Clique num dos dois para ouvir outra análise.", "Click either one to hear another take.")}
         </p>
       </div>
     </div>
+  );
+}
+
+/** Os mascotes recolhidos no celular: o corvo num botão redondo, com um ponto quando há fala nova. */
+function BotaoMascotes({ novidade, aoAbrir }: { novidade: boolean; aoAbrir: () => void }) {
+  const partes = usePartes();
+  useEffect(() => aplicarPose(partes, poseParada(), -1, 0), [partes]);
+  return (
+    <button
+      type="button"
+      onClick={aoAbrir}
+      aria-label={t("Ouvir os mascotes sobre esta página", "Hear the mascots on this page")}
+      className="pointer-events-auto relative grid size-12 cursor-pointer place-items-center rounded-full border border-borda bg-painel/95 shadow-[0_8px_24px_rgba(0,0,0,0.7)] backdrop-blur sm:hidden"
+    >
+      <span aria-hidden className="pointer-events-none">
+        <CorvoSvg partes={partes} largura={40} altura={33} />
+      </span>
+      {novidade && <span aria-hidden className="absolute top-0.5 right-0.5 size-2.5 rounded-full border-2 border-fundo bg-destaque" />}
+    </button>
   );
 }

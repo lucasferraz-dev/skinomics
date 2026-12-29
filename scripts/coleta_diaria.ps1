@@ -77,6 +77,45 @@ function Mostrar-Aviso([string]$titulo, [string]$texto) {
     }
 }
 
+# Valor de uma variável do backend/.env (que fica fora do git), ou $null.
+function Ler-Env([string]$nome) {
+    $linha = Get-Content (Join-Path $raiz "backend\.env") -ErrorAction SilentlyContinue |
+        Where-Object { $_ -match "^\s*$nome\s*=" } | Select-Object -First 1
+    if (-not $linha) { return $null }
+    $valor = ($linha -split '=', 2)[1].Trim().Trim('"')
+    if ($valor) { return $valor } else { return $null }
+}
+
+# A notificação do Windows passa despercebida se ninguém está no PC: de 07/12 a 26/12/2026 a coleta
+# falhou todo dia e o site ficou com previsões velhas. Com SKINOMICS_DISCORD_WEBHOOK_URL no backend/.env,
+# a falha também vai para um canal do Discord, no máximo uma mensagem por dia.
+$pastaEstado = Join-Path $env:LOCALAPPDATA "Skinomics"
+$arquivoUltimaColeta = Join-Path $pastaEstado "ultima-coleta-completa.txt"
+$arquivoUltimoDiscord = Join-Path $pastaEstado "ultimo-aviso-discord.txt"
+
+function Avisar-Discord([string]$texto) {
+    $webhook = Ler-Env "SKINOMICS_DISCORD_WEBHOOK_URL"
+    if (-not $webhook) { return }
+    $hoje = Get-Date -Format "yyyy-MM-dd"
+    if ((Get-Content $arquivoUltimoDiscord -ErrorAction SilentlyContinue) -eq $hoje) { return }
+    try {
+        $corpo = @{ content = "**Skinomics:** $texto" } | ConvertTo-Json -Compress
+        Invoke-RestMethod -Method Post -Uri $webhook -ContentType "application/json; charset=utf-8" `
+            -Body ([Text.Encoding]::UTF8.GetBytes($corpo)) -TimeoutSec 30 | Out-Null
+        Set-Content -Path $arquivoUltimoDiscord -Value $hoje -Encoding ascii
+        Escrever-Log "aviso mandado para o Discord"
+    } catch {
+        Escrever-Log "não deu para avisar no Discord: $_"
+    }
+}
+
+# Dias desde a última coleta que terminou inteira, ou $null se nunca houve registro.
+function Dias-Sem-Coleta {
+    $data = Get-Content $arquivoUltimaColeta -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $data) { return $null }
+    return ((Get-Date).Date - [datetime]::ParseExact($data.Trim(), "yyyy-MM-dd", $null)).Days
+}
+
 # Impede o Windows de suspender no meio: o Python só grava no banco quando termina, então uma
 # coleta cortada no meio perde tudo.
 function Manter-Acordado([bool]$ligado) {
@@ -163,11 +202,23 @@ try {
         11 {
             Escrever-Log "resultado: a Steam não aceitou o cookie. Troque SKINOMICS_STEAM_LOGIN_SECURE no backend\.env (passo a passo em docs\coleta-diaria.md)."
             Mostrar-Aviso "Skinomics: atualize o cookie da Steam" "O steamLoginSecure venceu (ou a conta está em outra moeda). Troque SKINOMICS_STEAM_LOGIN_SECURE no backend\.env."
+            Avisar-Discord "a Steam não aceitou o cookie, então a coleta não rodou. Troque SKINOMICS_STEAM_LOGIN_SECURE no backend\.env (passo a passo em docs/coleta-diaria.md)."
         }
         default {
             $motivo = Ultimo-Motivo $saida
             Escrever-Log "resultado: a coleta falhou (código $codigo). Motivo: $motivo"
             Mostrar-Aviso "Skinomics: a coleta falhou" "$motivo (log em $log)"
+            Avisar-Discord "a coleta falhou (código $codigo): $motivo"
+        }
+    }
+
+    if ($codigo -eq 0) {
+        Set-Content -Path $arquivoUltimaColeta -Value (Get-Date -Format "yyyy-MM-dd") -Encoding ascii
+    } else {
+        # Um 429 sozinho é normal e se resolve na próxima vez; dois dias seguidos sem coleta inteira, não.
+        $dias = Dias-Sem-Coleta
+        if ($dias -ge 2) {
+            Avisar-Discord "faz $dias dias que a coleta não termina inteira, e o site está mostrando preços e previsões antigos. Último resultado: código $codigo. Log em $log."
         }
     }
 
@@ -200,6 +251,7 @@ try {
             $motivo = Ultimo-Motivo $saidaMl
             Escrever-Log "resultado: os preços entraram, mas as previsões falharam. Motivo: $motivo"
             Mostrar-Aviso "Skinomics: as previsões falharam" "Os preços entraram, mas a previsão não: $motivo"
+            Avisar-Discord "os preços entraram, mas as previsões falharam: $motivo"
         } elseif ($codigo -eq 0) {
             Mostrar-Aviso "Skinomics: preços atualizados" "$itensGravados itens com os preços de ontem, e as previsões publicadas."
         }
@@ -236,6 +288,7 @@ try {
 } catch {
     Escrever-Log "erro: $_"
     Mostrar-Aviso "Skinomics: a coleta falhou" "$_ (log em $log)"
+    Avisar-Discord "a coleta parou com erro: $_"
 } finally {
     Manter-Acordado $false
     $trava.ReleaseMutex()

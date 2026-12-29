@@ -67,3 +67,14 @@ test("sem previsão ainda devolve a comparação com o histórico", () => {
   assert.equal(d.veredito, "sem_leitura");
   assert.ok(d.maisBaratoQue > 0.95);
 });
+
+test("previsão atrás do último preço não dá veredito", () => {
+  const historico = Array.from({ length: 90 }, (_, i) => 10 + i * 0.05);
+  const antiga = { ...previsao(12, 11, 13), data_base: "2026-12-05" };
+  const decisao = decidirCom(10, historico, antiga, sinalDoModelo(antiga, 500, "2026-12-26"), TAXA_STEAM);
+  assert.equal(decisao.veredito, "sem_leitura");
+  assert.equal(decisao.motivo, "desatualizada");
+  assert.equal(decisao.chanceSubir, undefined);
+  // O histórico de 90 dias continua valendo: não depende da previsão.
+  assert.ok(decisao.maisBaratoQue > 0.9);
+});

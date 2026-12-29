@@ -39,18 +39,15 @@ const PASSOS = [
 /** Seção 4: como funciona, em três passos. */
 export function FluxoSimples() {
   return (
-    <section id="como-funciona" data-tv={t("Como funciona", "How it works")} data-tv-chave="como-funciona" className="scroll-mt-24 py-14 sm:py-20">
-      <Container className="space-y-8">
-        <Rotulo destaque>{t("Como funciona", "How it works")}</Rotulo>
-        <ol className="relative grid gap-8 md:grid-cols-3 md:gap-6">
-          {/* Linha tracejada ligando os passos (só lado a lado) */}
-          <span
-            aria-hidden
-            className="absolute top-6 right-[16%] left-[16%] hidden border-t-2 border-dashed border-destaque/25 md:block"
-          />
+    <section id="como-funciona" data-tv={t("Como funciona", "How it works")} data-tv-chave="como-funciona" className="scroll-mt-24 pt-16 sm:pt-24">
+      <Container className="space-y-6">
+        <span className="block px-2">
+          <Rotulo destaque>{t("Como funciona", "How it works")}</Rotulo>
+        </span>
+        <ol className="grid gap-4 md:grid-cols-3">
           {PASSOS.map((passo, i) => (
-            <li key={passo.titulo} className="relative flex items-center gap-4 md:flex-col md:text-center">
-              <span className="relative grid size-12 shrink-0 place-items-center rounded-full border border-destaque/40 bg-fundo">
+            <li key={passo.titulo} className="bloco relative flex items-center gap-4 p-5 sm:p-6 md:flex-col md:items-start md:gap-6">
+              <span className="relative grid size-12 shrink-0 place-items-center rounded-full bg-bloco-alto">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--color-destaque)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   <path d={passo.icone} />
                 </svg>
@@ -145,16 +142,16 @@ function NumerosAoVivo() {
 /** Transparência: de onde vêm os números e os limites do produto. */
 export function Transparencia() {
   return (
-    <section id="transparencia" data-tv={t("Transparência", "Transparency")} data-tv-chave="transparencia" className="scroll-mt-24 py-14 sm:py-28">
-      <Container className="space-y-10">
+    <section id="transparencia" data-tv={t("Transparência", "Transparency")} data-tv-chave="transparencia" className="scroll-mt-24 pt-16 sm:pt-24 lg:pt-32">
+      <Container className="space-y-6">
         <CabecalhoSecao
           titulo={t("De onde vêm os números.", "Where the numbers come from.")}
         />
-        <dl data-tour="transparencia">
+        <dl data-tour="transparencia" className="grid gap-4 md:grid-cols-3">
           {COMPROMISSOS.map(({ titulo, texto }) => (
-            <div key={titulo} data-poleiro className="grid gap-2 py-5 md:grid-cols-[16rem_1fr] md:gap-10">
-              <dt className="text-lg text-texto">{titulo}</dt>
-              <dd className="max-w-2xl text-suave">{texto || <TextoQualidade />}</dd>
+            <div key={titulo} data-poleiro className="bloco space-y-3 p-6 sm:p-7">
+              <dt className="text-xl titulo">{titulo}</dt>
+              <dd className="leading-relaxed text-suave">{texto || <TextoQualidade />}</dd>
             </div>
           ))}
         </dl>
@@ -200,15 +197,17 @@ const PERGUNTAS = [
 
 export function Faq() {
   return (
-    <section id="faq" data-tv={t("Perguntas frequentes", "Frequently asked questions")} data-tv-chave="faq" className="scroll-mt-24 py-14 sm:py-28">
-      <Container className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
-        <h2 data-poleiro="texto" className="text-4xl titulo sm:text-5xl">{t("Perguntas frequentes", "Frequently asked questions")}</h2>
-        <div data-poleiro className="space-y-1">
+    <section id="faq" data-tv={t("Perguntas frequentes", "Frequently asked questions")} data-tv-chave="faq" className="scroll-mt-24 py-16 sm:py-24">
+      <Container className="grid gap-4 lg:grid-cols-12">
+        <div className="bloco p-6 sm:p-10 lg:col-span-5">
+          <h2 data-poleiro="texto" className="text-4xl titulo sm:text-5xl">{t("Perguntas frequentes", "Frequently asked questions")}</h2>
+        </div>
+        <div data-poleiro className="bloco divide-y divide-bloco-borda px-6 sm:px-8 lg:col-span-7">
           {PERGUNTAS.map(({ pergunta, resposta }) => (
             <details key={pergunta} className="group py-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg text-lg">
                 {pergunta}
-                <span className="font-mono text-destaque transition-transform group-open:rotate-45" aria-hidden>
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-bloco-alto font-mono text-destaque transition-transform group-open:rotate-45" aria-hidden>
                   +
                 </span>
               </summary>

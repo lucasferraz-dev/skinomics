@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
+import { formatarDataNumerica } from "../lib/formato";
 import { t } from "../lib/idioma";
-import { formatarData } from "../lib/formato";
 import { type MotivoSemSinal, type NivelSinal, NIVEIS, type Sinal, TAXA_STEAM } from "../lib/sinal";
 import { Rotulo, Variacao } from "./Basicos";
 
@@ -23,6 +23,7 @@ const EXPLICACAO: Record<NivelSinal, () => string> = {
 
 const SEM_LEITURA: Record<MotivoSemSinal, () => string> = {
   sem_previsao: () => t("Ainda não há previsão com faixa para este horizonte.", "There's no forecast with a range for this horizon yet."),
+  desatualizada: () => t("Sem leitura: a previsão é anterior ao preço de hoje.", "No reading: the forecast predates today's price."),
   piso: () => t("O item está no menor preço do mercado. Dali não cai, mas um centavo a mais não paga a taxa da Steam.", "The item sits at the market's lowest price. It can't fall, but one more cent won't pay Steam's fee."),
   pouco_volume: () => t("Pouca venda na semana: o preço de item pouco negociado engana.", "Few sales this week: a thinly traded price is misleading."),
   incerteza_alta: () => t("A faixa da previsão está larga demais para uma leitura.", "The forecast range is too wide for a reading."),
@@ -76,6 +77,7 @@ export function MedidorSinal({ sinal, horizonte, dataBase, carregando }: { sinal
   }, [leitura?.nivel]);
 
   const ativo = leitura?.nivel;
+  const velha = sinal.tipo === "sem" && sinal.motivo === "desatualizada";
   const corAtiva = ativo ? COR[ativo].cor : "var(--color-apagado)";
 
   return (
@@ -87,13 +89,13 @@ export function MedidorSinal({ sinal, horizonte, dataBase, carregando }: { sinal
 
       <p className="mt-4 flex items-center gap-2 text-3xl leading-tight titulo" style={{ color: corAtiva }}>
         {ativo?.startsWith("alta") ? <IconeTouro tamanho={26} /> : ativo?.startsWith("baixa") ? <IconeUrso tamanho={26} /> : null}
-        {carregando ? t("Lendo…", "Reading…") : ativo ? rotuloDoNivel(ativo) : t("Sem leitura", "No reading")}
+        {carregando ? t("Lendo…", "Reading…") : ativo ? rotuloDoNivel(ativo) : velha ? t("Previsão antiga", "Outdated forecast") : t("Sem leitura", "No reading")}
       </p>
 
       <div
         role="img"
         aria-label={ativo ? rotuloDoNivel(ativo) : t("Sem leitura", "No reading")}
-        className={`mt-4 flex items-center gap-2.5 ${leitura?.desatualizado ? "opacity-70" : ""}`}
+        className="mt-4 flex items-center gap-2.5"
       >
         <span className="text-queda"><IconeUrso /></span>
         <div className="flex h-4 flex-1 items-center gap-1">
@@ -125,7 +127,7 @@ export function MedidorSinal({ sinal, horizonte, dataBase, carregando }: { sinal
               [t("Melhor caso", "Best case"), leitura.teto],
             ] as const
           ).map(([rotulo, valor]) => (
-            <div key={rotulo} className="flex flex-col-reverse justify-end gap-0.5">
+            <div key={rotulo} className="flex flex-col-reverse justify-end gap-0.5 rounded-2xl bg-bloco-alto px-3 py-2.5">
               <dt className="text-[11px] text-apagado">{rotulo}</dt>
               <dd className="font-mono text-sm">
                 <Variacao valor={valor} />
@@ -136,9 +138,7 @@ export function MedidorSinal({ sinal, horizonte, dataBase, carregando }: { sinal
       )}
 
       <p className="mt-4 text-[11px] leading-relaxed text-apagado">
-        {leitura?.desatualizado && dataBase
-          ? t(`Leitura de ${formatarData(dataBase)}, aguardando previsão nova. `, `Reading from ${formatarData(dataBase)}, awaiting a new forecast. `)
-          : ""}
+        {velha && dataBase ? t(`Última previsão: ${formatarDataNumerica(dataBase)}. `, `Latest forecast: ${formatarDataNumerica(dataBase)}. `) : ""}
         {t(
           `Para dar lucro, a alta precisa passar dos ${Math.round(TAXA_STEAM * 100)}% que a Steam cobra na venda.`,
           `To turn a profit, the rise has to beat the ${Math.round(TAXA_STEAM * 100)}% Steam takes on the sale.`,
@@ -154,9 +154,9 @@ export function SeloSinal({ sinal }: { sinal: Sinal }) {
   const { nivel } = sinal;
   const forte = nivel.endsWith("forte");
   const cor = nivel.startsWith("alta") ? "text-destaque" : nivel.startsWith("baixa") ? "text-queda" : "text-suave";
-  const titulo = `${t("Leitura do modelo em 7 dias", "7-day model reading")}: ${rotuloDoNivel(nivel)}${sinal.desatualizado ? t(" (previsão desatualizada)", " (outdated forecast)") : ""}`;
+  const titulo = `${t("Leitura do modelo em 7 dias", "7-day model reading")}: ${rotuloDoNivel(nivel)}`;
   return (
-    <span title={titulo} className={`inline-flex shrink-0 items-center gap-1 text-[11px] whitespace-nowrap ${cor} ${forte ? "font-semibold" : ""} ${sinal.desatualizado ? "opacity-60" : ""}`}>
+    <span title={titulo} className={`inline-flex shrink-0 items-center gap-1 text-[11px] whitespace-nowrap ${cor} ${forte ? "font-semibold" : ""}`}>
       {nivel.startsWith("alta") ? <IconeTouro tamanho={13} /> : nivel.startsWith("baixa") ? <IconeUrso tamanho={13} /> : null}
       {rotuloDoNivel(nivel)}
     </span>

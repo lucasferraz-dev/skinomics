@@ -35,8 +35,8 @@ const MENU: ItemMenu[] = [
 ];
 
 function LinkMenu({ item }: { item: ItemMenu }) {
-  const base = "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors";
-  const inativo = "text-suave hover:bg-painel-alto hover:text-texto";
+  const base = "flex items-center gap-3 whitespace-nowrap rounded-[14px] px-3 py-2.5 text-sm transition-colors";
+  const inativo = "text-suave hover:bg-bloco-alto/70 hover:text-texto [&>svg]:text-apagado hover:[&>svg]:text-suave";
   if (!item.para) {
     return <span className={`${base} cursor-not-allowed text-apagado`} title={t("Em breve", "Coming soon")}>{item.icone}{item.rotulo}</span>;
   }
@@ -46,7 +46,7 @@ function LinkMenu({ item }: { item: ItemMenu }) {
   }
   return (
     <NavLink to={item.para} className={({ isActive }) =>
-      `${base} ${isActive ? "bg-painel-alto text-destaque" : inativo}`
+      `${base} ${isActive ? "bg-bloco-alto text-texto [&>svg]:text-destaque" : inativo}`
     }>
       {item.icone}{item.rotulo}
     </NavLink>
@@ -54,15 +54,15 @@ function LinkMenu({ item }: { item: ItemMenu }) {
 }
 
 function ItensMenu({ compacto = false }: { compacto?: boolean }) {
-  return <ul className={compacto ? "space-y-1" : "flex gap-1 overflow-x-auto md:flex-col"}>
+  return <ul className={compacto ? "space-y-1" : "flex gap-1 overflow-x-auto [scrollbar-width:none] md:flex-col md:overflow-visible"}>
     {MENU.map((item) => <li key={item.rotulo} className="shrink-0"><LinkMenu item={item} /></li>)}
   </ul>;
 }
 
 export function MenuAnalise() {
   return (
-    <nav aria-label={t("Área de análise", "Analysis")} className="border-b border-borda p-3 md:w-56 md:shrink-0 md:border-r md:border-b-0 md:p-4">
-      <div className="mb-3 hidden px-3 md:block"><Rotulo>{t("Área de análise", "Analysis")}</Rotulo></div>
+    <nav aria-label={t("Área de análise", "Analysis")} className="rounded-vitrine border border-bloco-borda bg-bloco p-1.5 md:sticky md:top-24 md:w-60 md:shrink-0 md:self-start md:rounded-bloco md:p-3">
+      <div className="mt-2 mb-3 hidden px-3 md:block"><Rotulo>{t("Área de análise", "Analysis")}</Rotulo></div>
       <ItensMenu />
     </nav>
   );
@@ -79,11 +79,11 @@ export function AcessoAnalise({ hamburguer = false, redondo = false }: { hamburg
       }
     }}>
       <summary aria-label={t("Menu Área de análise", "Analysis menu")} title={t("Área de análise", "Analysis")} className={redondo
-        ? "grid size-8 cursor-pointer list-none place-items-center rounded-full text-destaque transition-colors duration-300 hover:text-texto [&::-webkit-details-marker]:hidden"
+        ? "grid size-8 cursor-pointer list-none place-items-center rounded-full text-destaque transition-colors duration-300 hover:bg-bloco-alto hover:text-texto [details[open]>&]:bg-bloco-alto [&::-webkit-details-marker]:hidden"
         : `cursor-pointer whitespace-nowrap text-xs text-suave transition-colors hover:text-texto sm:text-sm ${hamburguer ? "list-none p-2.5 [&::-webkit-details-marker]:hidden" : "px-3 py-2"}`}>
         {redondo ? <IconeMenu /> : hamburguer ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M4 6h16M4 12h16M4 18h16" /></svg> : t("Área de análise", "Analysis")}
       </summary>
-      <nav aria-label={t("Área de análise", "Analysis")} className="absolute right-0 top-full z-30 mt-2 w-56 rounded-xl border border-borda bg-painel p-2 shadow-xl" onClick={() => {
+      <nav aria-label={t("Área de análise", "Analysis")} className="absolute right-0 top-full z-30 mt-3 w-60 rounded-vitrine border border-bloco-borda bg-bloco p-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.6)]" onClick={() => {
         if (menu.current) menu.current.open = false;
       }}>
         <ItensMenu compacto />
