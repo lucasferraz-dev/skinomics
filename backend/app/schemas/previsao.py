@@ -15,7 +15,7 @@ class PrevisaoItem(BaseModel):
     item_id: int
     horizonte: HorizontePrevisao
     disponivel: bool
-    motivo: Literal["sem_modelo_ativo", "aguardando_previsao"] | None = None
+    motivo: Literal["sem_modelo_ativo", "aguardando_previsao", "sem_venda_recente"] | None = None
     modelo_versao: str | None = None
     modelo_nome: str | None = None
     moeda: Literal["USD"] = "USD"
@@ -39,3 +39,6 @@ class PrevisaoItem(BaseModel):
     historico_curto: bool = False
     desatualizada: bool = False
     gerada_em: datetime | None = None
+    data_ultima_venda: date | None = Field(
+        default=None, description="Último dia com venda de verdade antes da data-base."
+    )

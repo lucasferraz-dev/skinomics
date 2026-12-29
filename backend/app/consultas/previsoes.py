@@ -3,7 +3,8 @@ from datetime import UTC, date, datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Item, ModeloAtivo, ModeloVersao, Previsao
+from app.consultas.itens import SEM_VENDA_DIAS
+from app.models import Item, ModeloAtivo, ModeloVersao, PrecoDiario, Previsao
 from app.schemas.previsao import PrevisaoItem
 
 # A coleta não roda todo dia; dados de até uma semana ainda servem.
@@ -43,6 +44,11 @@ def buscar_previsao(sessao: Session, item_id: int, horizonte: int) -> PrevisaoIt
     if previsao is None:
         resposta.motivo = "aguardando_previsao"
         return resposta
+    if sem_venda_recente(sessao, item_id, previsao.data_base, resposta):
+        # Sem venda, a série é o último preço repetido; o modelo só devolveria esse mesmo preço.
+        resposta.motivo = "sem_venda_recente"
+        resposta.data_base = previsao.data_base
+        return resposta
     resposta.disponivel = True
     resposta.data_base = previsao.data_base
     resposta.data_alvo = previsao.data_base + timedelta(days=horizonte)
@@ -63,3 +69,28 @@ def buscar_previsao(sessao: Session, item_id: int, horizonte: int) -> PrevisaoIt
     resposta.desatualizada = previsao.data_base < limite_de_validade()
     resposta.gerada_em = previsao.gerada_em
     return resposta
+
+
+def sem_venda_recente(
+    sessao: Session, item_id: int, data_base: date, resposta: PrevisaoItem
+) -> bool:
+    """O item tem série de preços, mas nenhuma venda real nos SEM_VENDA_DIAS antes da data-base."""
+    tem_serie = sessao.scalar(
+        select(PrecoDiario.data)
+        .where(PrecoDiario.item_id == item_id, PrecoDiario.data <= data_base)
+        .limit(1)
+    )
+    if tem_serie is None:
+        return False
+    resposta.data_ultima_venda = sessao.scalar(
+        select(PrecoDiario.data)
+        .where(
+            PrecoDiario.item_id == item_id,
+            PrecoDiario.data <= data_base,
+            PrecoDiario.preenchido.is_(False),
+        )
+        .order_by(PrecoDiario.data.desc())
+        .limit(1)
+    )
+    ultima = resposta.data_ultima_venda
+    return ultima is None or ultima < data_base - timedelta(days=SEM_VENDA_DIAS)

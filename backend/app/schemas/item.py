@@ -58,6 +58,10 @@ class ItemResumo(BaseModel):
         description="Variação contra 7 dias antes, em fração (0.05 = +5%)"
     )
     volume_7d: int | None = Field(description="Unidades negociadas nos últimos 7 dias")
+    data_ultima_venda: date | None = Field(
+        None,
+        description="Último dia com venda de verdade; depois dele a série repete o último preço",
+    )
 
 
 class PaginaItens(BaseModel):

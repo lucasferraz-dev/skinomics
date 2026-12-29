@@ -5,7 +5,8 @@ import { Link } from "react-router";
 
 import { type ItemResumo, useHistorico, usePrevisao } from "../api/itens";
 import { Medalha, type TipoMedalha } from "../paginas/inicio/Medalha";
-import { diasAntes, formatarInteiro, formatarPreco } from "../lib/formato";
+import { diasAntes, formatarData, formatarInteiro, formatarPreco } from "../lib/formato";
+import { semVendaRecente } from "../lib/venda";
 import { jogoDoItem } from "../lib/jogos";
 import { sinalDoModelo } from "../lib/sinal";
 import { Variacao } from "./Basicos";
@@ -79,7 +80,13 @@ export function CardItem({ item, medalha }: { item: ItemResumo; medalha?: TipoMe
           </div>
           <div className="mt-auto flex min-h-6 items-center justify-between gap-2">
             <p className="truncate font-mono text-[11px] text-apagado">
-              {item.volume_7d !== null ? t(`${formatarInteiro(item.volume_7d)} vendas em 7d`, `${formatarInteiro(item.volume_7d)} sales in 7d`) : t("Sem vendas", "No sales")}
+              {semVendaRecente(item)
+                ? item.data_ultima_venda
+                  ? t(`Sem venda desde ${formatarData(item.data_ultima_venda)}`, `No sale since ${formatarData(item.data_ultima_venda)}`)
+                  : t("Nunca vendido no período", "No sales on record")
+                : item.volume_7d !== null
+                  ? t(`${formatarInteiro(item.volume_7d)} vendas em 7d`, `${formatarInteiro(item.volume_7d)} sales in 7d`)
+                  : t("Sem vendas", "No sales")}
             </p>
             <SeloSinal sinal={sinalDoModelo(previsao, item.volume_7d)} />
           </div>

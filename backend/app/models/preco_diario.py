@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Numeric, func
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Numeric, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -18,6 +18,12 @@ class PrecoDiario(Base):
     __table_args__ = (
         CheckConstraint("preco > 0", name="preco_positivo"),
         CheckConstraint("volume >= 0", name="volume_nao_negativo"),
+        Index(
+            "ix_preco_diario_ultima_venda",
+            "item_id",
+            "data",
+            postgresql_where=text("NOT preenchido"),
+        ),
     )
 
     # A chave (item_id, data) é o que impede duplicatas na série.

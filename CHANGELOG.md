@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Corrigido
+
+- Item sem venda de verdade há mais de 30 dias não aparece mais com preço "de hoje". A API ganhou `data_ultima_venda` em `/itens` e na previsão; o card mostra "Sem venda desde ...", a página do item avisa que o preço é a última venda repetida, a previsão fica indisponível (`motivo: sem_venda_recente`) em vez de repetir o preço, o item sai do ranking de Oportunidades e o texto de SEO não diz mais "custa". Caso real: AWP | Medusa (MW) mostrava US$ 1.998,65 com a última venda em 24/08/2024. Índice parcial novo em `preco_diario` para achar a última venda rápido.
+
 ### Alterado
 
 - FAQ da landing: as respostas sobre jogos cobertos (agora TF2 e CS2) e coleta (já é diária) estavam velhas.
